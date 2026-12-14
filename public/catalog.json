@@ -1,0 +1,1119 @@
+{
+  "schemaVersion": "1.0",
+  "observedDate": "2026-12-14",
+  "purpose": "Independent demo catalog seed, not Saalgu internal catalog or pricing policy",
+  "source": "04_REA_실사용_조사기록.md §2",
+  "limitations": [
+    "All 22 base paths observed; not all value combinations or pricing policies tested.",
+    "Variant IDs are proposed demo identifiers, not production IDs.",
+    "No internal pricing coefficients or unknown fallback values are inferred.",
+    "Empty specOptions means no separate options observed, not proof of all possible policy variants.",
+    "Unknown choice broadly observed; exact per-node availability not fully verified. Demo should preserve an explicit unknown path."
+  ],
+  "categories": [
+    {
+      "id": "large_appliance",
+      "label": "대형가전",
+      "count": 6
+    },
+    {
+      "id": "small_appliance",
+      "label": "소형가전",
+      "count": 6
+    },
+    {
+      "id": "furniture",
+      "label": "가구",
+      "count": 10
+    }
+  ],
+  "items": [
+    {
+      "id": "refrigerator",
+      "label": "냉장고",
+      "category": "large_appliance",
+      "variants": [
+        {
+          "id": "side_by_side",
+          "label": "양문형냉장고",
+          "specOptions": [
+            "2도어",
+            "2도어디스플레이",
+            "3도어",
+            "4도어",
+            "4도어디스플레이"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "standard_fridge",
+          "label": "일반형냉장고",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "kimchi_fridge",
+          "label": "김치냉장고",
+          "specOptions": [
+            "뚜껑형",
+            "스탠드형"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "small_fridge",
+          "label": "소형냉장고",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "wine_fridge",
+          "label": "와인냉장고",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "ice_dispenser_fridge",
+          "label": "얼음정수기냉장고",
+          "specOptions": [
+            "2도어",
+            "3도어",
+            "4도어"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "commercial_fridge",
+          "label": "업소용냉장고",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "water_dispenser_fridge",
+          "label": "일반 정수기냉장고",
+          "specOptions": [
+            "2도어",
+            "3도어",
+            "4도어"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "kimchi_refrigerator",
+      "label": "김치냉장고",
+      "category": "large_appliance",
+      "variants": [
+        {
+          "id": "kimchi_fridge_lid",
+          "label": "뚜껑형",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "kimchi_fridge_standing",
+          "label": "스탠드형",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec",
+      "observationNote": "냉장고 카테고리에도 같은 품목이 있어 동일 실물 확인 필요"
+    },
+    {
+      "id": "washing_machine",
+      "label": "세탁기",
+      "category": "large_appliance",
+      "variants": [
+        {
+          "id": "top_load",
+          "label": "통돌이세탁기",
+          "specOptions": [
+            "10kg",
+            "15kg",
+            "16kg",
+            "17kg",
+            "18kg",
+            "20kg"
+          ],
+          "specUnit": "kg",
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "front_load",
+          "label": "드럼세탁기",
+          "specOptions": [
+            "10kg",
+            "15kg",
+            "17kg",
+            "18kg",
+            "19kg",
+            "20kg"
+          ],
+          "specUnit": "kg",
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "stacked",
+          "label": "직렬형세탁기건조기",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "wash_tower",
+          "label": "워시타워",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "combo",
+          "label": "콤보세탁기",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null,
+          "observationNote": "관찰 결과 20kg 표시, 별도 용량 메뉴 미확인"
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "dryer",
+      "label": "건조기",
+      "category": "large_appliance",
+      "variants": [
+        {
+          "id": "dryer",
+          "label": "건조기",
+          "specOptions": [
+            "3kg",
+            "4kg",
+            "9kg",
+            "10kg",
+            "15kg",
+            "20kg"
+          ],
+          "specUnit": "kg",
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        }
+      ],
+      "variantUnknownOptionObserved": null,
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "tv",
+      "label": "TV",
+      "category": "large_appliance",
+      "variants": [
+        {
+          "id": "stand_tv",
+          "label": "스탠드티비",
+          "specOptions": [
+            "35인치",
+            "40인치",
+            "45인치",
+            "50인치",
+            "55인치",
+            "65인치"
+          ],
+          "specUnit": "inch",
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "wall_tv",
+          "label": "벽걸이티비",
+          "specOptions": [
+            "40인치",
+            "50인치",
+            "55인치",
+            "60인치",
+            "65인치",
+            "75인치"
+          ],
+          "specUnit": "inch",
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "air_conditioner",
+      "label": "에어컨",
+      "category": "large_appliance",
+      "variants": [
+        {
+          "id": "ac_1",
+          "label": "2in1에어컨",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "ac_2",
+          "label": "스탠드에어컨",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "ac_3",
+          "label": "벽걸이에어컨",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "ac_4",
+          "label": "창문형에어컨",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "ac_5",
+          "label": "이동식에어컨",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "ac_6",
+          "label": "시스템에어컨",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "microwave",
+      "label": "전자레인지",
+      "category": "small_appliance",
+      "variants": [
+        {
+          "id": "microwave",
+          "label": "전자레인지",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        }
+      ],
+      "variantUnknownOptionObserved": null,
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "gas_range",
+      "label": "가스레인지",
+      "category": "small_appliance",
+      "variants": [
+        {
+          "id": "gas_range",
+          "label": "가스레인지",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        }
+      ],
+      "variantUnknownOptionObserved": null,
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "induction",
+      "label": "인덕션",
+      "category": "small_appliance",
+      "variants": [
+        {
+          "id": "induction",
+          "label": "인덕션",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        }
+      ],
+      "variantUnknownOptionObserved": null,
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "air_purifier",
+      "label": "공기청정기",
+      "category": "small_appliance",
+      "variants": [
+        {
+          "id": "air_purifier_1",
+          "label": "소형",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "air_purifier_2",
+          "label": "중형",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "air_purifier_3",
+          "label": "대형",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "vacuum",
+      "label": "청소기",
+      "category": "small_appliance",
+      "variants": [
+        {
+          "id": "standard_vacuum",
+          "label": "일반 청소기",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "air_purifier_shared",
+          "label": "공기청정기",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "robot_vacuum",
+          "label": "로봇청소기",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec",
+      "observationNote": "이미 선택한 공기청정기와 동일한지 확인하는 선택지 관찰. 자동 병합 금지."
+    },
+    {
+      "id": "water_purifier",
+      "label": "정수기",
+      "category": "small_appliance",
+      "variants": [
+        {
+          "id": "purifier",
+          "label": "정수기",
+          "specOptions": [
+            "데스크형",
+            "스탠드형"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "ice_dispenser_fridge",
+          "label": "얼음정수기냉장고",
+          "specOptions": [
+            "2도어",
+            "3도어",
+            "4도어"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "water_dispenser_fridge",
+          "label": "일반 정수기냉장고",
+          "specOptions": [
+            "2도어",
+            "3도어",
+            "4도어"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec",
+      "observationNote": "냉장고와 교차 분류 가능"
+    },
+    {
+      "id": "bed",
+      "label": "침대",
+      "category": "furniture",
+      "variants": [
+        {
+          "id": "storage_bed",
+          "label": "수납형침대",
+          "specOptions": [
+            "싱글",
+            "슈퍼싱글",
+            "더블",
+            "퀸",
+            "킹",
+            "라지킹",
+            "캘리포니아킹"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "standard_bed",
+          "label": "일반침대",
+          "specOptions": [
+            "싱글",
+            "슈퍼싱글",
+            "더블",
+            "퀸",
+            "킹",
+            "라지킹",
+            "캘리포니아킹"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "mattress",
+          "label": "매트리스만",
+          "specOptions": [
+            "싱글",
+            "슈퍼싱글",
+            "더블",
+            "퀸",
+            "킹",
+            "라지킹",
+            "캘리포니아킹"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "frame",
+          "label": "프레임만",
+          "specOptions": [
+            "싱글",
+            "슈퍼싱글",
+            "더블",
+            "퀸",
+            "킹",
+            "라지킹",
+            "캘리포니아킹"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "baby_bed",
+          "label": "아기침대",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "bunk",
+          "label": "2층침대",
+          "specOptions": [
+            "싱글",
+            "슈퍼싱글",
+            "더블"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "stone_bed",
+          "label": "돌침대",
+          "specOptions": [
+            "싱글",
+            "슈퍼싱글",
+            "더블",
+            "퀸"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "family_bed",
+          "label": "패밀리침대",
+          "specOptions": [
+            "슈퍼싱글+퀸",
+            "퀸+퀸"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "recliner_bed",
+          "label": "리클라이너침대",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null,
+          "observationNote": "결과 싱글 표시, 별도 규격 메뉴 미확인"
+        },
+        {
+          "id": "folding_bed",
+          "label": "폴딩침대",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null,
+          "observationNote": "결과 싱글 표시, 별도 규격 메뉴 미확인"
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "sofa",
+      "label": "소파",
+      "category": "furniture",
+      "variants": [
+        {
+          "id": "standard_sofa",
+          "label": "일반 소파",
+          "specOptions": [
+            "1인",
+            "2인",
+            "3인",
+            "4인",
+            "5인",
+            "6인"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "sofa_table",
+          "label": "소파테이블",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "recliner_sofa",
+          "label": "리클라이너소파",
+          "specOptions": [
+            "1인",
+            "2인",
+            "3인",
+            "4인",
+            "5인",
+            "6인"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "sofa_bed",
+          "label": "소파베드",
+          "specOptions": [
+            "1인",
+            "2인",
+            "3인",
+            "4인"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "stone_sofa",
+          "label": "돌소파",
+          "specOptions": [
+            "2인",
+            "3인",
+            "4인"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "couch",
+          "label": "카우치",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null,
+          "observationNote": "결과 2인 표시, 별도 규격 메뉴 미확인"
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "wardrobe",
+      "label": "옷장",
+      "category": "furniture",
+      "variants": [
+        {
+          "id": "standard_wardrobe",
+          "label": "일반 옷장",
+          "specOptions": [
+            "1문",
+            "2문",
+            "3문",
+            "4문",
+            "5문",
+            "6문"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "disassembled_wardrobe",
+          "label": "분해장",
+          "specOptions": [
+            "1문",
+            "2문",
+            "4문",
+            "5문",
+            "6문",
+            "7문"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified",
+          "observationNote": "3문 미표시"
+        },
+        {
+          "id": "sliding_wardrobe",
+          "label": "슬라이드옷장",
+          "specOptions": [
+            "1m",
+            "2m",
+            "3m"
+          ],
+          "specUnit": "m",
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "dining_table",
+      "label": "식탁",
+      "category": "furniture",
+      "variants": [
+        {
+          "id": "table_1",
+          "label": "원목식탁",
+          "specOptions": [
+            "2인",
+            "4인",
+            "6인",
+            "8인"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "table_2",
+          "label": "세라믹식탁",
+          "specOptions": [
+            "2인",
+            "4인",
+            "6인",
+            "8인"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "table_3",
+          "label": "아일랜드식탁",
+          "specOptions": [
+            "2인",
+            "4인",
+            "6인",
+            "8인"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "table_4",
+          "label": "라미네이트식탁",
+          "specOptions": [
+            "2인",
+            "4인",
+            "6인",
+            "8인"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "table_5",
+          "label": "대리석식탁",
+          "specOptions": [
+            "2인",
+            "4인",
+            "6인",
+            "8인"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "table_6",
+          "label": "강화유리식탁",
+          "specOptions": [
+            "2인",
+            "4인",
+            "6인",
+            "8인"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "table_7",
+          "label": "금속식탁",
+          "specOptions": [
+            "2인",
+            "4인",
+            "6인",
+            "8인"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "desk",
+      "label": "책상",
+      "category": "furniture",
+      "variants": [
+        {
+          "id": "standard_desk",
+          "label": "일반 책상",
+          "specOptions": [
+            "100cm",
+            "120cm",
+            "140cm",
+            "160cm",
+            "180cm",
+            "200cm"
+          ],
+          "specUnit": "cm",
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "study_desk",
+          "label": "독서실책상",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "chair",
+      "label": "의자",
+      "category": "furniture",
+      "variants": [
+        {
+          "id": "chair_1",
+          "label": "일반의자",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_2",
+          "label": "사무용의자",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_3",
+          "label": "게이밍의자",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_4",
+          "label": "스툴",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_5",
+          "label": "벤치형의자",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_6",
+          "label": "접이식의자",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_7",
+          "label": "안마의자",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_8",
+          "label": "리클라이너의자",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_9",
+          "label": "안락의자",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_10",
+          "label": "바의자",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_11",
+          "label": "중역의자",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_12",
+          "label": "암체어",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_13",
+          "label": "덱체어",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "chair_14",
+          "label": "사이드체어",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "drawer",
+      "label": "서랍장",
+      "category": "furniture",
+      "variants": [
+        {
+          "id": "wood_drawer",
+          "label": "원목서랍장",
+          "specOptions": [
+            "2단",
+            "3단",
+            "4단",
+            "5단",
+            "6단"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "plastic_drawer",
+          "label": "플라스틱서랍장",
+          "specOptions": [
+            "2단",
+            "3단",
+            "4단",
+            "5단",
+            "6단"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "metal_drawer",
+          "label": "철제서랍장",
+          "specOptions": [
+            "2단",
+            "3단",
+            "4단",
+            "5단",
+            "6단"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "machine_drawer_size",
+          "label": "기계",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null,
+          "observationNote": "기계(서랍장크기) 행으로 표시"
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "bookshelf",
+      "label": "책장",
+      "category": "furniture",
+      "variants": [
+        {
+          "id": "bookshelf",
+          "label": "책장",
+          "specOptions": [
+            "3단",
+            "4단",
+            "5단"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        }
+      ],
+      "variantUnknownOptionObserved": null,
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "hanger",
+      "label": "행거",
+      "category": "furniture",
+      "variants": [
+        {
+          "id": "hanger_1",
+          "label": "왕자행거",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "hanger_2",
+          "label": "이동식행거",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "hanger_3",
+          "label": "조립식행거",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "hanger_4",
+          "label": "시스템행거",
+          "specOptions": [
+            "한면",
+            "ㄱ자",
+            "ㄷ자"
+          ],
+          "specUnit": null,
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        },
+        {
+          "id": "hanger_5",
+          "label": "원목옷걸이",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "hanger_6",
+          "label": "서랍형행거",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        },
+        {
+          "id": "hanger_7",
+          "label": "접이식행거",
+          "specOptions": [],
+          "specUnit": null,
+          "specUnknownOptionObserved": null
+        }
+      ],
+      "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
+      "quantityMode": "positive_integer_per_variant_spec"
+    },
+    {
+      "id": "tv_cabinet",
+      "label": "TV장",
+      "category": "furniture",
+      "variants": [
+        {
+          "id": "living_room_cabinet",
+          "label": "거실장",
+          "specOptions": [
+            "60cm",
+            "100cm",
+            "150cm",
+            "200cm"
+          ],
+          "specUnit": "cm",
+          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
+        }
+      ],
+      "variantUnknownOptionObserved": null,
+      "quantityMode": "positive_integer_per_variant_spec",
+      "observationNote": "기본 선택 TV장, 상세 명칭 거실장"
+    }
+  ],
+  "proposedDemoRules": {
+    "categoryAnswerStates": [
+      "unanswered",
+      "none",
+      "selected"
+    ],
+    "unknownSpecPolicy": "retain_for_review",
+    "duplicatePolicy": "confirm_same_physical_item_before_merge",
+    "compatibilityExamples": [
+      {
+        "moveType": "general",
+        "variantIds": [
+          "ice_dispenser_fridge",
+          "water_dispenser_fridge"
+        ],
+        "status": "incompatible",
+        "scope": "Observed on selected 2-door examples only; verify exact policy before applying more broadly",
+        "observedSpec": "2도어"
+      }
+    ]
+  }
+}

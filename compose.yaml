@@ -1,0 +1,10 @@
+services:
+  quote:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - quote_data:/app/data
+    restart: unless-stopped
+volumes:
+  quote_data:

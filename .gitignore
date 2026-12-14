@@ -1,0 +1,14 @@
+data/
+node_modules/
+.env
+*.sqlite*
+__pycache__/
+artifacts/
+
+.wrangler/
+.dev.vars*
+wrangler.local.jsonc
+playwright-report/
+test-results/
+
+wrangler.jsonc
