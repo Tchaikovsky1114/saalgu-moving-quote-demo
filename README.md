@@ -47,3 +47,7 @@ Cloudflare 계정이 있다면 별도 D1 DB를 생성하고 wrangler.example.jso
 - tests/: 도메인/API/브라우저 테스트
 
 제출용 기획서와 AI 사용기록은 별도 제출 문서이며, 원본 운영 화면 캡처 및 개인정보는 공개 저장소에 포함하지 않았습니다.
+
+## V2 검증
+
+[검증 기록](docs/VALIDATION.md) — 자동 테스트 12/12, 공개 URL Chromium 6/6 및 WebKit 6/6.
