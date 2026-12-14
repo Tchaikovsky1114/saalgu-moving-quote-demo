@@ -51,3 +51,7 @@ Cloudflare 계정이 있다면 별도 D1 DB를 생성하고 wrangler.example.jso
 ## V2 검증
 
 [검증 기록](docs/VALIDATION.md) — 자동 테스트 12/12, 공개 URL Chromium 6/6 및 WebKit 6/6.
+
+### V2.1 — 선택 목록 하단 패널
+
+품목 선택 중에는 카탈로그 탐색 위치를 유지하고, 하단에서 규격별 등록 항목·총 수량·예시 견적을 확인한다. 5종 이상이면 최근 두 항목을 미리 표시하며, 전체 목록을 열어 수량 수정과 개별 규격 수정·삭제를 수행할 수 있다. npm run test:inventory로 Chromium/WebKit 회귀 테스트를 실행한다.
