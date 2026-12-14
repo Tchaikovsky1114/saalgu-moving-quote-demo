@@ -114,3 +114,5 @@ dialog[data-kind=list] .dialog-footer.single{grid-template-columns:1fr}
 .catalog-row .row-main{flex:1 1 0;width:0;min-width:0;overflow:hidden}
 
 .example-shortcut{display:flex;justify-content:flex-end;margin:0 0 10px}
+
+.question-card:focus{outline:none}.editor-add{margin:0 0 10px}
