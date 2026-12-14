@@ -112,3 +112,5 @@ dialog[data-kind=list] .dialog-footer.single{grid-template-columns:1fr}
 .inventory-catalog,#catalog-results,.catalog-list,.catalog-row{min-width:0;max-width:100%}
 .catalog-list{grid-template-columns:minmax(0,1fr)}
 .catalog-row .row-main{flex:1 1 0;width:0;min-width:0;overflow:hidden}
+
+.example-shortcut{display:flex;justify-content:flex-end;margin:0 0 10px}
