@@ -40,3 +40,5 @@
 - npm test: 17/17 통과.
 - 공개 API: 카카오모빌리티 자동차 도로 경로 10,345m, geometry 150점 확인(공개 장소 좌표).
 - tests/address-route-v292.test.mjs: Chromium 및 WebKit 각각 동일 주소 검증·수정·다른 호수 허용, 완료 카드 순서, 지도 1개, 자동차 경로/거리 17.7km·예상 시간·핀 확인 통과. 비교용 스크린샷은 공개 장소만 사용.
+
+![공개 장소 간 실제 주행 경로 카드](visual/v292-route.jpg)
