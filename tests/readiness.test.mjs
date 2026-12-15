@@ -1,3 +1,4 @@
+import {chooseSelect} from './select-helper.mjs';
 import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
 import {spawn} from 'node:child_process';
@@ -40,9 +41,9 @@ try{
     await field(p,'origin.floor').fill('0');await ready(cta(p,'origin'),false,'invalid 0 floor');
     await field(p,'origin.floor').fill('201');await ready(cta(p,'origin'),false,'invalid 201 floor');
     await field(p,'origin.floor').fill('3');await ready(cta(p,'origin'),true,'fixed floor');
-    await field(p,'origin.floorKind').selectOption('basement');await ready(cta(p,'origin'),false,'half floor pending');
+    await chooseSelect(field(p,'origin.floorKind'),'basement');await ready(cta(p,'origin'),false,'half floor pending');
     await choose(p,'origin.floorHalf',false);await ready(cta(p,'origin'),true,'half floor resolved');
-    await field(p,'origin.floorKind').selectOption('ground');await choose(p,'origin.method','ladder');await field(p,'origin.floorKind').selectOption('basement');await choose(p,'origin.floorHalf',false);
+    await chooseSelect(field(p,'origin.floorKind'),'ground');await choose(p,'origin.method','ladder');await chooseSelect(field(p,'origin.floorKind'),'basement');await choose(p,'origin.floorHalf',false);
     await ready(cta(p,'origin'),false,'method reset when invalidated');await choose(p,'origin.method','stairs');await ready(cta(p,'origin'),true,'method completed');
     await cta(p,'origin').click();await view(p,'destination');await ready(cta(p,'destination'),false,'destination independent');
     await p.locator('main [data-action=edit-section][data-location=origin]').click();await ready(apply(p),true,'valid prior origin edit');
@@ -52,7 +53,7 @@ try{
     await p.locator('main [data-action=example-addresses]').click();await cta(p,'destination').click();await view(p,'inventory');
     await ready(cta(p,'inventory'),true,'empty inventory allowed for box-only flow');
     await p.locator('main [data-action=open-item][data-id=refrigerator]').click();await ready(apply(p),false,'variant missing');
-    await field(p,'rows.0.variantId','dialog').selectOption('side_by_side');await ready(apply(p),false,'spec missing');
+    await chooseSelect(field(p,'rows.0.variantId','dialog'),'side_by_side');await ready(apply(p),false,'spec missing');
     await choose(p,'rows.0.spec','4도어','dialog');await ready(apply(p),true,'complete item');
     await field(p,'rows.0.quantity','dialog').fill('0');await ready(apply(p),false,'quantity invalid');
     await field(p,'rows.0.quantity','dialog').fill('2');await ready(apply(p),true,'quantity fixed');

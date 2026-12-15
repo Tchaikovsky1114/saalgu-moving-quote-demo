@@ -8,7 +8,7 @@ import {chromium,webkit} from 'playwright';
 import * as D from '../public/domain.mjs';
 import {fixture,item} from './fixture.mjs';
 
-const root=process.cwd(), tmp=await mkdtemp(join(tmpdir(),'saalgu-visual-')), out=resolve('artifacts/v27-visual');
+const root=process.cwd(), tmp=await mkdtemp(join(tmpdir(),'saalgu-visual-')), out=resolve(process.env.VISUAL_ARTIFACT_DIR||'artifacts/v28-visual');
 await mkdir(out,{recursive:true});
 const servers=[];
 async function server(cwd,label){
@@ -52,11 +52,11 @@ async function shot(browser,url,version,engine,viewport,sample){
    const css=el=>{if(!el)return null;const c=getComputedStyle(el);return {fontSize:c.fontSize,fontWeight:c.fontWeight,letterSpacing:c.letterSpacing,paddingInlineEnd:c.paddingInlineEnd,backgroundPosition:c.backgroundPosition,backgroundImage:c.backgroundImage}};
    const dialog=document.querySelector('dialog[open]'),scope=dialog||document.querySelector('main');
    const footer=document.querySelector('#footer'),dock=document.querySelector('.dock-trigger'),arrow=dock?.querySelector('.dock-expand');
-   const select=scope.querySelector('select.input'),cancel=dialog?.querySelector('.dialog-footer .btn.soft'),apply=dialog?.querySelector('.dialog-footer .btn.primary');
+   const select=scope.querySelector('.custom-select-trigger,select.input'),selectChevron=select?.querySelector('svg'),cancel=dialog?.querySelector('.dialog-footer .btn.soft'),apply=dialog?.querySelector('.dialog-footer .btn.primary');
    const c=scope.querySelector('.card-action'),map=scope.querySelector('.map-preview');
    return {width:innerWidth,height:innerHeight,overflow:document.documentElement.scrollWidth>innerWidth+1,
     scope:rect(scope),title:css(scope.querySelector('h2')),body:css(scope.querySelector('.input,.choice strong,.row-main strong,.summary-value')),
-    select:css(select),dockInset:dock&&arrow?rect(dock).right-rect(arrow).right:null,
+    select:css(select),selectIconInset:selectChevron?rect(select).right-rect(selectChevron).right:null,selectIcon:rect(selectChevron),dockInset:dock&&arrow?rect(dock).right-rect(arrow).right:null,
     cancel:rect(cancel),apply:rect(apply),footer:footer.hidden?null:rect(footer),gate:rect(dialog?.querySelector('.gate-hint')),
     cardAction:rect(c),map:rect(map),header:rect(document.querySelector('.topbar')),
     bad:[...scope.querySelectorAll('button,input,select')].filter(el=>{let r=rect(el);return r.w>0&&r.h>0&&(r.x<-1||r.right>innerWidth+1)}).map(el=>el.dataset.action||el.dataset.bind||el.className)};
@@ -65,7 +65,7 @@ async function shot(browser,url,version,engine,viewport,sample){
   if(version==='current'){
    assert.ok(!geometry.overflow,JSON.stringify({sample,viewport,geometry}));
    assert.deepEqual(geometry.bad,[],JSON.stringify({sample,viewport,geometry}));
-   if(geometry.select){assert.ok(parseFloat(geometry.select.paddingInlineEnd)>=36,'select arrow overlaps text');assert.ok(/(12|14)px/.test(geometry.select.backgroundPosition),'select arrow not inset');assert.ok(geometry.select.backgroundImage.includes('svg'))}
+   if(geometry.select){assert.ok(geometry.selectIconInset>=12,'custom select arrow not inset');assert.equal(geometry.selectIcon.w,18,'custom select arrow size');assert.ok(parseFloat(geometry.select.paddingInlineEnd)>=12,'select inset')}
    if(geometry.dockInset!=null)assert.ok(geometry.dockInset>=4,'dock chevron flush with trigger');
    if(geometry.cancel&&geometry.apply){assert.ok(Math.abs(geometry.cancel.y-geometry.apply.y)<2,'modal actions not aligned');assert.ok(geometry.cancel.right<=geometry.apply.x,'modal actions overlap');assert.ok(geometry.apply.bottom<=viewport.height+1,'apply outside viewport');}
    if(geometry.cardAction&&geometry.map)assert.ok(geometry.cardAction.bottom<=geometry.map.y+1,'address save beneath map');

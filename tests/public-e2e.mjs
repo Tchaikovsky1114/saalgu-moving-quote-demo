@@ -1,3 +1,4 @@
+import {chooseSelect} from './select-helper.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
@@ -30,7 +31,7 @@ const draft=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('saalgu-demo-draft
 const bind=(p,k,v,scope='main')=>p.locator(scope+' [data-bind="'+k+'"]').fill(String(v));
 const top=async(p,cls)=>{const q=p.locator('main .question-card').first();await q.waitFor();assert.ok((await q.getAttribute('class')).includes(cls),cls);await p.waitForFunction(()=>!document.querySelector('main')?.hasAttribute('data-motion-pending')&&!document.querySelector('.flow-motion-ghost')&&!document.querySelector('main .question-card')?.getAnimations().some(a=>a.playState==='running'));const g=await q.evaluate(el=>({top:el.getBoundingClientRect().top,header:document.querySelector('.topbar').getBoundingClientRect().bottom,footer:document.querySelector('#footer').hidden?innerHeight:document.querySelector('#footer').getBoundingClientRect().top,y:scrollY}));assert.ok(g.top>=g.header-3&&g.top<g.footer&&g.top<=g.header+160,JSON.stringify({cls,...g}));};
 const overflow=async(p)=>{for(const [w,h] of [[320,568],[375,667],[390,844],[430,932]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(80);const geom=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,cta:!document.querySelector('#footer .btn')||document.querySelector('#footer .btn').getBoundingClientRect().bottom<=innerHeight+1}));assert.ok(!geom.overflow&&geom.cta,JSON.stringify({w,h,...geom}));}await p.setViewportSize({width:390,height:844});};
-const add=async(p,id,rows)=>{await click(p,'main [data-action="open-item"][data-id="'+id+'"]');await p.locator('dialog[open]').waitFor();for(let i=0;i<rows.length;i++){const [variant,spec,qty]=rows[i];if(i){await click(p,'dialog [data-action="add-editor-row"]');assert.equal(await p.locator('dialog .editor-line').first().locator('[data-bind="rows.'+i+'.quantity"]').count(),1);}const sel=p.locator('dialog [data-bind="rows.'+i+'.variantId"]');if(await sel.count())await sel.selectOption(variant);if(spec)await choose(p,'rows.'+i+'.spec',spec,'dialog');await bind(p,'rows.'+i+'.quantity',qty,'dialog');}await click(p,'dialog [data-action="modal-apply"]');await p.locator('dialog[open]').waitFor({state:'hidden'});};
+const add=async(p,id,rows)=>{await click(p,'main [data-action="open-item"][data-id="'+id+'"]');await p.locator('dialog[open]').waitFor();for(let i=0;i<rows.length;i++){const [variant,spec,qty]=rows[i];if(i){await click(p,'dialog [data-action="add-editor-row"]');assert.equal(await p.locator('dialog .editor-line').first().locator('[data-bind="rows.'+i+'.quantity"]').count(),1);}const sel=p.locator('dialog [data-bind="rows.'+i+'.variantId"]');if(await sel.count())await chooseSelect(sel,variant);if(spec)await choose(p,'rows.'+i+'.spec',spec,'dialog');await bind(p,'rows.'+i+'.quantity',qty,'dialog');}await click(p,'dialog [data-action="modal-apply"]');await p.locator('dialog[open]').waitFor({state:'hidden'});};
 try{
  for(const engine of engines){
   const browser=engine==='webkit'?await webkit.launch({headless:true}):await chromium.launch({headless:true,channel:process.platform==='darwin'?'chrome':undefined});
@@ -85,7 +86,7 @@ try{
       await step(p,6);const s=await draft(p);assert.equal(s.items.filter(i=>i.variantId==='chair_3').reduce((n,i)=>n+i.quantity,0),2);assert.ok(s.items.some(i=>i.handling==='origin_disposal'&&i.variantId==='chair_3'));assert.equal(s.note,'테스트 특이사항');
      }
      if(type!=='general')await next(p,6);stage='schedule';await top(p,'q-pickup');
-     await click(p,'main [data-path="schedule.pickupDate"]:not([disabled])');await p.locator('main [data-bind="schedule.pickupTime"]').selectOption('09:30');
+     await click(p,'main [data-path="schedule.pickupDate"]:not([disabled])');await chooseSelect(p.locator('main [data-bind="schedule.pickupTime"]'),'09:30');
      if(type==='storage'){await top(p,'q-delivery');assert.equal(await p.locator('main .q-pickup').count(),0);await click(p,'main [data-path="schedule.deliveryDate"]:not([disabled])');assert.ok((await draft(p)).schedule.deliveryDate>(await draft(p)).schedule.pickupDate);}
      await top(p,'q-ride');assert.equal(await p.locator('main .cal-grid').count(),0);await choose(p,'rideAlong',false);
      if(type==='storage')await p.screenshot({path:out+'/'+engine+'-schedule.png'});

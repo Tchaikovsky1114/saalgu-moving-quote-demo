@@ -1,3 +1,4 @@
+import {chooseSelect} from './select-helper.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
@@ -26,7 +27,7 @@ const row=async(p,id,rows)=>{
  await l.scrollIntoViewIfNeeded();let y=await p.evaluate(()=>scrollY);
  const order=await p.locator('main .catalog-row').evaluateAll(els=>els.map(e=>e.dataset.id));
  await l.click();await p.locator('dialog[open]').waitFor();
- for(let i=0;i<rows.length;i++){const [variant,spec,qty]=rows[i];if(i)await click(p,'dialog [data-action="add-editor-row"]');const sel=p.locator('dialog [data-bind="rows.'+i+'.variantId"]');if(await sel.count())await sel.selectOption(variant);if(spec)await choose(p,'rows.'+i+'.spec',spec);await p.locator('dialog [data-bind="rows.'+i+'.quantity"]').fill(String(qty));}
+ for(let i=0;i<rows.length;i++){const [variant,spec,qty]=rows[i];if(i)await click(p,'dialog [data-action="add-editor-row"]');const sel=p.locator('dialog [data-bind="rows.'+i+'.variantId"]');if(await sel.count())await chooseSelect(sel,variant);if(spec)await choose(p,'rows.'+i+'.spec',spec);await p.locator('dialog [data-bind="rows.'+i+'.quantity"]').fill(String(qty));}
  await click(p,'dialog [data-action="modal-apply"]');await p.locator('dialog[open]').waitFor({state:'hidden'});await pause(100);
  assert.deepEqual(await p.locator('main .catalog-row').evaluateAll(els=>els.map(e=>e.dataset.id)),order);
  assert.ok(Math.abs(await p.evaluate(()=>scrollY)-y)<=5,'scroll moved after selecting '+id);

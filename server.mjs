@@ -10,7 +10,7 @@ const catalog=JSON.parse(await readFile(path.join(root,'public','catalog.json'),
 const store=process.env.DATA_DIR||path.join(root,'data');await mkdir(store,{recursive:true,mode:0o700});
 const db=new DatabaseSync(path.join(store,'applications.sqlite'));db.exec(`PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS applications(id TEXT PRIMARY KEY, idempotency_key TEXT UNIQUE NOT NULL, payload_hash TEXT NOT NULL, payload TEXT NOT NULL, saved_at TEXT NOT NULL);`);
 const insert=db.prepare('INSERT INTO applications(id,idempotency_key,payload_hash,payload,saved_at) VALUES(?,?,?,?,?)'), get=db.prepare('SELECT id,payload_hash,saved_at FROM applications WHERE idempotency_key=?');
-const publicFiles={'/':'index.html','/index.html':'index.html','/styles.css':'styles.css','/app.mjs':'app.mjs','/domain.mjs':'domain.mjs','/flow-motion.mjs':'flow-motion.mjs','/location-sdk.mjs':'location-sdk.mjs','/catalog.json':'catalog.json','/favicon.svg':'favicon.svg'};
+const publicFiles={'/':'index.html','/index.html':'index.html','/styles.css':'styles.css','/app.mjs':'app.mjs','/domain.mjs':'domain.mjs','/flow-motion.mjs':'flow-motion.mjs','/location-sdk.mjs':'location-sdk.mjs','/select-control.mjs':'select-control.mjs','/catalog.json':'catalog.json','/favicon.svg':'favicon.svg'};
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml'};
 const requests=new Map();
 function rateLimited(key){const now=Date.now();for(const [k,v] of requests)if(v.until<now)requests.delete(k);let v=requests.get(key);if(!v){v={count:0,until:now+60_000};requests.set(key,v);}return ++v.count>60;}
