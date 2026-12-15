@@ -957,7 +957,7 @@ function openModal(m){closeSelect(false);
  focusBefore=m.trigger;scrollBefore=window.scrollY;modal=m;for(const k of ['edit:origin','edit:destination','edit:origin:helper','edit:destination:helper'])methodGuideState.delete(k);
  dialog.dataset.backdrop='hidden';if(m.kind!=='address-search')renderModal(false);dialog.showModal();document.body.style.overflow='hidden';if(m.kind==='address-search')renderModal(false);
  if(!historyModal&&!modalPopPending){history.pushState({...history.state,saalguModal:true},'',location.href);historyModal=true;}
- if(m.kind==='address-search'||m.kind==='section'&&m.section===1){dialog.dataset.backdrop='visible';}else modalMorph(focusBefore,true);focusNewEditor(m);
+ if(m.kind==='address-search'||m.kind==='section'&&m.section===1){dialog.dataset.backdrop='shown';}else modalMorph(focusBefore,true);focusNewEditor(m);
 }
 // A third-party iframe can add joint session-history entries without a
 // top-level popstate. Remove it before traversing and unwind only our modal
