@@ -95,3 +95,9 @@ Cloudflare 계정이 있다면 별도 D1 DB를 생성하고 wrangler.example.jso
 - 유효한 필수 입력을 완료할 때만 주소 저장·편집 적용·짐 등록·연락처 확인·최종 접수 버튼이 활성화된다. 아직 작성하지 않은 별도 카드의 조건을 미리 요구하지 않는다.
 - 입력마다 전체 페이지를 다시 렌더링하지 않으며, 저장을 합치고 카탈로그 인덱스·계산 및 모션·지도 SDK 초기화를 최적화했다.
 - [입력 준비 상태·성능 상세 명세](docs/PERFORMANCE_AND_READINESS.md) 및 [재현 가능한 벤치마크](docs/performance-v26.json). 테스트: npm run test:readiness, npm run test:performance.
+
+## 시각 완성도
+
+[V2.7 디자인 결정과 실제 전후 화면](docs/VISUAL_SYSTEM.md) · [회귀 검증 기록](docs/VALIDATION.md)
+
+    npm run test:visual

@@ -169,7 +169,7 @@ function basic(x){
   return out;
 }
 function addressIssues(x,k){const a=x[k],label=k==='origin'?'출발지':'도착지',out=[];if(typeof a.label!=='string'||!a.label.trim()||a.label.length>200)out.push(label+' 주소를 입력해 주세요.');if(typeof a.detail!=='string'||a.detail.length>200)out.push(label+' 상세 주소를 확인해 주세요.');if(!D.isTransport(x)){if(!['ground','basement'].includes(a.floorKind)||!Number.isInteger(Number(a.floor))||Number(a.floor)<1||Number(a.floor)>200)out.push(label+' 층수를 입력해 주세요.');if(a.floorKind==='basement'&&typeof a.floorHalf!=='boolean')out.push(label+' 반층 여부를 선택해 주세요.');if(!D.availableMethods(a).includes(a.method))out.push(label+' 운반 방식을 선택해 주세요.');if(!['male','female'].every(k=>Number.isInteger(a.helpers[k])&&a.helpers[k]>=0&&a.helpers[k]<=20))out.push(label+' 도움 인원을 확인해 주세요.');}return out;}
-function addressBrief(x,k){const a=x[k];if(!a.label)return `<section class="card completed-question"><div class="completed-value"><span>${k==='origin'?'출발지':'도착지'}</span><strong>미입력</strong></div>${btn('입력','edit-section','small soft',`data-section="1" data-location="${k}"`)}</section>`;return completedQuestion(k==='origin'?'출발지':'도착지',e(a.label)+(a.detail?' · '+e(a.detail):'')+(!D.isTransport(x)&&a.floor&&a.method?' · '+e(D.floorLabel(a)+' · '+D.methodLabels[a.method]):''),1,`data-location="${k}"`);}
+function addressBrief(x,k){const a=x[k];if(!a.label)return `<section class="card completed-question"><div class="completed-value"><span>${k==='origin'?'출발지':'도착지'}</span><strong>미입력</strong></div>${btn('입력','edit-section','small soft',`data-section="1" data-location="${k}"`)}</section>`;return completedQuestion(k==='origin'?'출발지':'도착지',e(a.label)+(a.detail||!D.isTransport(x)&&a.floor&&a.method?'<span class="completed-meta">'+[a.detail,!D.isTransport(x)&&a.floor&&a.method?D.floorLabel(a)+' · '+D.methodLabels[a.method]:''].filter(Boolean).map(e).join(' · ')+'</span>':''),1,`data-location="${k}"`);}
 function guideKey(k){return (modal?.kind==='section'?'edit:':'main:')+k;}
 function addressMethod(a,k){
  const g=methodGuideState.get(guideKey(k))||{},methods=D.availableMethods(a);
@@ -333,7 +333,7 @@ function syncFooter(){setFooterHeight(footer.offsetHeight);}
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(entries=>{const size=entries[0]?.borderBoxSize?.[0]?.blockSize;setFooterHeight(size??footer.offsetHeight)}).observe(footer);
 const flowCard=(html,view)=>html.replace('<section class="card ', '<section data-flow-key="'+flowKeys[view]+'" class="card ');
 function addCardAction(html,view,label,action='confirm-card'){
-  const end=html.lastIndexOf('</section>');return end<0?html:html.slice(0,end)+`<div class="card-action"><div class="gate-hint" data-gate-hint role="status"></div>${btn(label,action,'primary block',`data-view="${view}"`)}</div>`+html.slice(end);
+  const map=(view==='origin'||view==='destination')?html.indexOf('<div class="map-preview'):-1;const end=map>=0?map:html.lastIndexOf('</section>');return end<0?html:html.slice(0,end)+`<div class="card-action"><div class="gate-hint" data-gate-hint role="status"></div>${btn(label,action,'primary block',`data-view="${view}"`)}</div>`+html.slice(end);
 }
 function completedFlow(view,title,value,section,extra=''){
   return completedQuestion(title,value,section,extra).replace('<section class="card ', '<section data-flow-key="'+flowKeys[view]+'" class="card ');
