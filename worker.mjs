@@ -60,7 +60,7 @@ async function submit(request,env,url) {
   const rate=await env.DB.prepare('INSERT INTO rate_windows(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits').bind(bucket,expires).first();
   if(rate?.hits>20)return json({error:'요청이 많아요. 잠시 후 다시 시도해 주세요.'},429);
   const id='SG-'+crypto.randomUUID().slice(0,8).toUpperCase()+'-'+crypto.randomUUID().slice(0,4).toUpperCase(),savedAt=now.toISOString();
-  const result=await env.DB.prepare('INSERT OR IGNORE INTO applications(id,idempotency_key,payload_hash,payload,saved_at) VALUES(?,?,?,?,?)').bind(id,key,hash,JSON.stringify(payload),savedAt).run();
+  const result=await env.DB.prepare('INSERT OR IGNORE INTO applications(id,idempotency_key,payload_hash,payload,saved_at) VALUES(?,?,?,?,?)').bind(id,key,hash,JSON.stringify(D.safeStoredContact(payload)),savedAt).run();
   const saved=await env.DB.prepare('SELECT id,payload_hash,saved_at FROM applications WHERE idempotency_key=?').bind(key).first();
   if(!saved)throw Error('persistence verification failed');
   if(saved.payload_hash!==hash)return json({error:'같은 신청 번호에 다른 정보가 있어요.'},409);
@@ -89,10 +89,10 @@ export default {
       if(request.method==='GET'&&url.pathname==='/api/map-config')return json({provider:'kakao',appKey:env.KAKAO_MAP_JS_KEY||null});
       if(request.method==='GET'&&url.pathname==='/health'){
         await env.DB.prepare('SELECT 1 FROM applications LIMIT 1').first();
-        return json({status:'ok',storage:'d1',mode:'demo',version:'2.9.2'});
+        return json({status:'ok',storage:'d1',mode:'demo',version:'2.9.3'});
       }
       if(url.pathname==='/api/applications'&&request.method==='POST')return await submit(request,env,url);
-      if(!['GET','HEAD'].includes(request.method)||url.pathname.startsWith('/api/')||!['/','/index.html','/styles.css','/app.mjs','/domain.mjs','/flow-motion.mjs','/location-sdk.mjs','/select-control.mjs','/catalog.json','/favicon.svg'].includes(url.pathname))return json({error:'요청한 페이지가 없어요.'},404);
+      if(!['GET','HEAD'].includes(request.method)||url.pathname.startsWith('/api/')||!['/','/index.html','/styles.css','/app.mjs','/domain.mjs','/flow-motion.mjs','/location-sdk.mjs','/select-control.mjs','/catalog.json','/profile.json','/favicon.svg'].includes(url.pathname))return json({error:'요청한 페이지가 없어요.'},404);
       const res=await env.ASSETS.fetch(request);const headers=new Headers(res.headers);
       for(const [k,v] of Object.entries(security))headers.set(k,v);
       headers.set('Cache-Control','no-cache');

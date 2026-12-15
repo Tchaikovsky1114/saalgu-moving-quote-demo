@@ -72,19 +72,11 @@ try{
      await cl.b.press('Escape');await chooseSelect(classification,'chair');assert.equal(await classification.inputValue(),'chair');
     });
     await withPage(browser,'pickup',viewport,async p=>{
-     const trigger=p.locator('main [data-action=open-time]');await trigger.click();
-     const dialog=p.locator('dialog[data-kind=time][open]');await dialog.waitFor();
-     await p.waitForFunction(()=>!document.querySelector('dialog').getAnimations().some(a=>a.playState==='running'));
-     assert.equal(await dialog.locator('[data-action=time-hour]').count(),15);assert.equal(await dialog.locator('[data-action=time-minute]').count(),6);
-     assert.equal(await dialog.locator('[data-action=time-minute]:enabled').count(),0);
-     const geometry=await dialog.evaluate(el=>{const sc=el.querySelector('.dialog-scroll'),r=sc.getBoundingClientRect();return [...el.querySelectorAll('.time-choice')].map(n=>{const q=n.getBoundingClientRect();return q.top>=r.top-1&&q.bottom<=r.bottom+1&&q.left>=0&&q.right<=innerWidth})});
-     assert.ok(geometry.every(Boolean),'all 21 time choices must be in view without scrolling');
-     await p.screenshot({path:join(out,tag+'-time.png')});
-     await dialog.locator('[data-action=time-hour][data-id="20"]').focus();
-     await p.keyboard.press('Enter');assert.equal(await dialog.locator('[data-action=time-hour][data-id="20"]').getAttribute('aria-pressed'),'true');
-     await p.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});assert.equal((await state(p)).schedule.pickupTime,'');
-     await trigger.click();await dialog.waitFor();await dialog.locator('[data-action=time-hour][data-id="09"]').click();await dialog.locator('[data-action=time-minute][data-id="30"]').click();
-     await p.waitForFunction(()=>location.hash==='#ride');assert.equal((await state(p)).schedule.pickupTime,'09:30');
+     await p.locator('main [data-path="schedule.pickupDate"]:not([disabled])').first().click();await p.waitForFunction(()=>location.hash==='#pickup-time');
+     const active=p.locator('main .q-pickup-time');assert.equal(await active.locator('[data-action=time-hour]').count(),15);assert.equal(await active.locator('[data-action=time-minute]').count(),0);
+     await active.locator('[data-action=time-hour][data-id="20"]').focus();await p.keyboard.press('Enter');assert.equal(await active.locator('[data-action=time-minute]').count(),6);
+     await active.locator('[data-action=time-hour-change]').click();await active.locator('[data-action=time-hour][data-id="09"]').click();await active.locator('[data-action=time-minute][data-id="30"]').click();
+     await p.waitForFunction(()=>location.hash==='#ride'||location.hash==='#quote');assert.equal((await state(p)).schedule.pickupTime,'09:30');
     },viewport.width===320?'reduce':'no-preference');
     console.log('PASS',tag,'floor, keyboard/focus/outside, editor escape, classification, time grids/keyboard/advance');
    }

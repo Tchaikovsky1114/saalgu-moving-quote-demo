@@ -62,7 +62,7 @@ async function measure(url,view){
    return {typing,transition};
   }
   const schedule=await p.evaluate(async()=>{
-   window.__reset();const t=performance.now();const el=document.querySelector('[data-bind="schedule.pickupTime"]');if(el){el.value='09:30';el.dispatchEvent(new Event('change',{bubbles:true}));}else{document.querySelector('[data-action=open-time]').click();document.querySelector('[data-action=time-hour][data-id="09"]').click();document.querySelector('[data-action=time-minute][data-id="30"]').click();}const syncMs=performance.now()-t;
+   window.__reset();const t=performance.now();const el=document.querySelector('[data-bind="schedule.pickupTime"]');if(el){el.value='09:30';el.dispatchEvent(new Event('change',{bubbles:true}));}else{document.querySelector('[data-path="schedule.pickupDate"]:not([disabled])').click();document.querySelector('[data-action=time-hour][data-id="09"]').click();document.querySelector('[data-action=time-minute][data-id="30"]').click();}const syncMs=performance.now()-t;
    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const toSecondFrameMs=performance.now()-t;
    while(document.querySelector('main').dataset.view!=='delivery'&&performance.now()-t<5000)await new Promise(r=>setTimeout(r,25));
    return {syncMs,toSecondFrameMs,settledMs:performance.now()-t,counts:window.__counts(),view:document.querySelector('main').dataset.view};

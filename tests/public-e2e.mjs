@@ -75,7 +75,7 @@ try{
      await add(p,'chair',[['chair_3','',2],['chair_1','',1]]);
      if(type==='general')await overflow(p);
      await next(p,4);stage='review';
-     if(await p.locator('main [data-action=review-confirm-all]').count())await click(p,'main [data-action=review-confirm-all]');
+     for(let i=0;i<12;i++){const l=p.locator('main [data-action=review-none][aria-checked=false],main [data-action=omit][aria-checked=false]');if(!await l.count())break;await l.first().click();}await click(p,'#footer [data-action=confirm-card][data-view=review]');
      await top(p,'q-boxes');if(type==='general'){await click(p,'main [data-action="delta"][data-path="boxCount"][data-delta="1"]');await top(p,'q-boxes');await click(p,'main [data-action="delta"][data-path="boxCount"][data-delta="1"]');assert.equal((await draft(p)).boxCount,2);await bind(p,'boxCount',15);await next(p,4);assert.equal((await draft(p)).boxCount,15);}else await choose(p,'boxCount',type==='small_cargo'?5:15);
      if(await p.locator('main .q-jobs').count())await next(p,4);assert.ok(await p.locator('main .compact-extra').isVisible());assert.equal(await p.locator('main [data-bind="boxCount"]').count(),0);
      if(type==='general'){
@@ -86,15 +86,15 @@ try{
       await step(p,6);const s=await draft(p);assert.equal(s.items.filter(i=>i.variantId==='chair_3').reduce((n,i)=>n+i.quantity,0),2);assert.ok(s.items.some(i=>i.handling==='origin_disposal'&&i.variantId==='chair_3'));assert.equal(s.note,'테스트 특이사항');
      }
      if(type!=='general')await next(p,6);stage='schedule';await top(p,'q-pickup');
-     await click(p,'main [data-path="schedule.pickupDate"]:not([disabled])');await click(p,'main [data-action=open-time]');await click(p,'dialog [data-action=time-hour][data-id="09"]');await click(p,'dialog [data-action=time-minute][data-id="30"]');await p.locator('dialog[open]').waitFor({state:'hidden'});await p.waitForFunction(v=>location.hash==='#'+v,type==='storage'?'delivery':'ride');
+     await click(p,'main [data-path="schedule.pickupDate"]:not([disabled])');await top(p,'q-pickup-time');await click(p,'main [data-action=time-hour][data-id="09"]');await click(p,'main [data-action=time-minute][data-id="30"]');await p.waitForFunction(v=>location.hash==='#'+v,type==='storage'?'delivery':'ride');
      if(type==='storage'){await top(p,'q-delivery');assert.equal(await p.locator('main .q-pickup').count(),0);await click(p,'main [data-path="schedule.deliveryDate"]:not([disabled])');assert.ok((await draft(p)).schedule.deliveryDate>(await draft(p)).schedule.pickupDate);}
      await top(p,'q-ride');assert.equal(await p.locator('main .cal-grid').count(),0);await choose(p,'rideAlong',false);
      if(type==='storage')await p.screenshot({path:out+'/'+engine+'-schedule.png'});
      await step(p,7);stage='final';assert.equal(await p.locator('[data-action="next"]').count(),0);
      if(type==='general'){await p.goBack();await p.waitForFunction(()=>location.hash==='#ride'&&document.querySelector('main').dataset.view==='ride');assert.equal((await draft(p)).rideAlong,false);await p.goForward();await p.waitForFunction(()=>location.hash==='#contact'&&document.querySelector('main').dataset.view==='contact');}
-     await p.locator('main .q-applicant').waitFor();await click(p,'main [data-action="example-contact"]');
-     if(type==='general'){await choose(p,'contactSame',false);await top(p,'q-site');await bind(p,'siteContact.name','테스트 담당자');await bind(p,'siteContact.phone','010-0000-0001');}
-     await p.locator('main [data-bind="demoConsent"]').click();assert.equal((await draft(p)).demoConsent,true);await p.locator('main .q-applicant').waitFor({state:'hidden'});await p.locator('main .quote-card').waitFor();
+     await p.locator('main .q-applicant').waitFor();assert.equal(await p.locator('main [data-bind^="applicant."]').count(),0);
+     if(type==='general'){await choose(p,'contactSame',false);await top(p,'q-site');await bind(p,'siteContact.name','테스트 담당자');await bind(p,'siteContact.phone','010-0000-0001');await click(p,'main [data-action=confirm-card][data-view=site]');}else await choose(p,'contactSame',true);
+     assert.equal(await p.locator('main [data-bind="demoConsent"]').count(),0);await p.locator('main .q-applicant').waitFor({state:'hidden'});await p.locator('main .quote-card').waitFor();
      assert.ok((await p.locator('main').innerText()).includes('신청자와 현장 연락처'));
      if(type==='general'){await p.goBack();await p.waitForFunction(()=>location.hash==='#site'&&document.querySelector('main').dataset.view==='site');assert.equal(await p.locator('main [data-bind="siteContact.name"]').inputValue(),'테스트 담당자');await p.goForward();await p.waitForFunction(()=>location.hash==='#quote'&&document.querySelector('main').dataset.view==='quote');}
 

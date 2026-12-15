@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
-import {migrateCatalogRows,validateApplication,enrich,basePrice} from './public/domain.mjs';
+import {migrateCatalogRows,validateApplication,enrich,basePrice,safeStoredContact} from './public/domain.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const catalog=JSON.parse(await readFile(path.join(root,'public','catalog.json'),'utf8'));
 const store=process.env.DATA_DIR||path.join(root,'data');await mkdir(store,{recursive:true,mode:0o700});
@@ -26,6 +26,7 @@ if(req.method==='POST'&&url.pathname==='/api/route'){
  const result=await drivingRoute(await body(req),process.env.KAKAO_ROUTE_REST_KEY);return json(res,result.status,result.data);
  }
  if(req.method==='GET'&&url.pathname==='/api/map-config')return json(res,200,{provider:'kakao',appKey:process.env.KAKAO_MAP_JS_KEY||null});
+if(req.method==='GET'&&url.pathname==='/profile.json'){try{return json(res,200,JSON.parse(await readFile(path.join(root,'public','profile.json'),'utf8')))}catch{return json(res,404,{error:'profile unavailable'})}}
 if(req.method==='GET'&&url.pathname==='/health')return json(res,200,{status:'ok',storage:'sqlite',mode:'demo'});
 if(req.method==='POST'&&url.pathname==='/api/applications'){
  if(rateLimited(req.socket.remoteAddress||'local'))return json(res,429,{error:'요청이 많아요. 잠시 후 다시 시도해 주세요.'});
@@ -36,7 +37,7 @@ if(req.method==='POST'&&url.pathname==='/api/applications'){
  if(payload.status!=='submitted')return json(res,400,{error:'접수 상태를 확인해 주세요.'});
  enrich(payload);payload.quote.amount=basePrice(payload);if(payload.contactSame)delete payload.siteContact;if(payload.moveType!=='storage'){delete payload.storagePacking;delete payload.schedule.deliveryDate;}
  const hash=createHash('sha256').update(stable(payload)).digest('hex');const existing=get.get(key);if(existing){if(existing.payload_hash!==hash)return json(res,409,{error:'같은 신청 번호에 다른 정보가 있어요. 내용을 변경한 뒤 다시 시도해 주세요.'});return json(res,200,{id:existing.id,savedAt:existing.saved_at,replayed:true});}
- const id='SG-'+randomUUID().slice(0,8).toUpperCase()+'-'+randomUUID().slice(0,4).toUpperCase(),savedAt=new Date().toISOString();insert.run(id,key,hash,JSON.stringify(payload),savedAt);return json(res,201,{id,savedAt,replayed:false});
+ const id='SG-'+randomUUID().slice(0,8).toUpperCase()+'-'+randomUUID().slice(0,4).toUpperCase(),savedAt=new Date().toISOString();insert.run(id,key,hash,JSON.stringify(safeStoredContact(payload)),savedAt);return json(res,201,{id,savedAt,replayed:false});
 }
 if((req.method==='GET'||req.method==='HEAD')&&Object.hasOwn(publicFiles,url.pathname)){const file=path.join(root,'public',publicFiles[url.pathname]),data=await readFile(file);res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(req.method==='HEAD'?undefined:data);return;}
 return json(res,404,{error:'요청한 페이지가 없어요.'});

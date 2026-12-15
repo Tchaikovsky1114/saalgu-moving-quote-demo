@@ -30,7 +30,7 @@ function seed(view){
  x.categoryAnswers.large_appliance='selected';x.omissions.washing_machine=true;
  if(view==='move')x.moveType='';
  if(view==='pickup'){D.setMove(x,'storage');x.storagePacking='general';x.schedule.pickupTime='';}
- if(view==='contact'){x.applicant={name:'',phone:''};x.demoConsent=false;}
+ if(view==='contact'){x.contactSame=null;}
  return D.enrich(x);
 }
 const results=[];

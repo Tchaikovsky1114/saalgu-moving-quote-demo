@@ -73,8 +73,7 @@ try{
    const drawer=saved.items.find(i=>i.baseId==='drawer');
    await click(p,'dialog [data-action="summary-delete"][data-id="'+drawer.id+'"]');await click(p,'dialog [data-action="delete-confirm"]');await p.locator('dialog[data-kind="list"]').waitFor();
    assert.equal((await draft(p)).items.length,4);await close(p);await mode(p,'compact',4);
-   await p.locator('#catalog-search').fill('게이밍의자');assert.equal(await p.locator('main .catalog-row').count(),1);assert.equal(await p.locator('#catalog-result-count').innerText(),'1개 품목');assert.equal(await p.locator('#catalog-category-actions button').count(),0);
-   await click(p,'[data-action="clear-search"]');assert.equal(await p.locator('#catalog-search').inputValue(),'');assert.ok(await p.locator('main .catalog-row').count()>1);
+   assert.equal(await p.locator('#catalog-search').count(),0);await click(p,'main [data-action=tab][data-id=furniture]');assert.ok(await p.locator('main [data-action=open-item][data-id=chair]').isVisible());
    await p.reload();await mode(p,'compact',4);assert.equal((await draft(p)).items.find(i=>i.id===chair.id).quantity,11);assert.deepEqual(errors,[]);
    console.log('PASS',engine,'empty/compact/rich; qty10; 4→5→4; catalog order; scroll; 5 viewports; exact variant edit; delete/cancel; search; reload');
    results.push({engine,passed:true});await ctx.close();

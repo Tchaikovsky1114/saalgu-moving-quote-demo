@@ -163,9 +163,7 @@ async function run(s){
  }
  async function addItem(id,rows,cat,search=false){
   step='inventory';
-  if(search){
-   await act('fill',p.locator('#catalog-search'),id==='refrigerator'?'냉장고':id==='chair'?'의자':id==='desk'?'책상':id==='bed'?'침대':id==='washing_machine'?'세탁기':id,null);
-  }else if(cat){const tab=p.locator('main [data-action=tab][data-id="'+cat+'"]');if(await tab.count())await act('click',tab,null,cat+' 탭')}
+  if(cat){const tab=p.locator('main [data-action=tab][data-id="'+cat+'"]');if(await tab.count())await act('click',tab,null,cat+' 탭')}
   const target=p.locator('main [data-action=open-item][data-id="'+id+'"]').first();await act('click',target,null,id+' 상세 편집');
   await p.locator('dialog[data-kind=item][open]').waitFor();await p.waitForFunction(()=>!document.querySelector('dialog')?.getAnimations().some(x=>x.playState==='running'),{},{timeout:10000}).catch(()=>{});
   for(let i=0;i<rows.length;i++){
@@ -176,7 +174,7 @@ async function run(s){
   }
   if(f.name==='B'&&rows.length>1)await snap('inventory-multiple-rows');
   await click('dialog [data-action=modal-apply]','품목 적용');await p.locator('dialog[open]').waitFor({state:'hidden'});await settle('inventory');
-  if(search)await act('fill',p.locator('#catalog-search'),'','검색어 지우기');
+
  }
  async function manual(name,known){
   await click('main [data-action=open-manual]','목록에 없는 짐');await fill('row.name',name,'dialog');await choose('row.unknown',!known,'dialog');
@@ -223,12 +221,12 @@ async function run(s){
   }
   await confirm('inventory');await settle();step='review';await snap('review');
   for(let i=0;i<12;i++){
-   const l=p.locator('main [data-action=review-confirm-all],main [data-action=review-none],main [data-action=omit]');
+   const l=p.locator('main [data-action=review-none][aria-checked=false],main [data-action=omit][aria-checked=false]');
    if(!await l.count())break;
    await act('click',l.first(),null,'누락/범주 확인');
    await settle();
   }
-  await settle('boxes');step='boxes';await snap('boxes');
+  await confirm('review');await settle('boxes');step='boxes';await snap('boxes');
   if(f.name==='A')await choose('boxCount',f.boxes);else{await fill('boxCount',f.boxes);await confirm('boxes')}
   await settle();
   if(await view()==='jobs'){
@@ -248,13 +246,7 @@ async function run(s){
   }else {await confirm('extras');await settle('pickup')}
   step='schedule';await snap('calendar');
   const days=p.locator('main [data-path="schedule.pickupDate"]:not([disabled])');const count=await days.count();await act('click',days.nth(Math.min(f.name==='A'?1:f.name==='B'?4:8,count-1)),null,'이사 날짜 선택');
-  if(await p.locator('main [data-action=open-time]').count()){
-   await click('main [data-action=open-time]','시간 선택 열기');await p.waitForFunction(()=>!document.querySelector('dialog')?.getAnimations().some(a=>a.playState==='running'));
-   const [hour,minute]=f.time.split(':');
-   const g=await p.locator('dialog[data-kind=time]').evaluate(el=>{const sc=el.querySelector('.dialog-scroll'),r=sc.getBoundingClientRect();return {choices:el.querySelectorAll('.time-choice').length,allVisible:[...el.querySelectorAll('.time-choice')].every(n=>{const q=n.getBoundingClientRect();return q.top>=r.top-1&&q.bottom<=r.bottom+1&&q.left>=0&&q.right<=innerWidth})}});
-   observe('시·분 그리드',g);
-   await snap('time-picker');await click('dialog [data-action=time-hour][data-id="'+hour+'"]','시 선택');await click('dialog [data-action=time-minute][data-id="'+minute+'"]','분 선택');
-  }else await sel('schedule.pickupTime',f.time);
+  await settle('pickup-time');const [hour,minute]=f.time.split(':');await snap('time-picker');await click('main [data-action=time-hour][data-id="'+hour+'"]','시 선택');await click('main [data-action=time-minute][data-id="'+minute+'"]','분 선택');
   if(type==='storage'){
    await settle('delivery');await snap('storage-delivery-calendar');
    const dd=p.locator('main [data-path="schedule.deliveryDate"]:not([disabled])');await act('click',dd.nth(Math.min(f.name==='A'?2:f.name==='B'?4:8,(await dd.count())-1)),null,'짐 받는 날짜 선택');
@@ -262,9 +254,8 @@ async function run(s){
   }
   await settle('ride');step='ride';await choose('rideAlong',f.name==='C');await settle('contact');step='contact';
   await snap('contact');
-  await fill('applicant.name','테스트 고객 UX'+String(id).padStart(2,'0'));await fill('applicant.phone','010-0000-'+String(2900+id));
-  if(f.name==='C'){await choose('contactSame',false);await settle('site');await snap('site-contact');await fill('siteContact.name','테스트 현장담당 '+id);await fill('siteContact.phone','010-0000-'+String(3000+id))}
-  await act('click',p.locator('main [data-bind=demoConsent]'),null,'테스트 정보 보관 동의');await settle('quote');step='quote';await snap('quote');
+  if(f.name==='C'){await choose('contactSame',false);await settle('site');await snap('site-contact');await fill('siteContact.name','테스트 현장담당 '+id);await fill('siteContact.phone','010-0000-'+String(3000+id));await confirm('site')}else await choose('contactSame',true);
+  await settle('quote');step='quote';await snap('quote');
   if(f.name==='C'){
    let b=p.locator('main [data-action=edit-section][data-location=origin]').first();await act('click',b,null,'최종 견적 출발지 수정');
    await p.locator('dialog[open]').waitFor();await snap('origin-edit');
@@ -277,7 +268,7 @@ async function run(s){
   }
   const state=await draft();a.final={type:state.moveType,size:state.sizeBand,items:state.items.length,moving:state.items.filter(i=>i.handling==='move').length,boxes:state.boxCount,originMethod:state.origin.method,destinationMethod:state.destination.method,pickup:state.schedule.pickupDate,time:state.schedule.pickupTime,delivery:state.schedule.deliveryDate,ride:state.rideAlong};
   // Verify before submitting: same intended type, synthetic identity, one POST via button.
-  assert.equal(state.moveType,type);assert.equal(state.applicant.phone,'010-0000-'+String(2900+id));assert.ok(await p.locator('#footer [data-action=submit-quote]').isEnabled());
+  assert.equal(state.moveType,type);assert.ok(D.validPhone(state.applicant.phone));assert.ok(await p.locator('#footer [data-action=submit-quote]').isEnabled());
   if(readOnly){a.pass=true;a.readOnly=true;return;}
   step='submit';
   const response=p.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/applications'),{timeout:20000});

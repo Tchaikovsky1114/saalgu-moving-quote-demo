@@ -669,3 +669,71 @@ dialog[data-kind=time] .dialog-scroll{padding-bottom:calc(18px + env(safe-area-i
 .same-building-route{padding:14px 16px;background:#fff7f2}.same-building-route strong{display:block;margin-top:4px;font-size:23px;color:#a43b24}.same-building-route strong span{font-size:12px;color:#65727b;font-weight:500}
 @media(min-width:750px){.route-host .map-surface{height:202px}}
 @media(prefers-reduced-motion:no-preference){.route-host[data-route-state=ready] .route-distance{animation:route-reveal .25s ease-out}@keyframes route-reveal{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
+
+/* V2.9.3: explicit absence and visible manual inventory. */
+.catalog-controls .quick-actions{margin-top:0}
+.catalog-controls .tabs{margin:10px 0 0}
+.catalog-controls #catalog-category-actions{padding:7px 0 2px}
+.category-status{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;padding:0 2px}
+.absence-check{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:6px 10px;color:#47535d;background:white;border:1px solid var(--line);border-radius:9px;font-size:13px;font-weight:650;white-space:nowrap}
+.absence-check.checked{border-color:#dca48e;background:#fff3ed;color:var(--orange-dark)}
+.absence-box{display:grid;place-items:center;border:1.5px solid #b5bec4;width:17px;height:17px;border-radius:4px;background:white;flex:none}
+.absence-check.checked .absence-box{background:var(--orange-dark);border-color:var(--orange-dark);color:white}
+.absence-box svg{width:14px;height:14px}
+.manual-inventory{border:1px solid #ead1c7;background:#fff8f4;border-radius:12px;padding:11px;margin:8px 0 15px}
+.manual-inventory .catalog-heading{margin:0 1px 9px;color:#8c4b36}
+.manual-inventory-list{display:grid;gap:7px}
+.manual-item-row{display:flex;align-items:center;gap:10px;width:100%;min-width:0;text-align:left;border:1px solid #ecd4cb;background:white;border-radius:10px;padding:9px 10px}
+.manual-item-row .row-main{flex:1;min-width:0}
+.manual-item-row .row-main strong{overflow-wrap:anywhere}
+.manual-item-row .row-icon{background:#f9eee9;color:var(--orange-dark);width:36px;height:36px;flex:none}
+.manual-edit{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:650;color:var(--orange-dark);white-space:nowrap}
+.manual-edit svg{width:15px;height:15px}
+.review-item-list{margin-top:12px}
+.review-item-list .item-line{padding:11px 3px;border-bottom:1px solid var(--line)}
+.review-item-list .item-line .btn{margin-left:5px}
+.review-item-list .review-back{display:flex;justify-content:flex-end;margin:9px 0}
+.review-item-list .review-empty{padding:10px 4px;color:var(--muted);font-size:13px}
+.review-confirmation{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+.review-confirmation:last-child{border-bottom:0}
+.review-confirmation strong{display:block;font-weight:650;font-size:14px}
+.review-confirmation small{display:block;font-size:12px;color:#39745c;margin-top:1px}
+.review-confirmation .unanswered{color:#875426}
+.review-actions{display:flex;align-items:center;gap:6px}
+.review-actions>.btn{min-height:38px;padding:5px 10px}
+.completed-inventory .completed-meta{line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+.catalog-list .catalog-row{scroll-margin-top:160px}
+@media(max-width:350px){.manual-inventory{padding:8px}.manual-item-row{gap:6px;padding:8px}.review-actions{gap:4px}.review-actions>.btn,.absence-check{padding-inline:7px}}
+/* One motion clock for opening, closing, backdrop and nested surfaces. */
+html{scrollbar-gutter:stable}
+dialog::backdrop{opacity:0;transition:opacity 240ms cubic-bezier(.22,.75,.25,1);animation:none!important}
+dialog[data-backdrop="shown"]::backdrop{opacity:1}
+dialog[data-backdrop="hidden"]::backdrop{opacity:0}
+dialog[data-motion="closing"],dialog[data-motion="nested"]{pointer-events:none}
+.editor-motion-ghost{position:absolute;inset:0 auto auto 0;width:100%;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;z-index:5;background:white}
+.editor-motion-ghost .dialog-scroll{overflow:hidden}
+@media(prefers-reduced-motion:reduce){dialog::backdrop{transition:none!important}}
+
+/* Date → time → subsequent unanswered card. */
+.schedule-date-context{font-size:13px;font-weight:650;color:var(--orange-dark);white-space:nowrap}
+.inline-time-editor{margin-top:14px}
+.inline-time-editor .time-minute-panel{margin-bottom:14px}
+.time-selected-hour{display:flex;align-items:center;gap:9px;width:100%;padding:11px 12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;text-align:left;color:var(--ink);min-height:48px}
+.time-selected-hour>span:first-child{font-size:12px;color:var(--muted)}
+.time-selected-hour>strong{font-size:15px;font-weight:700;flex:1}
+.time-selected-hour .text-btn{font-size:13px}
+@media(prefers-reduced-motion:no-preference){.inline-time-editor .time-minute-panel{animation:hint-in 180ms cubic-bezier(.22,.75,.25,1) both}}
+
+.fixed-applicant{margin:18px 0 20px;display:grid;grid-template-columns:1fr;gap:0;border:1px solid var(--line,#dce0e3);border-radius:14px;background:#f6f7f8;padding:0 16px;}
+.fixed-applicant div{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.5fr);align-items:center;gap:12px;padding:15px 0;}
+.fixed-applicant div+div{border-top:1px solid var(--line,#dce0e3);}
+.fixed-applicant dt{font-size:14px;color:var(--muted,#5d6772);font-weight:600;}
+.fixed-applicant dd{margin:0;text-align:right;font-weight:750;font-size:16px;letter-spacing:-.025em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+
+/* Header commands confirm in a compact centered dialog, not a bottom sheet. */
+dialog[data-kind=reset]{position:fixed;inset:0;margin:auto;width:min(420px,calc(100vw - 32px));max-width:420px;height:max-content;max-height:calc(100dvh - 40px);border-radius:20px;transform-origin:center;overflow:hidden;}
+dialog[data-kind=reset] .dialog-inner{max-height:calc(100dvh - 40px);}
+dialog[data-kind=reset] .dialog-header{border-bottom:0;padding-bottom:6px;}
+dialog[data-kind=reset] .dialog-scroll{padding-top:8px;padding-bottom:18px;}
+dialog[data-kind=reset] .dialog-footer{padding-bottom:16px;grid-template-columns:1fr 1fr;border-top:0;}
+dialog[data-kind=reset] .dialog-header .icon-btn{width:40px;height:40px;}

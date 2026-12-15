@@ -80,17 +80,14 @@ try{
     await p.locator('dialog #extra-qty-destination_move_in').fill('2');await ready(add,true,'extra quantity fixed');
     await add.click();await ready(apply(p),true,'extra committed');await apply(p).click();await p.locator('dialog[open]').waitFor({state:'hidden'});await view(p,'pickup');
    });
-   await withPage(browser,seed('contact',x=>{x.applicant={name:'',phone:''};x.demoConsent=false;}),async p=>{
-    await view(p,'contact');await ready(cta(p,'contact'),false,'contact incomplete');
-    await field(p,'applicant.name').fill('테스트 고객');await field(p,'applicant.phone').fill('010-1234-5678');await ready(cta(p,'contact'),false,'wrong phone');
-    await field(p,'applicant.phone').fill('010-0000-0000');await ready(cta(p,'contact'),false,'consent required');
-    await field(p,'demoConsent').click();await view(p,'quote');await ready(p.locator('#footer [data-action=submit-quote]'),true,'valid final');
-    await p.locator('main [data-action=edit-section][data-section="2"]').click();await field(p,'applicant.name','dialog').fill('');await ready(apply(p),false,'invalid contact edit');await field(p,'applicant.name','dialog').fill('테스트 고객');await ready(apply(p),true,'restored contact');await close(p);
+   await withPage(browser,seed('contact',x=>{x.contactSame=null;}),async p=>{
+    await view(p,'contact');assert.equal(await p.locator('main [data-bind^="applicant."]').count(),0);await p.locator('main [data-path=contactSame][data-value=false]').click();await view(p,'site');
+    await ready(cta(p,'site'),false,'other contact incomplete');await field(p,'siteContact.name').fill('테스트 담당자');await field(p,'siteContact.phone').fill('010-12');await ready(cta(p,'site'),false,'invalid phone');await field(p,'siteContact.phone').fill('010-0000-0001');await ready(cta(p,'site'),true,'valid phone');await cta(p,'site').click();await view(p,'quote');
    });
    await withPage(browser,seed('origin',x=>{D.setMove(x,'transport');x.origin=D.blank().origin;}),async p=>{
     await view(p,'origin');await ready(cta(p,'origin'),false,'transport address still required');await p.locator('main [data-action=example-addresses]').click();assert.equal(await field(p,'origin.floor').count(),0);await ready(cta(p,'origin'),true,'transport no hidden required floor');
    });
-   console.log('PASS',name,'address/floor/basement/method; partial edit; item rows/spec/qty; manual/direct; box-only; extra; consent/final; transport');
+   console.log('PASS',name,'address/floor/basement/method; partial edit; item rows/spec/qty; manual/direct; box-only; extra; contact/final; transport');
   }finally{await browser.close()}
  }
 }finally{if(server){server.kill('SIGTERM');await once(server,'exit').catch(()=>{})}await rm(tmp,{recursive:true,force:true})}
