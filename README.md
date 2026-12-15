@@ -101,3 +101,5 @@ Cloudflare 계정이 있다면 별도 D1 DB를 생성하고 wrangler.example.jso
 [V2.7 디자인 결정과 실제 전후 화면](docs/VISUAL_SYSTEM.md) · [회귀 검증 기록](docs/VALIDATION.md)
 
     npm run test:visual
+
+- [실제 공개 브라우저 견적 15건 사용성 조사 (V2.8)](docs/UX_AUDIT_15.md)

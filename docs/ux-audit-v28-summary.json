@@ -1,0 +1,1323 @@
+{
+  "date": "2026-12-15 KST",
+  "auditedCommit": "7a311c3",
+  "version": "2.8.0",
+  "browser": "Chrome 158.0.8127.109 (headless)",
+  "receiptCount": 15,
+  "totalCases": 15,
+  "successful": 15,
+  "notes": "Synthetic browser scenarios. Raw action counts include 24 unnecessary floor fills caused by reading debounced localStorage prematurely; probe shows live UI inference works. No personal information or receipt IDs included.",
+  "cases": [
+    {
+      "id": 1,
+      "type": "general",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 39,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 3650
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1387
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 33,
+            "y": 763,
+            "w": 324,
+            "h": 48,
+            "bottom": 811
+          },
+          "footer": {
+            "x": 0,
+            "y": 803,
+            "w": 390,
+            "h": 41,
+            "bottom": 844
+          },
+          "scrollY": 0,
+          "covered": true
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 33,
+            "y": 763,
+            "w": 324,
+            "h": 48,
+            "bottom": 811
+          },
+          "footer": {
+            "x": 0,
+            "y": 803,
+            "w": 390,
+            "h": 41,
+            "bottom": 844
+          },
+          "scrollY": 0,
+          "covered": true
+        }
+      ],
+      "timeOptions": {
+        "index": 21,
+        "options": 90,
+        "height": 318,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        119
+      ]
+    },
+    {
+      "id": 2,
+      "type": "general",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 79,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 4122
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1468
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 26,
+            "y": 591,
+            "w": 268,
+            "h": 48,
+            "bottom": 639
+          },
+          "footer": {
+            "x": 0,
+            "y": 527,
+            "w": 320,
+            "h": 41,
+            "bottom": 568
+          },
+          "scrollY": 302,
+          "covered": true
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 26,
+            "y": 463,
+            "w": 268,
+            "h": 48,
+            "bottom": 511
+          },
+          "footer": {
+            "x": 0,
+            "y": 527,
+            "w": 320,
+            "h": 41,
+            "bottom": 568
+          },
+          "scrollY": 272,
+          "covered": false
+        }
+      ],
+      "timeOptions": {
+        "index": 52,
+        "options": 90,
+        "height": 197,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        50
+      ]
+    },
+    {
+      "id": 3,
+      "type": "general",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 84,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 3899
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1389
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 163,
+            "y": 834,
+            "w": 656,
+            "h": 49,
+            "bottom": 883
+          },
+          "footer": {
+            "x": 0,
+            "y": 759,
+            "w": 1280,
+            "h": 41,
+            "bottom": 800
+          },
+          "scrollY": 0,
+          "covered": true
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 163,
+            "y": 834,
+            "w": 656,
+            "h": 49,
+            "bottom": 883
+          },
+          "footer": {
+            "x": 0,
+            "y": 759,
+            "w": 1280,
+            "h": 41,
+            "bottom": 800
+          },
+          "scrollY": 0,
+          "covered": true
+        }
+      ],
+      "timeOptions": {
+        "index": 87,
+        "options": 90,
+        "height": 309,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        106
+      ]
+    },
+    {
+      "id": 4,
+      "type": "half_packing",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 38,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1654
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1819
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 33,
+            "y": 763,
+            "w": 324,
+            "h": 48,
+            "bottom": 811
+          },
+          "footer": {
+            "x": 0,
+            "y": 803,
+            "w": 390,
+            "h": 41,
+            "bottom": 844
+          },
+          "scrollY": 0,
+          "covered": true
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 33,
+            "y": 763,
+            "w": 324,
+            "h": 48,
+            "bottom": 811
+          },
+          "footer": {
+            "x": 0,
+            "y": 803,
+            "w": 390,
+            "h": 41,
+            "bottom": 844
+          },
+          "scrollY": 0,
+          "covered": true
+        }
+      ],
+      "timeOptions": {
+        "index": 21,
+        "options": 90,
+        "height": 318,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 5,
+      "type": "half_packing",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 79,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1392
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1205
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 26,
+            "y": 582,
+            "w": 268,
+            "h": 48,
+            "bottom": 630
+          },
+          "footer": {
+            "x": 0,
+            "y": 527,
+            "w": 320,
+            "h": 41,
+            "bottom": 568
+          },
+          "scrollY": 302,
+          "covered": true
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 26,
+            "y": 463,
+            "w": 268,
+            "h": 48,
+            "bottom": 511
+          },
+          "footer": {
+            "x": 0,
+            "y": 527,
+            "w": 320,
+            "h": 41,
+            "bottom": 568
+          },
+          "scrollY": 272,
+          "covered": false
+        }
+      ],
+      "timeOptions": {
+        "index": 52,
+        "options": 90,
+        "height": 197,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 6,
+      "type": "half_packing",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 84,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1335
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1542
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 163,
+            "y": 834,
+            "w": 656,
+            "h": 49,
+            "bottom": 883
+          },
+          "footer": {
+            "x": 0,
+            "y": 759,
+            "w": 1280,
+            "h": 41,
+            "bottom": 800
+          },
+          "scrollY": 0,
+          "covered": true
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 163,
+            "y": 834,
+            "w": 656,
+            "h": 49,
+            "bottom": 883
+          },
+          "footer": {
+            "x": 0,
+            "y": 759,
+            "w": 1280,
+            "h": 41,
+            "bottom": 800
+          },
+          "scrollY": 0,
+          "covered": true
+        }
+      ],
+      "timeOptions": {
+        "index": 87,
+        "options": 90,
+        "height": 309,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 7,
+      "type": "packing",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 39,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1359
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1536
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 33,
+            "y": 763,
+            "w": 324,
+            "h": 48,
+            "bottom": 811
+          },
+          "footer": {
+            "x": 0,
+            "y": 803,
+            "w": 390,
+            "h": 41,
+            "bottom": 844
+          },
+          "scrollY": 0,
+          "covered": true
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 33,
+            "y": 763,
+            "w": 324,
+            "h": 48,
+            "bottom": 811
+          },
+          "footer": {
+            "x": 0,
+            "y": 803,
+            "w": 390,
+            "h": 41,
+            "bottom": 844
+          },
+          "scrollY": 0,
+          "covered": true
+        }
+      ],
+      "timeOptions": {
+        "index": 21,
+        "options": 90,
+        "height": 318,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 8,
+      "type": "packing",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 80,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1297
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1274
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 26,
+            "y": 569,
+            "w": 268,
+            "h": 48,
+            "bottom": 617
+          },
+          "footer": {
+            "x": 0,
+            "y": 527,
+            "w": 320,
+            "h": 41,
+            "bottom": 568
+          },
+          "scrollY": 302,
+          "covered": true
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 26,
+            "y": 463,
+            "w": 268,
+            "h": 48,
+            "bottom": 511
+          },
+          "footer": {
+            "x": 0,
+            "y": 527,
+            "w": 320,
+            "h": 41,
+            "bottom": 568
+          },
+          "scrollY": 272,
+          "covered": false
+        }
+      ],
+      "timeOptions": {
+        "index": 52,
+        "options": 90,
+        "height": 197,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 9,
+      "type": "packing",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 85,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1309
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1581
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 163,
+            "y": 834,
+            "w": 656,
+            "h": 49,
+            "bottom": 883
+          },
+          "footer": {
+            "x": 0,
+            "y": 759,
+            "w": 1280,
+            "h": 41,
+            "bottom": 800
+          },
+          "scrollY": 0,
+          "covered": true
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 163,
+            "y": 834,
+            "w": 656,
+            "h": 49,
+            "bottom": 883
+          },
+          "footer": {
+            "x": 0,
+            "y": 759,
+            "w": 1280,
+            "h": 41,
+            "bottom": 800
+          },
+          "scrollY": 0,
+          "covered": true
+        }
+      ],
+      "timeOptions": {
+        "index": 87,
+        "options": 90,
+        "height": 309,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 10,
+      "type": "transport",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 35,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1376
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1322
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 33,
+            "y": 377,
+            "w": 324,
+            "h": 48,
+            "bottom": 425
+          },
+          "footer": {
+            "x": 0,
+            "y": 803,
+            "w": 390,
+            "h": 41,
+            "bottom": 844
+          },
+          "scrollY": 0,
+          "covered": false
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 33,
+            "y": 377,
+            "w": 324,
+            "h": 48,
+            "bottom": 425
+          },
+          "footer": {
+            "x": 0,
+            "y": 803,
+            "w": 390,
+            "h": 41,
+            "bottom": 844
+          },
+          "scrollY": 0,
+          "covered": false
+        }
+      ],
+      "timeOptions": {
+        "index": 21,
+        "options": 90,
+        "height": 318,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 11,
+      "type": "transport",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 70,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1457
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1371
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 26,
+            "y": 373,
+            "w": 268,
+            "h": 48,
+            "bottom": 421
+          },
+          "footer": {
+            "x": 0,
+            "y": 527,
+            "w": 320,
+            "h": 41,
+            "bottom": 568
+          },
+          "scrollY": 0,
+          "covered": false
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 26,
+            "y": 373,
+            "w": 268,
+            "h": 48,
+            "bottom": 421
+          },
+          "footer": {
+            "x": 0,
+            "y": 527,
+            "w": 320,
+            "h": 41,
+            "bottom": 568
+          },
+          "scrollY": 0,
+          "covered": false
+        }
+      ],
+      "timeOptions": {
+        "index": 52,
+        "options": 90,
+        "height": 197,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 12,
+      "type": "transport",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 76,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1367
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1648
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 163,
+            "y": 424,
+            "w": 656,
+            "h": 49,
+            "bottom": 473
+          },
+          "footer": {
+            "x": 0,
+            "y": 759,
+            "w": 1280,
+            "h": 41,
+            "bottom": 800
+          },
+          "scrollY": 0,
+          "covered": false
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 163,
+            "y": 424,
+            "w": 656,
+            "h": 49,
+            "bottom": 473
+          },
+          "footer": {
+            "x": 0,
+            "y": 759,
+            "w": 1280,
+            "h": 41,
+            "bottom": 800
+          },
+          "scrollY": 0,
+          "covered": false
+        }
+      ],
+      "timeOptions": {
+        "index": 87,
+        "options": 90,
+        "height": 309,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 13,
+      "type": "storage",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 40,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1415
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1699
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 33,
+            "y": 763,
+            "w": 324,
+            "h": 48,
+            "bottom": 811
+          },
+          "footer": {
+            "x": 0,
+            "y": 803,
+            "w": 390,
+            "h": 41,
+            "bottom": 844
+          },
+          "scrollY": 0,
+          "covered": true
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 33,
+            "y": 763,
+            "w": 324,
+            "h": 48,
+            "bottom": 811
+          },
+          "footer": {
+            "x": 0,
+            "y": 803,
+            "w": 390,
+            "h": 41,
+            "bottom": 844
+          },
+          "scrollY": 0,
+          "covered": true
+        }
+      ],
+      "timeOptions": {
+        "index": 21,
+        "options": 90,
+        "height": 318,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 14,
+      "type": "storage",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 81,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1572
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1343
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 26,
+            "y": 599,
+            "w": 268,
+            "h": 48,
+            "bottom": 647
+          },
+          "footer": {
+            "x": 0,
+            "y": 527,
+            "w": 320,
+            "h": 41,
+            "bottom": 568
+          },
+          "scrollY": 314,
+          "covered": true
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 26,
+            "y": 463,
+            "w": 268,
+            "h": 48,
+            "bottom": 511
+          },
+          "footer": {
+            "x": 0,
+            "y": 527,
+            "w": 320,
+            "h": 41,
+            "bottom": 568
+          },
+          "scrollY": 272,
+          "covered": false
+        }
+      ],
+      "timeOptions": {
+        "index": 52,
+        "options": 90,
+        "height": 197,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 15,
+      "type": "storage",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "actions": 87,
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1501
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1912
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 163,
+            "y": 834,
+            "w": 656,
+            "h": 49,
+            "bottom": 883
+          },
+          "footer": {
+            "x": 0,
+            "y": 759,
+            "w": 1280,
+            "h": 41,
+            "bottom": 800
+          },
+          "scrollY": 0,
+          "covered": true
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 163,
+            "y": 834,
+            "w": 656,
+            "h": 49,
+            "bottom": 883
+          },
+          "footer": {
+            "x": 0,
+            "y": 759,
+            "w": 1280,
+            "h": 41,
+            "bottom": 800
+          },
+          "scrollY": 0,
+          "covered": true
+        }
+      ],
+      "timeOptions": {
+        "index": 87,
+        "options": 90,
+        "height": 309,
+        "scrollHeight": 3970
+      },
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    }
+  ]
+}
