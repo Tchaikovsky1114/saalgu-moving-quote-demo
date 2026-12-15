@@ -37,7 +37,7 @@ try{
      await page.locator('main [data-action=confirm-card][data-view=origin]').click();await view('destination');
      const edit=page.locator('main [data-action=edit-section][data-location=origin]');await edit.scrollIntoViewIfNeeded();const before=await page.evaluate(()=>scrollY);
      await edit.click();await page.waitForFunction(()=>document.querySelector('dialog').open&&document.querySelector('dialog').dataset.motion==='opening');
-     assert.ok(await page.locator('dialog').evaluate(e=>e.getAnimations().some(a=>a.playState==='running')));
+     assert.ok(await page.locator('dialog').evaluate(e=>e.getAnimations().some(a=>a.playState==='running')));assert.ok(await page.locator('dialog').evaluate(e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return Math.abs(m.a-m.d)<0.005;}),'motion must not squash text');
      if(viewport.width===390)await page.screenshot({path:'artifacts/v24-address/'+name+'-opening.png',animations:'allow'});
      await page.waitForFunction(()=>!document.querySelector('dialog').dataset.motion);
      await value('dialog','origin.floor','2');assert.equal(await page.locator('dialog [data-path="origin.floorHalf"][aria-pressed=true]').innerText(),'지하 2.5층');

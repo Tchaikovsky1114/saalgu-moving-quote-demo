@@ -427,14 +427,15 @@ function rememberTrigger(el){return {el,inDialog:!!el?.closest('#dialog'),action
 function findTrigger(ref){if(ref?.el?.isConnected&&ref.el.dataset.action===ref.action&&ref.el.dataset.id===ref.id&&ref.el.dataset.location===ref.location)return ref.el;if(!ref?.action)return null;const root=ref.inDialog?di:document;return [...root.querySelectorAll('[data-action]')].filter(el=>ref.inDialog||!el.closest('#dialog')).find(el=>el.dataset.action===ref.action&&el.dataset.id===ref.id&&el.dataset.section===ref.section&&el.dataset.location===ref.location);}
 function anchorRect(ref){const el=findTrigger(ref);const r=sourceSurface(el)?.getBoundingClientRect()||ref?.rect;if(!r||!r.width||!r.height)return null;return {left:r.left,top:Math.max(0,Math.min(innerHeight-16,r.top)),width:r.width,height:Math.min(r.height,innerHeight-Math.max(0,r.top))};}
 function modalMorph(ref,opening,done){
- const interrupted=modalAnimation?{transform:getComputedStyle(dialog).transform,opacity:getComputedStyle(dialog).opacity}:null;
+ const interrupted=modalAnimation?{transform:getComputedStyle(dialog).transform,opacity:getComputedStyle(dialog).opacity,clipPath:getComputedStyle(dialog).clipPath}:null;
  modalAnimation?.cancel();modalAnimation=null;
  if(motionReduced()||!dialog.animate){done?.();return;}
  const dest=dialog.getBoundingClientRect(),r=anchorRect(ref);
  const dx=r?r.left-dest.left:0,dy=r?r.top-dest.top:Math.min(45,dest.height*.12);
- const sx=r?Math.max(.25,Math.min(1.1,r.width/dest.width)):.97,sy=r?Math.max(.15,Math.min(1,r.height/dest.height)):.96;
- const from={transform:`translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`,opacity:.35,borderRadius:'14px'};
- const to={transform:'translate(0, 0) scale(1)',opacity:1};
+ const scale=r?Math.max(.3,Math.min(1.12,r.width/dest.width)):.97;
+ const crop=r?Math.max(0,dest.height-r.height/scale):dest.height*.1;
+ const from={transform:`translate(${dx}px, ${dy}px) scale(${scale})`,clipPath:`inset(0px 0px ${crop}px 0px round 14px)`,opacity:.55};
+ const to={transform:'translate(0, 0) scale(1)',clipPath:'inset(0px 0px 0px 0px round 20px)',opacity:1};
  dialog.dataset.motion=opening?'opening':'closing';
  const a=dialog.animate(opening?[from,to]:[interrupted||to,from],{duration:opening?380:320,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'});modalAnimation=a;
  a.finished.then(()=>{if(modalAnimation!==a)return;modalAnimation=null;a.cancel();delete dialog.dataset.motion;done?.();},()=>{});
@@ -445,13 +446,13 @@ function animateModalContent(direction=1){
 }
 function nestedOrigin(ref,rect){
  const r=anchorRect(ref);if(!r||!rect.width||!rect.height)return {transform:'translateY(14px)',opacity:.3};
- const x=r.left-rect.left,y=r.top-rect.top,sx=Math.max(.25,Math.min(1,r.width/rect.width)),sy=Math.max(.14,Math.min(1,r.height/rect.height));
- return {transform:'translate('+x+'px,'+y+'px) scale('+sx+','+sy+')',opacity:.3};
+ const x=r.left-rect.left,y=r.top-rect.top,scale=Math.max(.3,Math.min(1,r.width/rect.width)),crop=Math.max(0,rect.height-r.height/scale);
+ return {transform:'translate('+x+'px,'+y+'px) scale('+scale+')',clipPath:'inset(0px 0px '+crop+'px 0px round 10px)',opacity:.45};
 }
 function nestedEntry(ref){
  if(motionReduced())return;
  const scroll=di.querySelector('.dialog-scroll');if(!scroll)return;
- const r=scroll.getBoundingClientRect();scroll.animate([nestedOrigin(ref,r),{transform:'none',opacity:1}],{duration:310,easing:'cubic-bezier(.22,.75,.25,1)'});
+ const r=scroll.getBoundingClientRect();scroll.animate([nestedOrigin(ref,r),{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}],{duration:310,easing:'cubic-bezier(.22,.75,.25,1)'});
  for(const n of di.querySelectorAll('.dialog-header,.dialog-footer'))n.animate([{opacity:.4},{opacity:1}],{duration:270,easing:'ease-out'});
 }
 function restoreParent(){
@@ -463,7 +464,7 @@ function restoreParent(){
  if(ghost&&rect&&trigger){
   ghost.classList.add('nested-motion-ghost');Object.assign(ghost.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',margin:'0',transformOrigin:'top left',pointerEvents:'none',zIndex:'2',overflow:'hidden',background:'white'});
   dialog.append(ghost);ghost.scrollTop=previous.scrollTop;
-  const a=ghost.animate([{transform:'none',opacity:.8},nestedOrigin(rememberTrigger(trigger),rect)],{duration:280,easing:'cubic-bezier(.22,.75,.25,1)'});
+  const a=ghost.animate([{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:.8},nestedOrigin(rememberTrigger(trigger),rect)],{duration:280,easing:'cubic-bezier(.22,.75,.25,1)'});
   a.finished.catch(()=>{}).finally(()=>ghost.remove());
   sourceSurface(trigger)?.animate([{boxShadow:'0 0 0 3px #f0845a66'},{boxShadow:'0 0 0 0 transparent'}],{duration:320,easing:'ease-out'});
  }
