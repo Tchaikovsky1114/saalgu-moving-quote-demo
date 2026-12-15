@@ -694,15 +694,16 @@ dialog[data-motion="closing"],dialog[data-motion="nested"]{pointer-events:none}
 .editor-motion-ghost .dialog-scroll{overflow:hidden}
 @media(prefers-reduced-motion:reduce){dialog::backdrop{transition:none!important}}
 
-/* Date → time → subsequent unanswered card. */
-.schedule-date-context{font-size:13px;font-weight:650;color:var(--orange-dark);white-space:nowrap}
-.inline-time-editor{margin-top:14px}
-.inline-time-editor .time-minute-panel{margin-bottom:14px}
-.time-selected-hour{display:flex;align-items:center;gap:9px;width:100%;padding:11px 12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;text-align:left;color:var(--ink);min-height:48px}
-.time-selected-hour>span:first-child{font-size:12px;color:var(--muted)}
-.time-selected-hour>strong{font-size:15px;font-weight:700;flex:1}
-.time-selected-hour .text-btn{font-size:13px}
-@media(prefers-reduced-motion:no-preference){.inline-time-editor .time-minute-panel{animation:hint-in 180ms cubic-bezier(.22,.75,.25,1) both}}
+/* Time selection: a single set of actionable time labels, no duplicate hour/ minute headings. */
+.schedule-time-question .schedule-role{display:flex;align-items:baseline;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;margin:0 0 12px;}
+.schedule-time-question .schedule-role h2{margin:0;line-height:1.35;}
+.schedule-date-context{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;line-height:1.4;}
+.inline-time-editor{margin:0;gap:0;}
+.time-minute-panel{display:grid;gap:2px;margin:0;}
+.time-minutes .time-choice{padding:0 1px;white-space:nowrap;font-size:14px;letter-spacing:-.035em;min-height:44px;}
+.time-selected-hour{justify-self:end;display:flex;align-items:center;justify-content:center;gap:3px;border:0;background:none;padding:0 0 0 12px;color:var(--muted);font-size:13px;line-height:1.4;font-weight:600;min-height:44px;width:auto;border-radius:6px;}
+.time-selected-hour svg{width:14px;height:14px;}
+@media(max-width:350px){.time-minutes .time-choice{font-size:12px;letter-spacing:-.035em;}.schedule-time-question .schedule-role h2{font-size:17px;}.schedule-date-context{font-size:12px;}}
 
 .fixed-applicant{margin:18px 0 20px;display:grid;grid-template-columns:1fr;gap:0;border:1px solid var(--line,#dce0e3);border-radius:14px;background:#f6f7f8;padding:0 16px;}
 .fixed-applicant div{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,1.5fr);align-items:center;gap:12px;padding:15px 0;}
@@ -1460,3 +1461,22 @@ dialog[data-kind="list"] .dialog-footer{padding-top:8px;}
 /* All non-confirmation dialogs are viewport-bottom sheets, including desktop. */
 dialog:not([data-kind="reset"]){position:fixed;inset:auto 0 0;margin:0 auto;border-radius:20px 20px 0 0;transform-origin:bottom center;}
 dialog:not([data-kind="reset"])[data-motion]{transform-origin:bottom center;}
+
+/* A storage move is one chronological itinerary, not a reverse stack of answers. */
+.schedule-summary.completed-question,.schedule-summary.question-card{display:block;padding:16px;gap:0;}
+.schedule-summary>h2{font-size:18px;font-weight:750;margin:0 0 12px;}
+.schedule-leg{padding:10px 0;}
+.schedule-leg+.schedule-leg{border-top:1px solid var(--line);}
+.schedule-leg-title{display:flex;align-items:center;gap:6px;margin-bottom:4px;line-height:20px;}
+.schedule-leg-title>i{width:8px;height:8px;border-radius:50%;background:var(--orange);flex:0 0 8px;}
+.schedule-leg.destination .schedule-leg-title>i{background:#2877b5;}
+.schedule-leg-title>strong{font-size:15px;font-weight:750;color:var(--ink);}
+.schedule-leg-title>span{font-size:12px;font-weight:500;color:var(--muted);}
+.schedule-leg-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-left:14px;}
+.schedule-edit{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:3px;min-width:0;min-height:44px;padding:0 4px 0 0;background:none;border:0;border-radius:6px;}
+.schedule-edit strong{font-size:14px;font-weight:650;line-height:1.35;word-break:keep-all;}
+.schedule-edit svg{width:14px;height:14px;color:var(--muted);flex:0 0 14px;}
+.schedule-duration{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:12px 0 4px;font-size:13px;color:var(--muted);}
+.schedule-duration>strong{color:var(--ink);font-size:15px;font-weight:750;}
+.schedule-summary .card-action{margin-top:12px;}
+@media(max-width:350px){.schedule-summary.completed-question,.schedule-summary.question-card{padding:14px;}.schedule-leg-values{gap:3px;padding-left:12px;}.schedule-edit strong{font-size:13px;}}

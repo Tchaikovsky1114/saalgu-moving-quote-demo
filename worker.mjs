@@ -48,7 +48,7 @@ async function submit(request,env,url) {
   D.enrich(payload);
   payload.quote.amount=D.basePrice(payload);
   if(payload.contactSame)delete payload.siteContact;
-  if(payload.moveType!=='storage'){delete payload.storagePacking;delete payload.schedule.deliveryDate;}
+  if(payload.moveType!=='storage'){delete payload.storagePacking;delete payload.schedule.deliveryDate;delete payload.schedule.deliveryTime;}
   // Validate and normalize before the hash; retries with the same contents replay.
   const hash=await digest(stable(payload));
   const previous=await env.DB.prepare('SELECT id,payload_hash,saved_at FROM applications WHERE idempotency_key=?').bind(key).first();
@@ -89,7 +89,7 @@ export default {
       if(request.method==='GET'&&url.pathname==='/api/map-config')return json({provider:'kakao',appKey:env.KAKAO_MAP_JS_KEY||null});
       if(request.method==='GET'&&url.pathname==='/health'){
         await env.DB.prepare('SELECT 1 FROM applications LIMIT 1').first();
-        return json({status:'ok',storage:'d1',mode:'demo',version:'2.9.39'});
+        return json({status:'ok',storage:'d1',mode:'demo',version:'2.9.41'});
       }
       if(url.pathname==='/api/applications'&&request.method==='POST')return await submit(request,env,url);
       if(!['GET','HEAD'].includes(request.method)||url.pathname.startsWith('/api/')||!['/','/index.html','/styles.css','/app.mjs','/domain.mjs','/flow-motion.mjs','/location-sdk.mjs','/select-control.mjs','/catalog.json','/favicon.svg'].includes(url.pathname))return json({error:'요청한 페이지가 없어요.'},404);

@@ -34,7 +34,7 @@ if(req.method==='POST'&&url.pathname==='/api/applications'){
  if(!String(req.headers['content-type']).includes('application/json'))return json(res,415,{error:'JSON 요청이 필요해요.'});
  const payload=await body(req);let errs;try{if(Array.isArray(payload?.items))migrateCatalogRows(payload);errs=validateApplication(payload,catalog)}catch{errs=['입력 데이터 형식을 확인해 주세요.'];}if(errs.length)return json(res,400,{errors:errs});
  if(payload.status!=='submitted')return json(res,400,{error:'접수 상태를 확인해 주세요.'});
- enrich(payload);payload.quote.amount=basePrice(payload);if(payload.contactSame)delete payload.siteContact;if(payload.moveType!=='storage'){delete payload.storagePacking;delete payload.schedule.deliveryDate;}
+ enrich(payload);payload.quote.amount=basePrice(payload);if(payload.contactSame)delete payload.siteContact;if(payload.moveType!=='storage'){delete payload.storagePacking;delete payload.schedule.deliveryDate;delete payload.schedule.deliveryTime;}
  const hash=createHash('sha256').update(stable(payload)).digest('hex');const existing=get.get(key);if(existing){if(existing.payload_hash!==hash)return json(res,409,{error:'같은 신청 번호에 다른 정보가 있어요. 내용을 변경한 뒤 다시 시도해 주세요.'});return json(res,200,{id:existing.id,savedAt:existing.saved_at,replayed:true});}
  const id='SG-'+randomUUID().slice(0,8).toUpperCase()+'-'+randomUUID().slice(0,4).toUpperCase(),savedAt=new Date().toISOString();insert.run(id,key,hash,JSON.stringify(safeStoredContact(payload)),savedAt);return json(res,201,{id,savedAt,replayed:false});
 }
