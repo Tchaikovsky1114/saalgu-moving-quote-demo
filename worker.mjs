@@ -72,7 +72,7 @@ export default {
     try {
       if(request.method==='GET'&&url.pathname==='/health'){
         await env.DB.prepare('SELECT 1 FROM applications LIMIT 1').first();
-        return json({status:'ok',storage:'d1',mode:'demo',version:'2.3.0'});
+        return json({status:'ok',storage:'d1',mode:'demo',version:'2.4.0'});
       }
       if(url.pathname==='/api/applications'&&request.method==='POST')return await submit(request,env,url);
       if(!['GET','HEAD'].includes(request.method)||url.pathname.startsWith('/api/')||!['/','/index.html','/styles.css','/app.mjs','/domain.mjs','/flow-motion.mjs','/catalog.json','/favicon.svg'].includes(url.pathname))return json({error:'요청한 페이지가 없어요.'},404);

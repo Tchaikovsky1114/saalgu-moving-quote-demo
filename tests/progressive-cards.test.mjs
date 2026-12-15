@@ -46,7 +46,7 @@ try{
      assert.ok(await page.evaluate(()=>window.__origin===document.querySelector('[data-flow-key="q-origin"]')&&window.__origin.classList.contains('completed-question')));
      assert.ok((await page.locator('main .completed-question').first().innerText()).includes('서울시청'));
      await page.goBack();await top('origin');assert.equal(await page.locator('main [data-bind="origin.floor"]').inputValue(),'4');await page.goForward();await top('destination');
-     await page.locator('main [data-action="edit-section"][data-location="origin"]').click();await page.locator('dialog[open]').waitFor();await page.goBack();await page.locator('dialog[open]').waitFor({state:'hidden'});await top('destination');
+     await page.locator('main [data-action="edit-section"][data-location="origin"]').click();await page.locator('dialog[open]').waitFor();await page.goBack();await page.locator('dialog[open]').waitFor({state:'hidden'});assert.equal(new URL(page.url()).hash,'#destination');await page.waitForFunction(()=>document.activeElement?.dataset.location==='origin');
      await page.reload({waitUntil:'domcontentloaded'});await top('destination');
      await page.locator('main [data-action="example-addresses"]').click();
      assert.equal(await page.locator('main [data-path="destination.method"][aria-pressed="true"]').count(),1);await page.waitForTimeout(180);if(viewport.width===390)await page.screenshot({path:'artifacts/v23-motion/'+name+'-destination.png'});

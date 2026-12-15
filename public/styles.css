@@ -168,3 +168,30 @@ dialog[data-kind=list] .dialog-footer.single{grid-template-columns:1fr}
 .review-status{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--green);white-space:nowrap}
 .review-status svg{width:16px;height:16px}
 @media(max-width:760px){.flow-heading{margin-bottom:13px}.flow-heading h1{font-size:23px}}
+
+/* V2.4: shared-element editor motion, source-preserving return, inline transport guides. */
+dialog{transform-origin:top left}
+dialog[data-motion="opening"]::backdrop{animation:backdrop-in 380ms both ease-out}
+dialog[data-motion="closing"]{pointer-events:none}
+dialog[data-motion="closing"]::backdrop{animation:backdrop-out 320ms both ease-in-out}
+@keyframes backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes backdrop-out{from{opacity:1}to{opacity:0}}
+.method-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.method-pair{display:flex;align-items:stretch;gap:3px;min-width:0}
+.method-pair .chip{flex:1;min-width:0;justify-content:center;white-space:nowrap;padding-inline:7px}
+.method-info{width:40px;min-height:42px;flex:none;display:grid;place-items:center;background:#f5f6f7;border:1px solid var(--line);border-radius:9px;color:#646d76;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.method-info span{width:17px;height:17px;border:1.5px solid currentColor;border-radius:50%;font-size:12px;font-weight:700;font-family:Georgia,serif;display:grid;place-items:center;line-height:1}
+.method-info.active{color:#c85f36;background:#fff2eb;border-color:#eba98c}
+.method-guide{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 260ms cubic-bezier(.22,.75,.25,1),opacity 210ms ease;pointer-events:none}
+.method-guide.is-open{grid-template-rows:1fr;opacity:1;pointer-events:auto}
+.guide-clip{overflow:hidden;min-height:0}
+.guide-copy{background:#f4f6f7;border-radius:10px;padding:12px;margin:9px 0 0;font-size:13px;line-height:1.55;color:#49535b}
+.guide-copy strong{font-size:13px;color:#22272c}
+.guide-copy p{margin:4px 0 0}
+.floor-hint{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#49745a;margin-bottom:9px;min-height:20px;animation:hint-in .22s ease both}
+.half-floor-options{margin-bottom:12px}
+@keyframes hint-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){dialog::backdrop,.floor-hint{animation:none!important}.method-guide,.method-info{transition:none!important}}
+.helper-rate{padding:2px 0 8px}
+.helper-rate>.text-btn{font-size:12px;color:#65707a;min-height:34px}
+.dialog-scroll{transform-origin:top left}

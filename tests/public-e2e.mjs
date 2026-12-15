@@ -58,7 +58,7 @@ try{
      if(type==='general'||type==='storage')await overflow(p);
      await next(p,1);stage='destination';await top(p,'q-destination');assert.equal(await p.locator('main [data-bind="origin.label"]').count(),0);assert.ok((await p.locator('main .completed-question').first().innerText()).includes('서울시청'));
      if(type==='general'){
-       await click(p,'main [data-action="edit-section"][data-location="origin"]');await bind(p,'origin.floor',4,'dialog');await click(p,'dialog [data-action="modal-apply"]');await p.locator('dialog[open]').waitFor({state:'hidden'});await top(p,'q-destination');assert.equal((await draft(p)).origin.floor,'4');
+       await click(p,'main [data-action="edit-section"][data-location="origin"]');await bind(p,'origin.floor',4,'dialog');await click(p,'dialog [data-action="modal-apply"]');await p.locator('dialog[open]').waitFor({state:'hidden'});await p.waitForFunction(()=>document.activeElement?.dataset.location==='origin'&&location.hash==='#destination');assert.equal((await draft(p)).origin.floor,'4');
        await p.goBack();await p.waitForFunction(()=>location.hash==='#origin'&&document.querySelector('main').dataset.view==='origin');assert.equal(await p.locator('main [data-bind="origin.floor"]').inputValue(),'4');await p.goForward();await p.waitForFunction(()=>location.hash==='#destination'&&document.querySelector('main').dataset.view==='destination');
        await p.reload({waitUntil:'domcontentloaded'});await step(p,1);await top(p,'q-destination');assert.equal((await draft(p)).origin.helpers.male,1);
      }

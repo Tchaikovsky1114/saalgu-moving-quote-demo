@@ -12,3 +12,13 @@ test('transport hides unrelated floor requirements, packing requires dedicated s
 test('80 rows supported, 121 rows safely rejected',()=>{let d=fixture();d.items=Array.from({length:80},(_,i)=>item('i'+i,1));assert.deepEqual(D.validateApplication(d,C),[]);d.items=Array.from({length:121},(_,i)=>item('i'+i,1));assert.ok(D.validateApplication(d,C).length);});
 test('public demo accepts synthetic phones only',()=>{const d=fixture();d.applicant.phone='010-1234-5678';assert.ok(D.validateStep(d,2,C).length);d.applicant.phone='010-0000-1234';assert.deepEqual(D.validateStep(d,2,C),[]);});
 test('restoring a disposed row after its source variant changed keeps both variants',()=>{const d=fixture();D.transferToDisposal(d,'i1',1);const live=d.items.find(i=>i.id==='i1');live.variantId='chair_1';live.displayName='일반의자';const disposed=d.items.find(i=>i.handling==='origin_disposal');D.restoreDisposal(d,disposed.id);assert.equal(d.items.length,2);assert.equal(new Set(d.items.map(i=>i.id)).size,2);assert.deepEqual(d.items.map(i=>i.variantId).sort(),['chair_1','chair_3']);assert.equal(D.countItems(d.items),2);});
+test('floor inference: observed rooms, explicit override, basement and ambiguous details',()=>{
+ const g=(floor,floorKind='ground',floorHalf=false)=>({floorKind,floor,floorHalf});
+ for(const [detail,expected] of [['101동 1203호',g(12)],['803호',g(8)],['101호',g(1)],['101동 1203',g(12)],['지하 2층 B203호',g(2,'basement')],['B203호',g(2,'basement')],['지하 2.5층',g(2,'basement',true)],['지상 4층 1203호',g(4)],['１０１동 １２０３호',g(12)],['101동',null],['1234',null],['반지하',null],['3층 4층',null],['1203호 1204호',null],['000호',null]])assert.deepEqual(D.inferFloor(detail),expected,detail);
+});
+test('basement requires half-floor choice and forbids ladder/sky in UI and API domain',()=>{
+ const d=fixture();Object.assign(d.origin,{floorKind:'basement',floor:'2',floorHalf:null,method:'ladder'});
+ assert.deepEqual(D.availableMethods(d.origin),['elevator','stairs','unknown']);assert.equal(D.validateStep(d,1,C).length,2);
+ d.origin.floorHalf=true;d.origin.method='stairs';assert.deepEqual(D.validateStep(d,1,C),[]);assert.equal(D.floorLabel(d.origin),'지하 2.5층');
+ assert.deepEqual(Object.keys(D.methodGuides),Object.keys(D.methodLabels));
+});
