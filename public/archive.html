@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>접수 보관함 · 살구 이사</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/archive.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a href="/" aria-label="견적 작성으로 돌아가기"
+          ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 5l-7 7 7 7" /></svg
+          >견적 작성</a
+        ><strong>살구 이사</strong>
+      </div>
+    </header>
+    <main class="wrap">
+      <h1>접수 보관함</h1>
+      <p id="scope">이 브라우저에서 접수한 최근 14일 내역입니다.</p>
+      <form hidden>
+        <label for="token">관리자 키</label>
+        <div>
+          <input type="password" id="token" required autocomplete="off" spellcheck="false" /><button>
+            조회
+          </button>
+        </div>
+      </form>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <section aria-label="접수 목록"></section>
+      <button id="more" hidden>더 보기</button>
+      <footer><a href="#admin" id="access">관리자 조회</a></footer>
+    </main>
+    <script type="module" src="/archive.mjs"></script>
+  </body>
+</html>

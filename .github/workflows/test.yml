@@ -1,10 +1,11 @@
-name: Test
-on:
-  push:
-  pull_request:
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
-  domain-and-api:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,4 +13,5 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npx playwright install --with-deps webkit
+      - run: npm run verify
