@@ -7,7 +7,7 @@ const browser = await chromium.launch({
   headless: true,
   ...(process.platform === 'darwin' ? { channel: 'chrome' } : {}),
 });
-const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+const page = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
 const failures = [],
   logs = [],
   tiles = new Set();
@@ -56,7 +56,8 @@ async function actualAddress(k, query, expected) {
   await search.press('Enter');
   const result = frame.locator('button.link_post').filter({ hasText: expected }).first();
   await result.waitFor({ timeout: 15000 });
-  await result.click();
+  await result.scrollIntoViewIfNeeded();
+  await result.tap();
   try {
     await page.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 15000 });
   } catch (e) {
@@ -157,6 +158,8 @@ try {
 
   await page.locator('main [data-bind="destination.detail"]').fill('지하 2층 B203호');
   assert.equal(await page.locator('main [data-bind="destination.floor"]').inputValue(), '2');
+  // The detail field receives focus before the asynchronous history traversal commits.
+  await page.waitForFunction(() => !history.state?.saalguModal, null, { timeout: 5000 });
   await page.goBack();
   await view('origin');
   await page.goForward();
@@ -168,8 +171,6 @@ try {
   await choose('destination.method', 'elevator');
   await page.locator('main [data-action=confirm-card][data-view=destination]').click();
   await view('route-review');
-  await page.locator('main .route-confirm-action [data-view=route-review]').click();
-  await view('inventory');
   await page.locator('main [data-map-spec]').scrollIntoViewIfNeeded();
   await mapReady(2);
   await page.waitForFunction(
@@ -178,6 +179,8 @@ try {
     { timeout: 30000 },
   );
   await page.locator('.route-card').screenshot({ path: 'artifacts/v25-location/two-real-pins.png' });
+  await page.locator('main .route-confirm-action [data-view=route-review]').click();
+  await view('inventory');
   assert.deepEqual(failures, []);
   console.log('PASS native back/forward, route, manual address change and tooltip geometry');
 } finally {

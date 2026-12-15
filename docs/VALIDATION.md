@@ -1,5 +1,7 @@
 # V2 검증 기록
 
+> 아래 내용은 버전별 개발 기록입니다. 현재 기능과 검증 방법은 [실행 안내](../README.md)와 [기능별 명세](FEATURE_TRACEABILITY.md)를 기준으로 합니다.
+
 2026-12-15 KST, 공개 HTTPS 배포 버전 e0cbe5d4-88ed-411a-b808-46fb7bf813eb.
 
 - `npm test`: 12/12 통과.

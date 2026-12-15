@@ -1,6 +1,6 @@
 {
   "name": "saalgu-quote-demo",
-  "version": "2.11.2",
+  "version": "2.11.3",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/domain.test.mjs tests/api.test.mjs tests/route.test.mjs tests/inventory-state.test.mjs tests/archive.test.mjs",
+    "test": "node --test tests/application.test.mjs tests/domain.test.mjs tests/api.test.mjs tests/route.test.mjs tests/inventory-state.test.mjs tests/archive.test.mjs",
     "deploy": "wrangler deploy",
     "db:migrate": "wrangler d1 migrations apply DB --remote",
     "test:live": "node scripts/opt-in.mjs public-e2e.mjs",

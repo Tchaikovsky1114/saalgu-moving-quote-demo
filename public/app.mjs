@@ -1,11 +1,5 @@
-import {
-  photoField,
-  photoThumbnail,
-  showPhotos,
-  savePhoto,
-  prepareSubmission,
-  cleanupPhotos,
-} from './photo-input.mjs';
+import { STORAGE, restoreDraft, sendApplication } from './application.mjs';
+import { photoField, photoThumbnail, showPhotos, savePhoto, cleanupPhotos } from './photo-input.mjs';
 import { selectMarkup, closeSelect } from './select-control.mjs';
 import * as D from './domain.mjs';
 import * as I from './inventory-state.mjs';
@@ -23,24 +17,32 @@ const $ = (s) => document.querySelector(s),
   dialog = $('#dialog'),
   di = $('#dialog-inner'),
   aside = $('#aside');
-const catalog = await fetch('/catalog.json').then((r) => {
-  if (!r.ok) throw Error('품목 목록을 불러올 수 없어요.');
-  return r.json();
-});
-history.scrollRestoration = 'manual';
-const STORAGE = 'saalgu-demo-draft-v1';
-let d;
-try {
-  d = JSON.parse(localStorage.getItem(STORAGE));
-} catch {}
-if (!d || !d.id || !d.items || d.status === 'submitted') d = D.blank();
-else {
-  D.migrateCatalogRows(d);
-  D.upgradeAbsenceDraft(d);
+async function loadCatalog() {
+  while (true) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch('/catalog.json', { signal: controller.signal });
+      if (response.ok) {
+        const data = await response.json();
+        if (Array.isArray(data?.items) && data.items.length) return data;
+      }
+    } catch {
+      // Keep the saved draft untouched until the catalog is ready.
+    } finally {
+      clearTimeout(timer);
+    }
+    main.innerHTML =
+      '<section class="card"><p role="alert">품목 목록을 불러오지 못했어요. 연결을 확인해 주세요.</p><button type="button" class="primary block">다시 시도</button></section>';
+    const retry = main.querySelector('button');
+    await new Promise((resolve) => retry.addEventListener('click', resolve, { once: true }));
+    retry.disabled = true;
+    retry.textContent = '불러오는 중…';
+  }
 }
-D.upgradeContactDraft(d);
-d.schedule.deliveryTime ??= '';
-I.reconcileInventory(d);
+const catalog = await loadCatalog();
+history.scrollRestoration = 'manual';
+let d = restoreDraft();
 cleanupPhotos(d.items);
 let tab = 'large_appliance',
   modal = null,
@@ -2968,14 +2970,24 @@ function finishModalHistory() {
     historyModal = true;
   }
 }
-function unwindModalHistory(epoch) {
+function unwindModalHistory(epoch, kind) {
   if (!modalPopPending || epoch !== historyUnwindEpoch) return;
   if (!history.state?.saalguModal) {
     finishModalHistory();
     return;
   }
-  // A back traversal can be pending for several seconds. Never queue another traversal.
-  history.back();
+  // Postcode iframe searches add joint history steps. Target the preceding
+  // top-level entry so closing search does not leave a duplicate question.
+  const nav = window.navigation;
+  const previous =
+    kind === 'address-search' && nav?.currentEntry && nav.traverseTo
+      ? nav.entries()[nav.currentEntry.index - 1]
+      : null;
+  if (previous?.sameDocument && previous.url === location.href) {
+    nav.traverseTo(previous.key).finished.catch(() => {
+      if (modalPopPending && epoch === historyUnwindEpoch && history.state?.saalguModal) history.back();
+    });
+  } else history.back();
   setTimeout(() => {
     if (!modalPopPending || epoch !== historyUnwindEpoch) return;
     if (history.state?.saalguModal) writeHistory(flowView, true);
@@ -3042,7 +3054,7 @@ function closeModal({ routeRecheck = false } = {}) {
         syncControls(main);
       };
       goView('route-review', { fromHistory: true, unchecked: true });
-      unwindModalHistory(++historyUnwindEpoch);
+      unwindModalHistory(++historyUnwindEpoch, child.kind);
     } else goView('route-review', { replace: true, unchecked: true });
     return;
   }
@@ -3052,7 +3064,7 @@ function closeModal({ routeRecheck = false } = {}) {
   if (historyModal) {
     historyModal = false;
     modalPopPending = true;
-    unwindModalHistory(++historyUnwindEpoch);
+    unwindModalHistory(++historyUnwindEpoch, child.kind);
   } else if (!modalPopPending) {
     const fn = afterModal;
     afterModal = null;
@@ -3377,14 +3389,6 @@ function sectionErrors(x, s) {
     a.push('운반할 짐 또는 박스를 한 개 이상 남겨 주세요.');
   return [...new Set(a)];
 }
-function applicationPayload(draft) {
-  const payload = D.clone(draft);
-  for (const key of Object.keys(payload)) if (/^ui[A-Z]/.test(key)) delete payload[key];
-  for (const side of ['origin', 'destination']) delete payload[side].floorSource;
-  D.enrich(payload);
-  payload.status = 'submitted';
-  return payload;
-}
 async function submit() {
   if (busy) return;
   const errs = D.validateApplication(d, catalog);
@@ -3397,17 +3401,11 @@ async function submit() {
     return;
   }
   busy = true;
+  main.inert = true;
   try {
     render();
-    const payload = applicationPayload(d),
-      headers = { 'Content-Type': 'application/json', 'Idempotency-Key': d.id + '-' + d.revision };
-    await prepareSubmission(payload, headers);
-    const r = await fetch('/api/applications', { method: 'POST', headers, body: JSON.stringify(payload) });
-    let data = await r.json();
-    if (!r.ok) throw Error(data.errors?.join(' · ') || data.error || '저장에 실패했어요.');
-    if (!data.id || !data.savedAt) throw Error('저장 결과를 확인할 수 없어요. 다시 시도해 주세요.');
-    receipt = data;
-    cleanupPhotos(payload.items, true);
+    receipt = await sendApplication(d);
+    cleanupPhotos(d.items, true);
     try {
       localStorage.removeItem(STORAGE);
     } catch {}
@@ -3420,6 +3418,7 @@ async function submit() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   } finally {
     busy = false;
+    main.inert = false;
     render();
   }
 }

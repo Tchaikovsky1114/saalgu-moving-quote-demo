@@ -21,6 +21,8 @@ if (process.argv.includes('--syntax')) {
   const server = await localServer();
   try {
     for (const name of [
+      'focus-flow-v298.test.mjs',
+      'scoped-edit-floor-v2932.test.mjs',
       'archive-browser.mjs',
       'photo-browser.mjs',
       'inventory-guidance-v2942.test.mjs',

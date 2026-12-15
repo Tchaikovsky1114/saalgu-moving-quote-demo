@@ -60,7 +60,7 @@ async function boundedBody(request, max = 262144) {
 async function submit(request, env, url) {
   const origin = request.headers.get('Origin');
   if (origin && origin !== url.origin) return json({ error: '같은 웹사이트에서만 접수할 수 있어요.' }, 403);
-  if (!request.headers.get('Content-Type')?.includes('application/json'))
+  if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json')
     return json({ error: 'JSON 요청이 필요해요.' }, 415);
   const key = request.headers.get('Idempotency-Key');
   if (!key || !/^[-\w]{8,160}$/.test(key)) return json({ error: '신청 식별자가 올바르지 않아요.' }, 400);
@@ -130,9 +130,7 @@ async function submit(request, env, url) {
   if (!saved) throw Error('persistence verification failed');
   if (saved.payload_hash !== hash) return json({ error: '같은 신청 번호에 다른 정보가 있어요.' }, 409);
   const replayed = result.meta.changes !== 1;
-  const response = json({ id: saved.id, savedAt: saved.saved_at, replayed }, replayed ? 200 : 201);
-
-  return response;
+  return json({ id: saved.id, savedAt: saved.saved_at, replayed }, replayed ? 200 : 201);
 }
 export default {
   async fetch(request, env) {
@@ -142,7 +140,7 @@ export default {
         const origin = request.headers.get('Origin');
         if (origin && origin !== url.origin)
           return json({ error: '같은 웹사이트에서만 요청할 수 있어요.' }, 403);
-        if (!request.headers.get('Content-Type')?.includes('application/json'))
+        if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json')
           return json({ error: 'JSON 요청이 필요해요.' }, 415);
         if (Number(request.headers.get('Content-Length')) > 1024)
           return json({ error: '요청이 너무 커요.' }, 413);
@@ -184,7 +182,7 @@ export default {
           status: 'ok',
           storage: env.LOCAL_SQLITE ? 'sqlite' : 'd1',
           mode: 'demo',
-          version: '2.11.2',
+          version: '2.11.3',
         });
       }
       if (url.pathname === '/api/applications' && request.method === 'POST')
@@ -193,6 +191,7 @@ export default {
         !['GET', 'HEAD'].includes(request.method) ||
         url.pathname.startsWith('/api/') ||
         ![
+          '/application.mjs',
           '/photo-input.mjs',
           '/archive',
           '/archive.css',

@@ -30,7 +30,7 @@ export function inspectInventory(d) {
     .filter((c) => answers[c] === 'unanswered')
     .map((c) => ({ category: c, key: c, label: D.categoryLabels[c] }));
   const pendingCommon = commonChecks.filter(
-    (c) => answers[c.category] === 'selected' && !byBase.has(c.key) && !d.omissions?.[c.key],
+    (c) => answers[c.category] === 'selected' && !byBase.has(c.key) && d.omissions?.[c.key] !== true,
   );
   return {
     moves,

@@ -72,7 +72,7 @@ export async function archive(request, env, json) {
   const clauses = ['1=1'],
     params = [];
   if (search) {
-    const term = /^SG-[0-9A-F]{8}-/.test(search) ? search.slice(-4) : search;
+    const term = /^SG-[0-9A-F]{8}-[0-9A-F]{4}$/.test(search) ? search.slice(-4) : search;
     if (!/^[A-F0-9]{1,4}$/.test(term)) return json({ entries: [], total: 0, next: null, admin: auth.admin });
     clauses.push('substr(id,-4) LIKE ?');
     params.push('%' + term + '%');

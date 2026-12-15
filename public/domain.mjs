@@ -131,7 +131,7 @@ export const boxPacking = (d) =>
       : 'unknown';
 export const defaultApplicant = Object.freeze({ name: '테스터', phone: '010-1234-5678' });
 export const phoneDigits = (p) => String(p ?? '').replace(/[-\s]/g, '');
-export const validPhone = (p) => /^010\d{8}$/.test(phoneDigits(p));
+export const validPhone = (p) => typeof p === 'string' && /^010\d{8}$/.test(phoneDigits(p));
 export function upgradeContactDraft(d) {
   if (d.uiContactVersion !== 1) {
     if (d.demoConsent !== true && d.contactSame !== false) d.contactSame = null;
@@ -145,7 +145,7 @@ export function upgradeContactDraft(d) {
 export function safeStoredContact(payload) {
   for (const k of ['applicant', 'siteContact']) {
     const c = payload[k];
-    if (c && validPhone(c.phone) && !/^0100000\d{4}$/.test(phoneDigits(c.phone))) {
+    if (c && validPhone(c.phone)) {
       payload[k] = {
         name: k === 'applicant' ? '신청자' : '별도 연락처',
         phone: '010-****-' + phoneDigits(c.phone).slice(-4),
@@ -227,7 +227,6 @@ export function reviewReasons(i) {
     r.push('세부 규격 확인');
   return [...new Set(r)];
 }
-// Retain quantities and row identities when old drafts use the observed duplicate branches.
 /** Old drafts cannot distinguish explicit absence from the former bulk-inference UI. */
 export function upgradeAbsenceDraft(d) {
   if (d.uiAbsenceVersion === 2) return d;
@@ -535,7 +534,11 @@ export function validateStep(d, step, catalog) {
       if (typeof a.detail !== 'string' || a.detail.length > 200)
         e.push(`${label} 상세 주소를 확인해 주세요.`);
       if (!isTransport(d)) {
-        if (!['ground', 'basement'].includes(a.floorKind) || !int(Number(a.floor), 1, 200))
+        if (
+          !['ground', 'basement'].includes(a.floorKind) ||
+          !['string', 'number'].includes(typeof a.floor) ||
+          !int(Number(a.floor), 1, 200)
+        )
           e.push(`${label} 층수를 입력해 주세요.`);
         if (a.floorKind === 'basement' && typeof a.floorHalf !== 'boolean')
           e.push(`${label} 반층 여부를 선택해 주세요.`);
@@ -544,8 +547,6 @@ export function validateStep(d, step, catalog) {
           e.push(`${label} 도움 인원을 확인해 주세요.`);
       }
     }
-  }
-  if (step === 1) {
     const issue = addressPairIssue(d);
     if (issue) e.push(issue);
   }
@@ -573,7 +574,7 @@ export function validateStep(d, step, catalog) {
           !['catalog', 'manual', 'text'].includes(i.source) ||
           !['confirmed', 'unknown', 'not_applicable'].includes(i.specification?.state) ||
           !Array.isArray(i.operations) ||
-          i.operations.length > 4 ||
+          new Set(i.operations).size !== i.operations.length ||
           i.operations.some((o) => !Object.hasOwn(operationLabels, o))
         ) {
           e.push('품목의 이름, 수량, 상태를 확인해 주세요.');
@@ -648,7 +649,7 @@ export function validateStep(d, step, catalog) {
       if (
         !movingItems(d).some((i) => i.baseId === b) &&
         d.categoryAnswers?.[b === 'bed' ? 'furniture' : 'large_appliance'] !== 'none' &&
-        !d.omissions?.[b]
+        d.omissions?.[b] !== true
       )
         e.push(`${b === 'bed' ? '침대' : '세탁기'} 운반 여부를 확인해 주세요.`);
   }
@@ -678,6 +679,8 @@ export function validateApplication(d, catalog) {
     !d.applicant ||
     !d.schedule ||
     !Array.isArray(d.items) ||
+    d.items.length > maxRows ||
+    d.items.some((item) => !item || typeof item !== 'object' || Array.isArray(item)) ||
     !d.categoryAnswers ||
     !d.omissions
   )

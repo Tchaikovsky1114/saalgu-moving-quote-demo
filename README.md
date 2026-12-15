@@ -1,6 +1,6 @@
 # 살구 이사 견적 신청 고도화
 
-[모바일 데모](https://saalgu-moving-quote-demo.forwarm5891-98b.workers.dev) · [접수 보관함](https://saalgu-moving-quote-demo.forwarm5891-98b.workers.dev/archive) · [에이전트 작업 안내](AGENTS.md)
+[모바일 데모](https://saalgu-moving-quote-demo.forwarm5891-98b.workers.dev) · [접수 보관함](https://saalgu-moving-quote-demo.forwarm5891-98b.workers.dev/archive) · [기능별 구현과 검증](docs/FEATURE_TRACEABILITY.md)
 
 운영 살구와 분리한 과제용 데모입니다. 견적 신청은 임시 저장소에만 기록합니다. 실제 예약·결제·문자 인증은 진행하지 않습니다. 예시 주소와 가상 연락처를 사용해 주세요.
 
@@ -13,7 +13,18 @@
 | 이사 일정 | 보관 시작과 종료 날짜 혼동 | 출발·도착 일시와 보관 기간을 함께 검토 |
 | 견적 신청 | 추가 작업 수정 중 여러 창이 겹쳐 입력 차단 | 요약에서 해당 항목만 열어 수정, 취소 시 원래 답 보존 |
 
-신청자와 이사 당일 연락할 사람이 다르면 연락처를 따로 입력합니다. 견적 금액은 예시입니다.
+신청자는 테스트 계정으로 고정했습니다. 이사 당일 연락할 사람이 다르면 별도 연락처를 입력할 수 있습니다. 카카오에서 조회한 차량 경로는 이동 거리와 예상 시간 확인에 사용합니다. 견적 금액은 예시입니다.
+
+## 코드 구성
+
+| 기능 | 구현 | 확인할 동작 |
+|---|---|---|
+| 질문 진행과 편집 | [app.mjs](public/app.mjs), [flow-motion.mjs](public/flow-motion.mjs) | 수정 취소, 주소 검색 후 뒤로가기, 원래 단계 복귀 |
+| 짐과 일정 | [inventory-state.mjs](public/inventory-state.mjs), [domain.mjs](public/domain.mjs) | 수량 0, 미응답과 없음, 보관 일정 순서 |
+| 임시 저장과 접수 | [application.mjs](public/application.mjs), [worker.mjs](worker.mjs) | 이전 초안 복원, 응답 지연 후 재시도, 중복 저장 방지 |
+| 보관함과 사진 | [archive.mjs](archive.mjs), [photos.mjs](photos.mjs) | 조회 권한별 표시 범위, 첨부 파일 검증 |
+
+브라우저와 서버가 같은 검증 규칙을 사용합니다. 접수 시 서버에서 금액과 상담 확인 항목을 다시 계산합니다. 응답을 받지 못해 같은 내용을 재전송하면 신청 ID와 수정 횟수로 기존 접수 건을 찾습니다. 같은 키에 다른 내용이 들어오면 409를 반환합니다.
 
 ## 운영 시 이탈 확인 방법
 
@@ -39,18 +50,24 @@ npm start
 - 보관함은 서버에 접수한 전체 내역을 조회합니다. 데모 보관함에서는 누구나 첨부 사진을 열고 확대할 수 있습니다. 사진에 개인정보가 포함되지 않도록 주의해 주세요. 전체 접수번호와 직접 입력한 품목명은 접수한 브라우저 또는 관리자에게만 표시합니다.
 - ‘목록에 없는 짐’에서 카메라 촬영 또는 사진 선택으로 품목당 한 장, 신청당 최대 열 장을 첨부할 수 있습니다. 사진은 긴 변 최대 1280px의 JPEG로 변환해 저장합니다.
 - 관리자 조회는 서버의 ARCHIVE_ADMIN_KEY 설정이 필요합니다. 32자 이상의 임의 키를 사용합니다. 관리자 키는 브라우저 저장소와 URL에 기록하지 않습니다.
-- 조회 결과에서 상세 주소, 전화번호, 메모, 좌표, 내부 식별 키를 제외합니다. 실제 개인 정보는 입력하지 마세요.
+- 신청자와 당일 연락처는 서버 저장 전에 이름을 역할로 바꾸고 전화번호는 끝 네 자리만 남깁니다. 보관함 응답에는 동·호수, 전화번호, 메모, 좌표를 포함하지 않습니다. 실제 개인 정보는 입력하지 마세요.
 - 카카오 지도와 자동차 경로에는 별도의 사용 권한과 키가 필요합니다. KAKAO_MAP_JS_KEY는 허용 도메인을 설정하고 KAKAO_ROUTE_REST_KEY는 서버에만 둡니다.
 
 ## 검증
 
 ```sh
 npm test
-npx playwright install webkit
+npx playwright install chromium webkit
 npm run verify
 ```
 
-Chrome이 설치된 환경에서 실행합니다. verify는 구문 검사와 단위·API 검증 후, 임시 SQLite에서 Chrome과 WebKit으로 사진 첨부·복원·다른 브라우저에서 조회, 보관함, 분류 누락, 수량 삭제, 가구 선택, 보관 일정, 주소 수정 복귀를 확인합니다. 접수 테스트는 로컬에서만 진행합니다. 과거 버전별 탐색 스크립트는 기본 검사에서 제외합니다.
+Chrome이 설치된 환경에서 실행합니다. verify는 구문 검사와 단위·API 검증 후, 임시 SQLite에서 Chrome과 WebKit으로 주소 입력, 자동 포커스, 층수 수정, 품목 목록 로딩 실패 후 재시도, 사진 첨부·복원·다른 브라우저에서 조회, 보관함, 분류 누락, 수량 삭제, 가구 선택, 보관 일정, 주소 수정 복귀를 확인합니다. 접수 테스트는 로컬에서만 진행합니다. 과거 버전별 탐색 스크립트는 기본 검사에서 제외합니다.
+
+실제 주소 검색과 지도는 공개 데모에서 별도로 확인합니다. 아래 검사는 공공시설 두 곳을 사용하며 접수 요청은 차단합니다.
+
+```sh
+DEMO_URL=https://saalgu-moving-quote-demo.forwarm5891-98b.workers.dev npm run test:location-live
+```
 
 ## 별도 배포
 

@@ -70,6 +70,8 @@ test('DB archive retains older receipts, masks private data and supports filters
   assert.equal((await view({}, 'invalid')).status, 401);
   assert.equal((await view({ before: 'broken' })).status, 400);
   assert.equal((await read({ search: id.slice(-4) })).total, 1);
+  assert.equal((await read({ search: id })).total, 1);
+  assert.equal((await read({ search: id + id.slice(-4) })).total, 0);
   const missing = id.endsWith('FFFF') ? '0000' : 'FFFF';
   assert.equal((await read({ search: missing })).total, 0);
   for (let n = 0; n < 15; n++) assert.equal((await store(fixture())).status, 201);

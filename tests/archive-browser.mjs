@@ -50,7 +50,13 @@ try {
             specification: { state: 'unknown' },
           });
         await page.evaluate((x) => localStorage.setItem('saalgu-demo-draft-v1', JSON.stringify(x)), draft);
-        await page.goto(base + '/#quote');
+        if (width === 320) {
+          await page.route('**/catalog.json', (route) => route.fulfill({ status: 503 }), { times: 1 });
+        }
+        await page.goto(base + '/#quote', { waitUntil: 'commit' });
+        if (width === 320) {
+          await page.getByRole('button', { name: '다시 시도' }).tap();
+        }
         const saved = page.waitForResponse((response) => response.url() === base + '/api/applications');
         await page.locator('main [data-action=submit-quote]').tap();
         assert.equal((await saved).status(), 201);

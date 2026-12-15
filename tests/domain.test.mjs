@@ -275,3 +275,26 @@ test('fixed applicant is used for new and restored drafts', () => {
   D.upgradeContactDraft(d);
   assert.deepEqual(d.applicant, D.defaultApplicant);
 });
+
+test('mask both contacts even when the number starts with the demo prefix', () => {
+  const draft = fixture();
+  draft.contactSame = false;
+  draft.siteContact = { name: '담당자', phone: '010-0000-1234' };
+  const saved = D.safeStoredContact(draft);
+  assert.deepEqual(saved.applicant, { name: '신청자', phone: '010-****-0000' });
+  assert.deepEqual(saved.siteContact, { name: '별도 연락처', phone: '010-****-1234' });
+});
+
+test('invalid field types and repeated operations cannot count as confirmed answers', () => {
+  for (const change of [
+    (d) => (d.origin.floor = true),
+    (d) => (d.omissions.bed = 'false'),
+    (d) => (d.items[0].operations = ['assemble', 'assemble']),
+    (d) => (d.applicant.phone = ['010-0000-1234']),
+    (d) => (d.items[0] = null),
+  ]) {
+    const d = fixture();
+    change(d);
+    assert.ok(D.validateApplication(d, C).length, change.toString());
+  }
+});
