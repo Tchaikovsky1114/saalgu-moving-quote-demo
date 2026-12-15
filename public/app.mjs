@@ -349,25 +349,27 @@ function quantityOnly(b){return !!b&&b.variants.length===1&&!b.variants[0].specO
 function catalogRow(b,rows=[]){
   const count=D.countItems(rows);
   if(quantityOnly(b))return `<div class="catalog-row quantity-only ${count?'selected':''}" data-base-id="${b.id}"><span class="row-icon">${icon(baseIcon[b.id])}</span><span class="row-main"><strong>${e(b.label)}</strong></span><div class="inline-quantity" role="group" aria-label="${e(b.label)} 수량"><button type="button" data-action="catalog-qty" data-id="${b.id}" data-delta="-1" aria-label="${e(b.label)} 줄이기" ${count===0?'disabled':''}>${icon('minus')}</button><output aria-live="polite">${count}</output><button type="button" data-action="catalog-qty" data-id="${b.id}" data-delta="1" aria-label="${e(b.label)} 늘리기" ${count>=999?'disabled':''}>${icon('plus')}</button></div></div>`;
-  const desc=rows.length?miniSummary(rows):b.variants.length===1&&!b.variants[0].specOptions.length?'수량 선택':b.variants.length===1?'규격 · 수량':b.variants.length+'개 유형 · 세부 규격';
-  return `<button type="button" class="catalog-row ${rows.length?'selected':''}" data-action="open-item" data-id="${b.id}" aria-label="${e(b.label+(rows.length?', '+count+'개 선택됨, 편집':', 추가'))}"><span class="row-icon">${icon(baseIcon[b.id])}</span><span class="row-main"><strong>${e(b.label)}</strong><small title="${e(desc)}">${e(desc)}</small></span><span class="row-action ${rows.length?'catalog-selected-action':''}" aria-hidden="true">${rows.length?`<span class="catalog-selection-pill"><span class="catalog-check">${icon('check')}</span><span class="catalog-count-label"><span class="catalog-count">${count>999?'999+':count}</span>개</span></span>`:icon('plus')}</span></button>`;
+  const desc=rows.length?miniSummary(rows):'';
+  return `<button type="button" class="catalog-row ${rows.length?'selected':''}" data-action="open-item" data-id="${b.id}" aria-label="${e(b.label+(rows.length?', '+count+'개 선택됨, 편집':', 추가'))}"><span class="row-icon">${icon(baseIcon[b.id])}</span><span class="row-main"><strong>${e(b.label)}</strong>${desc?`<small title="${e(desc)}">${e(desc)}</small>`: ''}</span><span class="row-action ${rows.length?'catalog-selected-action':''}" aria-hidden="true">${rows.length?`<span class="catalog-selection-pill"><span class="catalog-check">${icon('check')}</span><span class="catalog-count-label"><span class="catalog-count">${count>999?'999+':count}</span>개</span></span>`:icon('plus')}</span></button>`;
 }
 function categoryItems(category=tab){return catalog.items.filter(b=>b.category===category);}
 const commonInventoryChecks=[['washing_machine','세탁기','large_appliance'],['bed','침대','furniture']];
 function pendingInventory(x){const moves=D.movingItems(x),ids=new Set(moves.map(i=>i.baseId));return [...D.categories.filter(c=>!['none','selected'].includes(x.categoryAnswers[c])||(x.categoryAnswers[c]==='selected')!==moves.some(i=>i.category===c)).map(c=>({category:c,key:c,label:D.categoryLabels[c]})),...commonInventoryChecks.filter(([id,_,c])=>!ids.has(id)&&x.categoryAnswers[c]==='selected'&&!x.omissions[id]).map(([id,label,c])=>({category:c,key:id,label}))];}
 function inventoryNext(x){
  const pending=pendingInventory(x);
- const next=pending.find(p=>p.category===tab)||pending[0];
- return next?{...next,mode:'check',label:next.label+(next.key===next.category?' 입력하기':' 확인하기')}:{mode:'finish',label:'짐 입력 완료'};
+ const current=pending.find(p=>p.category===tab);
+ if(current)return {...current,mode:'blocked',pendingLabel:current.label,label:'다음'};
+ const next=pending[0];
+ return next?{...next,mode:'next',label:'다음'}:{mode:'finish',label:'짐 입력 완료'};
 }
 function inventoryNextLabel(x){return inventoryNext(x).label;}
 function catalogResults(x,items=categoryItems()){
   const grouped=new Map();for(const i of D.movingItems(x)){if(!grouped.has(i.baseId))grouped.set(i.baseId,[]);grouped.get(i.baseId).push(i);}
-  return `<div class="catalog-list">${items.map(b=>{const rows=grouped.get(b.id)||[],check=commonInventoryChecks.some(([id])=>id===b.id)&&!rows.length&&x.categoryAnswers[tab]!=='none';return check?`<div class="catalog-check-row" data-check-item="${b.id}">${catalogRow(b,rows)}<button type="button" role="checkbox" class="catalog-item-none ${x.omissions[b.id]?'checked':''}" aria-checked="${!!x.omissions[b.id]}" aria-label="${e(b.label)} 없음" data-action="omit" data-id="${b.id}">${x.omissions[b.id]?icon('check'):''}없음</button></div>`:catalogRow(b,rows);}).join('')}${manualInventory(x)}<button type="button" class="catalog-row catalog-manual-add" data-action="open-manual"><span class="row-icon">${icon('box')}</span><span class="row-main"><strong>목록에 없는 짐</strong></span><span class="row-action">${icon('plus')}</span></button>${absenceButton(x,tab)}</div>`;
+  return `<div class="catalog-list">${items.map(b=>{const rows=grouped.get(b.id)||[],check=commonInventoryChecks.some(([id])=>id===b.id)&&!rows.length&&x.categoryAnswers[tab]!=='none';return check?`<div class="catalog-check-row" data-check-item="${b.id}">${catalogRow(b,rows)}<button type="button" role="checkbox" class="catalog-item-none ${x.omissions[b.id]?'checked':''}" aria-checked="${!!x.omissions[b.id]}" aria-label="${e(b.label)} 없음" data-action="omit" data-id="${b.id}">${x.omissions[b.id]?icon('check'):''}없음</button></div>`:catalogRow(b,rows);}).join('')}${absenceButton(x,tab)}</div>`;
 }
 function absenceButton(x,c,action='category-none'){
  const checked=x.categoryAnswers[c]==='none';
- if(action==='category-none')return `<button type="button" class="catalog-row catalog-none ${checked?'selected':''}" role="checkbox" aria-checked="${checked}" aria-label="${e(D.categoryLabels[c]+' 없음')}" data-action="${action}" data-id="${c}"><span class="row-icon">${icon('none')}</span><span class="row-main"><strong>없음</strong></span><span class="row-action"><span class="absence-box">${checked?icon('check'):''}</span></span></button>`;
+ if(action==='category-none')return `<button type="button" class="catalog-row catalog-none ${checked?'selected':''}" role="checkbox" aria-checked="${checked}" aria-label="${e(D.categoryLabels[c]+' 없음')}" data-action="${action}" data-id="${c}"><span class="row-icon">${icon('none')}</span><span class="row-main none-label"><strong>없음</strong><small>없으면 꼭 체크해주세요</small></span><span class="row-action"><span class="absence-box">${checked?icon('check'):''}</span></span></button>`;
  return `<button class="absence-check ${checked?'checked':''}" type="button" role="checkbox" aria-checked="${checked}" aria-label="${e(D.categoryLabels[c]+' 없음')}" data-action="${action}" data-id="${c}"><span class="absence-box" aria-hidden="true">${checked?icon('check'):''}</span>없음</button>`;
 }
 function categoryActions(x){
@@ -384,7 +386,7 @@ function inventoryListLink(x){
 function inventory(x){
  const matches=categoryItems(),moves=D.movingItems(x);
  const tabs=D.categories.map(c=>{const checked=x.categoryAnswers[c]==='none'||moves.some(i=>i.category===c);return `<button type="button" class="tab ${tab===c?'on':''}" data-action="tab" data-id="${c}" aria-pressed="${tab===c}" aria-label="${e(D.categoryLabels[c])}${checked?', 확인 완료':''}"><span>${D.categoryLabels[c]}</span>${checked?`<span class="category-tab-check" aria-hidden="true">${icon('check')}</span>`:''}</button>`;}).join('');
- return card(`<div id="catalog-controls" class="catalog-controls"><div class="tabs" role="group" aria-label="짐 분류">${tabs}</div></div><div id="catalog-results">${catalogResults(x,matches)}</div>`,'inventory-catalog')+(D.conflicts(x).length?note(`<strong>이사 방식 확인</strong>${e(D.conflicts(x).map(i=>i.displayName).join(', '))} · 반포장 또는 포장 필요`,'warning'):'');
+ return card(`<div id="catalog-controls" class="catalog-controls"><div class="tabs" role="group" aria-label="짐 분류">${tabs}</div></div><div id="catalog-results">${catalogResults(x,matches)}</div><div class="other-inventory" role="group" aria-label="목록에 없는 짐"><button type="button" class="catalog-row catalog-manual-add" data-action="open-manual"><span class="row-icon">${icon('box')}</span><span class="row-main"><strong>목록에 없는 짐</strong></span><span class="row-action">${icon('plus')}</span></button>${manualInventory(x)}</div>`,'inventory-catalog')+(D.conflicts(x).length?note(`<strong>이사 방식 확인</strong>${e(D.conflicts(x).map(i=>i.displayName).join(', '))} · 반포장 또는 포장 필요`,'warning'):'');
 }
 function selectedRow(i){
  const name=e(i.displayName),id=e(i.id),pending=D.reviewReasons(i).length;
@@ -683,7 +685,7 @@ function cardIssues(x,view){
  case 'destination':return [...addressIssues(x,view),...[D.addressPairIssue(x)].filter(Boolean)];
  case 'route-review':{if(modalPopPending&&x.uiRouteRecheck)return ['이동 경로 준비 중이에요.'];const issues=[...addressIssues(x,'origin'),...addressIssues(x,'destination'),...[D.addressPairIssue(x)].filter(Boolean)];if(issues.length)return issues;const h=main.querySelector('.route-host');return h&&(!h.dataset.mapState||h.dataset.mapState==='loading'||h.dataset.mapState==='ready'&&(!h.dataset.routeState||h.dataset.routeState==='loading'))?['이동 경로를 불러오는 중이에요.']:[];}
 
- case 'inventory':return sectionErrors(x,3);
+ case 'inventory':{const errors=sectionErrors(x,3),next=inventoryNext(x);if(errors.length)return errors;if(next.mode!=='blocked')return [];return [next.key===next.category?'짐을 추가하거나 없음에 체크해 주세요.':next.pendingLabel+' 운반 여부를 확인해 주세요.'];}
  case 'review':{const p=reviewFlags(x);if(p.conflict)return ['이사 방식과 운반 조건을 확인해 주세요.'];if(p.packer)return ['포장 전담 인력 여부를 선택해 주세요.'];if(!p.missing)return [];const moves=D.movingItems(x),pending=D.categories.filter(c=>!['none','selected'].includes(x.categoryAnswers[c])||(x.categoryAnswers[c]==='selected')!==moves.some(i=>i.category===c));if(pending.length)return [D.categoryLabels[pending[0]]+' 분류를 확인해 주세요.'];const common=[['washing_machine','세탁기','large_appliance'],['bed','침대','furniture']].find(([id,_,c])=>!moves.some(i=>i.baseId===id)&&x.categoryAnswers[c]!=='none'&&!x.omissions[id]);return [common?common[1]+' 운반 여부를 확인해 주세요.':'짐 분류를 확인해 주세요.'];}
  case 'boxes':return boxIssues(x);
  case 'jobs':case 'extras':return view==='jobs'?sectionErrors(x,4):[...sectionErrors(x,4),...sectionErrors(x,5)];
@@ -707,7 +709,8 @@ function confirmCard(view=flowView){
 
  if(view==='inventory'){
  const next=inventoryNext(d);
- if(next.mode==='check')return jumpInventoryCheck(next.key,next.category);
+ if(next.mode==='blocked')return;
+ if(next.mode==='next'){tab=next.category;refresh();const panel=main.querySelector('.inventory-catalog');panel?.scrollIntoView({block:'start',behavior:'instant'});return;}
  return goView(returnReviewSnapshot?'review':reviewNext(d));
  }
  if(view==='review')return goView(reviewNext(d));
