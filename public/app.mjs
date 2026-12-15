@@ -906,47 +906,41 @@ function rememberTrigger(el){return {el,inDialog:!!el?.closest('#dialog'),action
 function findTrigger(ref){if(ref?.el?.isConnected&&ref.el.dataset.action===ref.action&&ref.el.dataset.id===ref.id&&ref.el.dataset.location===ref.location)return ref.el;if(!ref?.action)return null;const root=ref.inDialog?di:document;return [...root.querySelectorAll('[data-action]')].filter(el=>ref.inDialog||!el.closest('#dialog')).find(el=>el.dataset.action===ref.action&&el.dataset.id===ref.id&&el.dataset.section===ref.section&&el.dataset.location===ref.location);}
 const editorMotion={duration:240,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'};
 let nestedMotions=[],nestedGhost=null,exitGhost=null;
-function anchorRect(ref){
- const el=findTrigger(ref),r=sourceSurface(el)?.getBoundingClientRect()||ref?.rect;
- if(!r||!r.width||!r.height||r.bottom<=0||r.top>=innerHeight)return null;
- const top=Math.max(0,r.top),height=Math.min(innerHeight,r.bottom)-top;
- return height>0?{left:r.left,top,width:r.width,height}:null;
-}
 function clearNestedMotion(){
  for(const a of nestedMotions)a.cancel();nestedMotions=[];nestedGhost?.remove();nestedGhost=null;
  if(dialog.dataset.motion==='nested')delete dialog.dataset.motion;
 }
-function modalMorph(ref,opening,done){
+// A sheet is anchored to the viewport bottom, never to its invoking control.
+const sheetBelow='translate3d(0,calc(100% + 4px),0)';
+function modalMorph(){
  clearNestedMotion();
- const interrupted=modalAnimation?{transform:getComputedStyle(dialog).transform,opacity:getComputedStyle(dialog).opacity}:null;
  modalAnimation?.cancel();modalAnimation=null;
- const dest=dialog.getBoundingClientRect(),r=anchorRect(ref);
- dialog.dataset.motion=opening?'opening':'closing';
- getComputedStyle(dialog,'::backdrop').opacity;
- dialog.dataset.backdrop=opening?'shown':'hidden';
- if(motionReduced()||!dialog.animate){delete dialog.dataset.motion;done?.();return;}
- const popup=dialog.dataset.kind==='reset',shift=r?Math.max(-24,Math.min(24,r.top+r.height/2-(dest.top+dest.height/2))):24;
- const from=popup?{transform:'scale(.97)',opacity:0}:{transform:`translate3d(0,${shift}px,0)`,opacity:0};
- const to={transform:'translate3d(0,0,0) scale(1)',opacity:1};
- const a=dialog.animate(opening?[from,to]:[interrupted||to,from],editorMotion);modalAnimation=a;
- a.finished.then(()=>{if(modalAnimation!==a)return;modalAnimation=null;if(opening){a.cancel();delete dialog.dataset.motion;done?.();}else{done?.();a.cancel();}},()=>{if(modalAnimation===a){modalAnimation=null;delete dialog.dataset.motion;done?.();}});
+ dialog.dataset.motion='opening';
+ dialog.dataset.backdrop='shown';
+ if(motionReduced()||!dialog.animate){delete dialog.dataset.motion;return;}
+ const popup=dialog.dataset.kind==='reset';
+ const from=popup?{transform:'scale(.97)',opacity:0}:{transform:sheetBelow,opacity:1};
+ const to={transform:'none',opacity:1};
+ const a=dialog.animate([from,to],editorMotion);modalAnimation=a;
+ const settle=()=>{if(modalAnimation!==a)return;modalAnimation=null;a.cancel();delete dialog.dataset.motion;};
+ a.finished.then(settle,settle);
 }
 function clearModalExit(){
  if(!exitGhost)return;
  const old=exitGhost;exitGhost=null;old.remove();for(const a of old.getAnimations({subtree:true}))a.cancel();
 }
-function showModalExit(ref){
+function showModalExit(){
  clearModalExit();
- if(motionReduced()||!dialog.animate||dialog.dataset.kind==='address-search')return;
+ if(motionReduced()||!dialog.animate)return;
  const rect=dialog.getBoundingClientRect(),style=getComputedStyle(dialog),opacity=Number(style.opacity)||1;
  if(!rect.width||!rect.height)return;
- const anchor=anchorRect(ref),shift=anchor?Math.max(-24,Math.min(24,anchor.top+anchor.height/2-(rect.top+rect.height/2))):24;
+ const popup=dialog.dataset.kind==='reset';
  const visual=cloneVisual(di);visual.removeAttribute('id');for(const n of visual.querySelectorAll('[id]'))n.removeAttribute('id');
  const ghost=document.createElement('div');ghost.className='modal-exit-ghost';ghost.inert=true;ghost.setAttribute('aria-hidden','true');
  Object.assign(ghost.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',borderRadius:style.borderRadius,opacity:String(opacity)});
  ghost.append(visual);document.body.append(ghost);exitGhost=ghost;
- const a=ghost.animate([{opacity,transform:'translate3d(0,0,0)'},{opacity:0,transform:`translate3d(0,${shift}px,0)`}],{duration:160,easing:'ease-out',fill:'forwards'});
- const clear=()=>{if(exitGhost===ghost)clearModalExit();};a.finished.then(clear,clear);setTimeout(clear,220);
+ const a=ghost.animate([{opacity,transform:'none'},popup?{opacity:0,transform:'scale(.97)'}:{opacity,transform:sheetBelow}],{duration:180,easing:'cubic-bezier(.4,0,.8,.4)',fill:'forwards'});
+ const clear=()=>{if(exitGhost===ghost)clearModalExit();};a.finished.then(clear,clear);setTimeout(clear,250);
 }
 function captureEditor(){
  clearNestedMotion();
@@ -967,7 +961,7 @@ function transitionEditor(before){
  dialog.append(ghost);nestedGhost=ghost;const sc=ghost.querySelector('.dialog-scroll');if(sc)sc.scrollTop=before.scroll;
  const shell=dialog.animate([{height:before.rect.height+'px'},{height:next.height+'px'}],editorMotion);
  const leaving=ghost.animate([{opacity:1,offset:0},{opacity:0,offset:.65},{opacity:0,offset:1}],editorMotion);
- const entering=di.animate([{opacity:.35,transform:'translateY(3px)'},{opacity:1,transform:'none'}],editorMotion);
+ const entering=di.animate([{opacity:.35},{opacity:1}],editorMotion);
  nestedMotions=[shell,leaving,entering];
  const settle=()=>{if(nestedMotions[0]===shell)clearNestedMotion();};shell.finished.then(settle,settle);setTimeout(settle,320);
 }
@@ -1002,7 +996,7 @@ function openModal(m){closeSelect(false);
  focusBefore=m.trigger;scrollBefore=window.scrollY;modal=m;for(const k of ['edit:origin','edit:destination','edit:origin:helper','edit:destination:helper'])methodGuideState.delete(k);
  dialog.dataset.backdrop='hidden';if(m.kind!=='address-search')renderModal(false);dialog.showModal();document.body.style.overflow='hidden';if(m.kind==='address-search')renderModal(false);
  if(!historyModal&&!modalPopPending){history.pushState({...history.state,saalguModal:true},'',location.href);historyModal=true;}
- if(m.kind==='address-search'||m.kind==='section'&&m.section===1){dialog.dataset.backdrop='shown';}else modalMorph(focusBefore,true);focusNewEditor(m);
+ focusNewEditor(m);modalMorph();
 }
 // A third-party iframe can add joint session-history entries without a
 // top-level popstate. Remove it before traversing and unwind only our modal
@@ -1027,14 +1021,14 @@ function closeModal(commit=false,{routeRecheck=false}={}){closeSelect(false);
  if(modal.parent){restoreParent();return;}
  modalClosing=true;clearNestedMotion();
  // Render the committed row, counts and footer under the still-open dialog so the return target is final.
- const child=modal,stableAddress=child.kind==='section'&&child.section===1;
+ const child=modal;
  if(!routeRecheck){queueEditChanges(child.highlightBefore,editSnapshot(d));render();syncFooter();window.scrollTo({top:scrollBefore,behavior:'instant'});}
  const row=newItemTarget(main,child.returnItemId);
  if(row&&flowView==='inventory')exposeItem(row,main);
  const returnScroll=window.scrollY,returnRef=row&&flowView==='inventory'?rememberTrigger(row):focusBefore;
  // Clone only the visible surface for exit motion. Closing native dialog synchronously
  // releases the browser's inert top layer even if an animation is interrupted.
- if(!stableAddress&&!routeRecheck){try{showModalExit(returnRef);}catch{clearModalExit();}}else clearModalExit();modalAnimation?.cancel();modalAnimation=null;
+ try{showModalExit();}catch{clearModalExit();}modalAnimation?.cancel();modalAnimation=null;
  modal=null;suppressClose=true;dialog.close();suppressClose=false;delete dialog.dataset.kind;delete dialog.dataset.motion;delete dialog.dataset.backdrop;document.body.style.overflow='';modalClosing=false;di.replaceChildren();syncMaps(di);
  if(routeRecheck){
    summaryChanges.clear();highlightOriginView=null;

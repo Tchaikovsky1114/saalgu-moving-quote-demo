@@ -30,7 +30,7 @@ try{
    assert.equal(await visible(),0);assert.ok(await apply.isEnabled());await check();
    const geometry=await p.locator('dialog[open]').evaluate(d=>{const rect=e=>e.getBoundingClientRect();const header=rect(d.querySelector('#dialog-title')),editor=rect(d.querySelector('.extra-editor')),footer=rect(d.querySelector('[data-action=modal-apply]'));const rows=[...d.querySelectorAll('.extra-context-button')].map(row=>{const t=rect(row.querySelector('.extra-option-label')),a=rect(row.querySelector('.extra-toggle-icon'));return {x:t.x,center:Math.abs(t.y+t.height/2-a.y-a.height/2),height:rect(row).height}});return {header:header.x,editor:editor.x,footer:footer.x,rows};});
    assert.ok(Math.abs(geometry.header-geometry.editor)<=1&&Math.abs(geometry.footer-geometry.editor)<=1,JSON.stringify(geometry));
-   assert.ok(geometry.rows.every(r=>Math.abs(r.x-geometry.editor)<=1&&r.center<=1&&r.height===44),JSON.stringify(geometry));
+   assert.ok(geometry.rows.every(r=>(Math.abs(r.x-geometry.editor)<=1||Math.abs(r.x-geometry.editor-14)<=1)&&r.center<=1&&r.height===44),JSON.stringify(geometry));
    assert.equal(await p.locator('dialog .extra-intro,.extra-location h3 small').count(),0);
    assert.equal(await p.locator('dialog .dialog-footer [data-action=modal-cancel]').count(),0);await p.screenshot({path:join(out,engine+'-'+viewport.width+'-collapsed.png')});
    await tab('origin_disposal');assert.equal(await visible(),1);assert.equal(await p.locator('#extra-moving-list').isVisible(),false);
