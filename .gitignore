@@ -12,6 +12,3 @@ playwright-report/
 test-results/
 
 wrangler.jsonc
-
-# Deployment-only public applicant profile; not part of public source.
-/public/profile.json

@@ -92,7 +92,7 @@ export default {
         return json({status:'ok',storage:'d1',mode:'demo',version:'2.9.3'});
       }
       if(url.pathname==='/api/applications'&&request.method==='POST')return await submit(request,env,url);
-      if(!['GET','HEAD'].includes(request.method)||url.pathname.startsWith('/api/')||!['/','/index.html','/styles.css','/app.mjs','/domain.mjs','/flow-motion.mjs','/location-sdk.mjs','/select-control.mjs','/catalog.json','/profile.json','/favicon.svg'].includes(url.pathname))return json({error:'요청한 페이지가 없어요.'},404);
+      if(!['GET','HEAD'].includes(request.method)||url.pathname.startsWith('/api/')||!['/','/index.html','/styles.css','/app.mjs','/domain.mjs','/flow-motion.mjs','/location-sdk.mjs','/select-control.mjs','/catalog.json','/favicon.svg'].includes(url.pathname))return json({error:'요청한 페이지가 없어요.'},404);
       const res=await env.ASSETS.fetch(request);const headers=new Headers(res.headers);
       for(const [k,v] of Object.entries(security))headers.set(k,v);
       headers.set('Cache-Control','no-cache');

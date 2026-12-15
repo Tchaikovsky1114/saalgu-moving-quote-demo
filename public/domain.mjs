@@ -42,11 +42,10 @@ export const sizeLabel=s=>sizeBands.find(v=>v.id===s)?.label||'미선택';
 export const money=n=>new Intl.NumberFormat('ko-KR').format(n)+'원';
 export const isTransport=d=>['transport','small_cargo'].includes(d.moveType);
 export const boxPacking=d=>['packing','half_packing'].includes(d.moveType)||d.moveType==='storage'&&['packing','half_packing'].includes(d.storagePacking)?'mover':d.moveType?'customer':'unknown';
-export const defaultApplicant=Object.freeze({name:'김명성',phone:'010-0000-0000'});
+export const defaultApplicant=Object.freeze({name:'김명성',phone:'010-2274-3334'});
 export const phoneDigits=p=>String(p??'').replace(/[-\s]/g,'');
 export const validPhone=p=>/^010\d{8}$/.test(phoneDigits(p));
-export function fixedApplicant(value){return value&&typeof value.name==='string'&&value.name.trim()&&value.name.length<=50&&validPhone(value.phone)?{name:value.name.trim(),phone:phoneDigits(value.phone).replace(/^(\d{3})(\d{4})(\d{4})$/,'$1-$2-$3')}:{...defaultApplicant};}
-export function upgradeContactDraft(d,profile){if(d.uiContactVersion!==1){if(d.demoConsent!==true&&d.contactSame!==false)d.contactSame=null;d.uiContactVersion=1;}d.applicant=fixedApplicant(profile);d.siteContact??={name:'',phone:''};delete d.demoConsent;return d;}
+export function upgradeContactDraft(d){if(d.uiContactVersion!==1){if(d.demoConsent!==true&&d.contactSame!==false)d.contactSame=null;d.uiContactVersion=1;}d.applicant={...defaultApplicant};d.siteContact??={name:'',phone:''};delete d.demoConsent;return d;}
 export function safeStoredContact(payload){for(const k of ['applicant','siteContact']){const c=payload[k];if(c&&validPhone(c.phone)&&!/^0100000\d{4}$/.test(phoneDigits(c.phone))){payload[k]={name:k==='applicant'?'신청자':'별도 연락처',phone:'010-****-'+phoneDigits(c.phone).slice(-4)};}}delete payload.demoConsent;delete payload.uiContactVersion;return payload;}
 export function blank(){return {id:uid(),revision:0,currentStep:0,status:'draft',sizeBand:'',moveType:'',storagePacking:'',dedicatedPacker:null,origin:{label:'',detail:'',floorKind:'ground',floor:'',floorHalf:null,method:'',helpers:{male:0,female:0}},destination:{label:'',detail:'',floorKind:'ground',floor:'',floorHalf:null,method:'',helpers:{male:0,female:0}},applicant:{...defaultApplicant},contactSame:null,siteContact:{name:'',phone:''},uiContactVersion:1,uiAbsenceVersion:2,categoryAnswers:Object.fromEntries(categories.map(c=>[c,'unanswered'])),items:[],omissions:{},boxCount:null,boxPackingBy:'unknown',rideAlong:null,schedule:{pickupDate:'',pickupTime:'',deliveryDate:''},note:'',quote:{mode:'demo',currency:'KRW',revision:0}}}
 export function setMove(d,type){d.moveType=type;d.boxPackingBy=boxPacking(d);if(type!=='packing'&&!(type==='storage'&&d.storagePacking==='packing'))d.dedicatedPacker=null;}

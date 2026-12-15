@@ -26,7 +26,6 @@ if(req.method==='POST'&&url.pathname==='/api/route'){
  const result=await drivingRoute(await body(req),process.env.KAKAO_ROUTE_REST_KEY);return json(res,result.status,result.data);
  }
  if(req.method==='GET'&&url.pathname==='/api/map-config')return json(res,200,{provider:'kakao',appKey:process.env.KAKAO_MAP_JS_KEY||null});
-if(req.method==='GET'&&url.pathname==='/profile.json'){try{return json(res,200,JSON.parse(await readFile(path.join(root,'public','profile.json'),'utf8')))}catch{return json(res,404,{error:'profile unavailable'})}}
 if(req.method==='GET'&&url.pathname==='/health')return json(res,200,{status:'ok',storage:'sqlite',mode:'demo'});
 if(req.method==='POST'&&url.pathname==='/api/applications'){
  if(rateLimited(req.socket.remoteAddress||'local'))return json(res,429,{error:'요청이 많아요. 잠시 후 다시 시도해 주세요.'});

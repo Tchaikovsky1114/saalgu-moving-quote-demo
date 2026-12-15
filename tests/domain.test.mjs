@@ -47,3 +47,5 @@ test('absence is explicit, deleting/disposal and legacy draft migration never in
  assert.equal(d.items.length,1);d.categoryAnswers.large_appliance='none';D.upgradeAbsenceDraft(d);assert.equal(d.categoryAnswers.large_appliance,'none');
  d.categoryAnswers.small_appliance='selected';assert.ok(D.validateStep(d,4,C).some(e=>e.includes('소형 가전')));
 });
+
+test('fixed applicant is used for new and restored drafts',()=>{const d=D.blank();assert.deepEqual(d.applicant,D.defaultApplicant);d.applicant={name:'changed',phone:'010-0000-0001'};D.upgradeContactDraft(d);assert.deepEqual(d.applicant,D.defaultApplicant);});

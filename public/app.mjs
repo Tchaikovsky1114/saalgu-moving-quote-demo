@@ -3,9 +3,9 @@ import * as D from './domain.mjs';
 import {mountPostcode,mapPoints,syncMaps} from './location-sdk.mjs';
 import {patchMarkup,patchElementMarkup,cloneVisual,captureFlow,playFlow,cancelFlowMotion} from './flow-motion.mjs';
 const $=s=>document.querySelector(s), main=$('#main'), footer=$('#footer'), dialog=$('#dialog'), di=$('#dialog-inner'), aside=$('#aside');
-const [catalog,profile]=await Promise.all([fetch('/catalog.json').then(r=>{if(!r.ok)throw Error('품목 목록을 불러올 수 없어요.');return r.json()}),fetch('/profile.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+const catalog=await fetch('/catalog.json').then(r=>{if(!r.ok)throw Error('품목 목록을 불러올 수 없어요.');return r.json()});
 history.scrollRestoration='manual';
-const STORAGE='saalgu-demo-draft-v1';let d;try{d=JSON.parse(localStorage.getItem(STORAGE))}catch{}if(!d||!d.id||!d.items||d.status==='submitted')d=D.blank();else {D.migrateCatalogRows(d);D.upgradeAbsenceDraft(d);}D.upgradeContactDraft(d,profile);
+const STORAGE='saalgu-demo-draft-v1';let d;try{d=JSON.parse(localStorage.getItem(STORAGE))}catch{}if(!d||!d.id||!d.items||d.status==='submitted')d=D.blank();else {D.migrateCatalogRows(d);D.upgradeAbsenceDraft(d);}D.upgradeContactDraft(d);
 let tab='large_appliance',modal=null,errors=[],busy=false,receipt=null,toastTimer,scrollBefore=0,focusBefore=null,suppressClose=false,historyModal=false;
 const steps=[['이사 조건','어떤 이사를 준비하시나요?'],['출발·도착지','어디에서 어디로 가시나요?'],['연락 정보','연락받을 분을 알려주세요'],['짐 목록','옮길 짐을 알려주세요'],['짐 검토','짐 목록을 확인해 주세요'],['추가 조건','버리거나 따로 옮길 짐이 있나요?'],['날짜·시간','이사 일정을 선택해 주세요'],['최종 확인','신청 내용을 확인해 주세요']];
 const phases=['이사 정보','짐 정보','이사 일정','견적 신청'];
@@ -766,7 +766,7 @@ function sectionErrors(x,s){const a=D.validateStep(x,s,catalog);if(s===4)a.push(
 async function submit(){if(busy)return;const errs=D.validateApplication(d,catalog);if(errs.length){const bad=[0,1,2,3,4,5,6].find(s=>sectionErrors(d,s).length);if(bad!==undefined)go(bad===2?7:bad===5?4:bad);errors=errs;render(false);window.scrollTo({top:0,behavior:'instant'});return;}busy=true;render();let payload=D.clone(d);delete payload.uiAddressSide;delete payload.uiBoxEditing;delete payload.uiFlowView;delete payload.uiAbsenceVersion;delete payload.uiPickupHour;delete payload.uiContactVersion;for(const k of ['origin','destination'])delete payload[k].floorSource;D.enrich(payload);payload.status='submitted';try{const r=await fetch('/api/applications',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':d.id+'-'+d.revision},body:JSON.stringify(payload)});let data=await r.json();if(!r.ok)throw Error(data.errors?.join(' · ')||data.error||'저장에 실패했어요.');if(!data.id||!data.savedAt)throw Error('저장 결과를 확인할 수 없어요. 다시 시도해 주세요.');receipt=data;try{localStorage.removeItem(STORAGE)}catch{}errors=[];render(false);window.scrollTo({top:0,behavior:'instant'});}catch(err){errors=[String(err.message||err)+' 입력 내용은 유지했어요. 다시 시도할 수 있어요.'];render(false);window.scrollTo({top:0,behavior:'instant'});}finally{busy=false;render();}}
 function afterModalClosed(fn){if(modalPopPending||modalClosing)afterModal=fn;else fn();}
 function startNewQuote(){
- receipt=null;addressSide='origin';tab='large_appliance';errors=[];d=D.upgradeContactDraft(D.blank(),profile);persist();
+ receipt=null;addressSide='origin';tab='large_appliance';errors=[];d=D.blank();persist();
  const restart=()=>{historyIndex=0;goView('size',{replace:true,unchecked:true});};
  if(dialog.open){closeModal();afterModalClosed(restart);}else restart();
 }

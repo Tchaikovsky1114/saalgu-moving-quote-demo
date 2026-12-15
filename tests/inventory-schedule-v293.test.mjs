@@ -81,7 +81,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
     assert.equal(await p.locator('main [data-bind^="applicant."]').count(),0);
     assert.equal(await p.locator('main [data-action=example-contact],main [data-bind=demoConsent]').count(),0);
     assert.equal(await p.locator('main .q-applicant [aria-pressed=true]').count(),0);
-    assert.match(await p.locator('.fixed-applicant').innerText(),/김명성/);
+    assert.match(await p.locator('.fixed-applicant').innerText(),/김명성/);assert.ok((await p.locator('.fixed-applicant').innerText()).includes(D.defaultApplicant.phone));
     await p.screenshot({path:out+'/'+name+'-contact.png'});
     await choose(p,'contactSame',same,'main');await view(p,same?'quote':'site');
     if(!same){
@@ -107,7 +107,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
     await p.unroute('**/api/applications');let posts=0;
     await p.route('**/api/applications',r=>{posts++;return r.fulfill({status:201,json:{id:'SG-TEST-01',savedAt:new Date().toISOString()}})});
     await p.locator('#footer [data-action=submit-quote]').click();await p.locator('.result-card').waitFor();assert.equal(posts,1);assert.equal(await p.evaluate(()=>localStorage.getItem('saalgu-demo-draft-v1')),null);
-    await p.locator('#footer [data-action=reset]').click();await view(p,'size');assert.equal(await p.locator('dialog[open]').count(),0);const next=await state(p);assert.notEqual(next.id,d.id);assert.equal(next.contactSame,null);assert.equal(next.applicant.name,'김명성');assert.equal(next.items.length,0);await p.locator('header [data-action=reset],.topbar [data-action=reset]').first().click();assert.equal(await p.locator('dialog[open]').count(),0);
+    await p.locator('#footer [data-action=reset]').click();await view(p,'size');assert.equal(await p.locator('dialog[open]').count(),0);const next=await state(p);assert.notEqual(next.id,d.id);assert.equal(next.contactSame,null);assert.deepEqual(next.applicant,D.defaultApplicant);assert.equal(next.items.length,0);await p.locator('header [data-action=reset],.topbar [data-action=reset]').first().click();assert.equal(await p.locator('dialog[open]').count(),0);
     assert.deepEqual(errors,[]);console.log(name,'PASS saved receipt → direct restart, no draft discard dialog');
    }finally{await c.close()}
   }
