@@ -352,7 +352,7 @@ function inventoryListLink(x){
 }
 function inventory(x){
  const matches=categoryItems(),counts=new Map();for(const i of D.movingItems(x))counts.set(i.category,(counts.get(i.category)||0)+1);
- return card(`<div id="catalog-controls" class="catalog-controls"><div class="tabs" role="group" aria-label="짐 분류">${D.categories.map(c=>`<button type="button" class="tab ${tab===c?'on':''}" data-action="tab" data-id="${c}" aria-pressed="${tab===c}">${D.categoryLabels[c]}${x.categoryAnswers[c]==='none'?' · 없음':counts.get(c)?' · '+counts.get(c):''}</button>`).join('')}</div></div>${manualInventory(x)}<div class="catalog-heading"><span id="catalog-section-title">${D.categoryLabels[tab]}</span>${inventoryListLink(x)}</div><div id="catalog-results">${catalogResults(x,matches)}</div><div class="quick-actions">${btn(icon('text')+' 여러 짐을 글로 입력','open-direct','outline')}${btn(icon('plus')+' 목록에 없는 짐','open-manual','outline')}</div>`,'inventory-catalog')+(D.conflicts(x).length?note(`<strong>이사 방식 확인</strong>${e(D.conflicts(x).map(i=>i.displayName).join(', '))} · 반포장 또는 포장 필요`,'warning'):'');
+ return card(`<div id="catalog-controls" class="catalog-controls"><div class="tabs" role="group" aria-label="짐 분류">${D.categories.map(c=>`<button type="button" class="tab ${tab===c?'on':''}" data-action="tab" data-id="${c}" aria-pressed="${tab===c}">${D.categoryLabels[c]}${x.categoryAnswers[c]==='none'?' · 없음':counts.get(c)?' · '+counts.get(c):''}</button>`).join('')}</div></div>${manualInventory(x)}<div class="catalog-heading"><span id="catalog-section-title">${D.categoryLabels[tab]}</span>${inventoryListLink(x)}</div><div id="catalog-results">${catalogResults(x,matches)}</div><div class="quick-actions">${btn(icon('text')+' 여러 짐 글로 입력','open-direct','inventory-aux')}${btn(icon('plus')+' 목록에 없는 짐','open-manual','inventory-aux')}</div>`,'inventory-catalog')+(D.conflicts(x).length?note(`<strong>이사 방식 확인</strong>${e(D.conflicts(x).map(i=>i.displayName).join(', '))} · 반포장 또는 포장 필요`,'warning'):'');
 }
 function selectedRow(i){
  const name=e(i.displayName),id=e(i.id),pending=D.reviewReasons(i).length;
@@ -469,8 +469,12 @@ desktopFooterMedia.addEventListener?.('change',()=>{syncFooterVisibility();syncF
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(entries=>{const size=entries[0]?.borderBoxSize?.[0]?.blockSize;setFooterHeight(size??footer.offsetHeight)}).observe(footer);
 const flowCard=(html,view)=>html.replace('<section class="card ', '<section data-flow-key="'+flowKeys[view]+'" class="card ');
 function actionMarkup(view,label,action='confirm-card',price=0){
- const content=price?`<span class="inventory-cta-label">${label}</span><span class="inventory-cta-price" aria-label="예시 견적 ${e(D.money(price))}">${e(D.money(price))}</span>`:label;
- return `<div class="card-action">${btn(content,action,'primary block card-cta'+(price?' inventory-cta':''),`data-view="${view}"`)}</div>`;
+ const inventoryStep=view==='inventory'||view==='review';
+ if(inventoryStep){
+  const estimate=price?`<div class="inventory-estimate"><span>예시 견적</span><strong>${e(D.money(price))}</strong></div>`:'';
+  return `<div class="card-action inventory-completion">${estimate}${btn(`<span class="inventory-cta-label">${e(label)}</span><span class="inventory-cta-next" aria-hidden="true">${icon('chevron')}</span>`,action,'primary block card-cta inventory-cta',`data-view="${view}"`)}<div class="completion-hint empty" data-gate-hint role="status"></div></div>`;
+ }
+ return `<div class="card-action">${btn(label,action,'primary block card-cta',`data-view="${view}"`)}</div>`;
 }
 function addCardAction(html,view,label,action='confirm-card',price=0){
  const end=html.lastIndexOf('</section>');return end<0?html:html.slice(0,end)+actionMarkup(view,label,action,price)+html.slice(end);
@@ -519,16 +523,16 @@ function reviewMissingMarkup(x){
 function reviewChecklist(x,parts){
  const moves=recentRows(x);
  const list=`<div class="review-item-list"><div class="review-selected"><strong>등록한 짐</strong><span>${moves.length}종 · ${D.countItems(moves)}개</span></div>${moves.length?moves.map(i=>line(i,true)).join(''):'<p class="review-empty">등록된 짐이 없어요.</p>'}<div class="review-back">${btn('짐 추가·수정','back-inventory','small outline')}</div></div>`;
- return card('<h2>옮길 짐 확인</h2>'+reviewMissingMarkup(x)+actionMarkup('review','짐 목록 확정','confirm-card',D.basePrice(x))+list,'question-card q-missing');
+ return card('<h2>옮길 짐 확인</h2>'+reviewMissingMarkup(x)+actionMarkup('review','짐 확인 완료','confirm-card',D.basePrice(x))+list,'question-card q-missing');
 }
 function flowBody(v,x){
   let html='',parts;
   if(['size','move','storage-packing','packer'].includes(v))html=basicQuestions(x).find(q=>q.key===flowKeys[v])?.html||'';
   else if(v==='origin'||v==='destination')html=addCardAction(addressCard(x,v,v==='origin'?'출발지':'도착지'),v,v==='origin'?'출발지 저장':'도착지 저장');
-  else if(v==='inventory')html=addCardAction(inventory(x).replace('class="card inventory-catalog"','class="card inventory-catalog question-card q-inventory"'),v,'짐 목록 검토','confirm-card',D.basePrice(x));
+  else if(v==='inventory')html=addCardAction(inventory(x).replace('class="card inventory-catalog"','class="card inventory-catalog question-card q-inventory"'),v,'짐 입력 완료','confirm-card',D.basePrice(x));
   else if(v==='review'){
     parts=reviewParts(x);let unresolved=parts.conflict||parts.packer;
-    html=unresolved?addCardAction(asQuestion(unresolved,parts.conflict?'q-conflict':'q-review-packer'),'review','짐 목록 확정'):reviewChecklist(x,parts);
+    html=unresolved?addCardAction(asQuestion(unresolved,parts.conflict?'q-conflict':'q-review-packer'),'review','짐 확인 완료'):reviewChecklist(x,parts);
   }else if(v==='boxes'){
     parts=reviewParts(x);html=addCardAction(asQuestion(parts.boxes,'q-boxes'),v,'박스 수량 확정');
   }else if(v==='jobs'){
@@ -650,7 +654,7 @@ function syncControls(root=modal?di:main){
   }
   for(const b of di.querySelectorAll('[data-action="extra-add"]'))b.disabled=!extraInputState(di,b.dataset.kind,active()).valid;
  }else if(!receipt){
-  for(const button of main.querySelectorAll('[data-action="confirm-card"]'))gate(button,cardIssues(d,button.dataset.view),null);
+  for(const button of main.querySelectorAll('[data-action="confirm-card"]'))gate(button,cardIssues(d,button.dataset.view),button.closest('.inventory-completion')?.querySelector('.completion-hint')||null);
   const submitButton=main.querySelector('[data-action="submit-quote"]');
   if(submitButton)gate(submitButton,busy?['저장 중']:D.validateApplication(d,catalog),null);
   if(flowView==='boxes'&&!D.movingItems(d).length){for(const b of main.querySelectorAll('[data-action="choose"][data-path="boxCount"]'))if(JSON.parse(b.dataset.value)===0)b.disabled=true;}
