@@ -1377,3 +1377,51 @@ main[data-view=route-review] .route-host>.location-status{min-height:calc(88px +
 }
 .location-card .address-floor-grid .floor-hint-suggestion{color:var(--muted);}
 .address-floor-grid .floor-hint .text-btn{pointer-events:auto;font-size:10px;min-height:16px;padding:0 2px;line-height:14px;}
+
+/* Section editors are already sheets: no second frame, duplicated primary heading, or empty footer rows. */
+dialog[data-kind="section"] .dialog-scroll{padding-block:12px;}
+dialog[data-kind="section"] .dialog-scroll>.card{background:transparent;border:0;box-shadow:none;padding:0;margin:0;border-radius:0;}
+dialog[data-kind="section"] .dialog-scroll>.card+.card{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);}
+dialog[data-kind="section"] .dialog-scroll>.scoped-edit-primary>h2,
+dialog[data-kind="section"] .dialog-scroll>.scoped-edit-primary>.section-head>h2,
+dialog[data-kind="section"] .dialog-scroll>.scoped-edit-primary>.schedule-role>h2{display:none;}
+dialog[data-kind="section"] .scoped-edit-primary>.section-head:not(:has(>:not(h2))){display:none;}
+dialog[data-kind="section"] .scoped-edit-primary>.section-head{margin-bottom:8px;}
+dialog[data-kind="section"] .scoped-edit-primary>.group:first-of-type{margin-top:0;}
+dialog[data-kind="section"] .scoped-edit-primary>.group:last-child{margin-bottom:0;}
+dialog[data-kind="section"] .q-storage .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+dialog[data-kind="section"] .q-storage .chip{min-height:44px;padding:6px 4px;justify-content:center;}
+dialog[data-kind="section"] .dialog-footer>.gate-hint:empty{display:none;}
+dialog[data-quick-edit="true"] .dialog-scroll{padding-bottom:calc(16px + env(safe-area-inset-bottom));}
+
+/* Additional requests: one shared horizontal grid and compact typographic hierarchy. */
+dialog[data-kind="section"][data-section="5"]{--request-inset:16px;}
+dialog[data-kind="section"][data-section="5"] .dialog-header,
+dialog[data-kind="section"][data-section="5"] .dialog-scroll,
+dialog[data-kind="section"][data-section="5"] .dialog-footer{padding-inline:var(--request-inset);}
+dialog[data-kind="section"][data-section="5"] .dialog-header{min-height:60px;padding-block:8px;}
+dialog[data-kind="section"][data-section="5"] .dialog-header h2{font-size:19px;line-height:1.3;letter-spacing:-.025em;font-weight:700;}
+dialog[data-kind="section"][data-section="5"] .dialog-scroll{padding-block:10px;}
+dialog[data-kind="section"][data-section="5"] .dialog-footer{padding-top:10px;}
+.extra-editor{display:grid;gap:12px;letter-spacing:-.015em;}
+.extra-location{display:grid;gap:0;padding:0;margin:0;}
+.extra-location h3{font-size:12px;line-height:18px;font-weight:650;letter-spacing:0;color:var(--muted);gap:6px;margin:0;padding:0 0 2px;}
+.extra-location-dot{width:6px;height:6px;flex:0 0 6px;}
+.extra-location-options{gap:0;}
+.extra-option,.extra-option.expanded,.extra-note .extra-option{border:0;border-bottom:1px solid var(--line);}
+.extra-context-button{height:44px;min-height:44px;font-size:14px;line-height:20px;font-weight:600;letter-spacing:-.015em;padding:0;gap:8px;align-items:center;}
+.extra-option-label{line-height:20px;}
+.extra-toggle-icon,.extra-context-button.on .extra-toggle-icon{width:20px;height:20px;display:grid;place-items:center;}
+.extra-value{font-size:12px;line-height:18px;font-weight:600;}
+.extra-note .extra-option{border-bottom:0;border-top:1px solid var(--line);}
+.extra-context-panel{padding:0 0 8px;}
+.extra-adder{grid-template-columns:minmax(0,1fr) 58px 48px;gap:6px;align-items:center;}
+.extra-adder .input,.extra-adder .btn{height:44px;min-height:44px;line-height:20px;border-radius:8px;}
+.extra-adder>input.input{padding:0 10px;min-width:0;}
+.extra-quantity .input{padding:0 19px 0 3px;}
+.extra-quantity>span:not(.sr-only){right:6px;line-height:18px;font-size:11px;}
+.extra-adder .btn{font-size:13px;font-weight:650;padding:0 6px;}
+.extra-item,.extra-from-moving .operation-row{min-height:40px;gap:6px;}
+.extra-context-panel textarea.input{padding:9px 10px;line-height:1.5;min-height:76px;}
+.note-counter{font-size:11px;line-height:16px;margin-top:4px;}
+@media(max-width:350px){dialog[data-kind="section"][data-section="5"]{--request-inset:14px;}.extra-adder{grid-template-columns:minmax(0,1fr) 51px 44px;gap:5px;}}

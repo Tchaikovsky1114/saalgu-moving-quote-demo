@@ -27,7 +27,12 @@ try{
    const check=async()=>{const g=await p.locator('dialog').evaluate(d=>{const s=d.querySelector('.dialog-scroll'),f=d.querySelector('.dialog-footer'),r=f.getBoundingClientRect(),a=f.querySelector('[data-action=modal-apply]').getBoundingClientRect();return {width:s.clientWidth,scrollWidth:s.scrollWidth,bottom:r.bottom,height:innerHeight,hit:!!document.elementFromPoint(a.x+a.width/2,a.y+a.height/2)?.closest('[data-action=modal-apply]')}});assert.ok(g.scrollWidth<=g.width+1&&g.bottom<=g.height+1&&g.hit,JSON.stringify(g));};
    await p.goto(url);await p.waitForFunction(()=>document.querySelector('main')?.dataset.view==='extras');
    await click('main .compact-extra [data-action=edit-section]');await apply.waitFor();
-   assert.equal(await visible(),0);assert.ok(await apply.isEnabled());await check();await p.screenshot({path:join(out,engine+'-'+viewport.width+'-collapsed.png')});
+   assert.equal(await visible(),0);assert.ok(await apply.isEnabled());await check();
+   const geometry=await p.locator('dialog[open]').evaluate(d=>{const rect=e=>e.getBoundingClientRect();const header=rect(d.querySelector('#dialog-title')),editor=rect(d.querySelector('.extra-editor')),footer=rect(d.querySelector('[data-action=modal-apply]'));const rows=[...d.querySelectorAll('.extra-context-button')].map(row=>{const t=rect(row.querySelector('.extra-option-label')),a=rect(row.querySelector('.extra-toggle-icon'));return {x:t.x,center:Math.abs(t.y+t.height/2-a.y-a.height/2),height:rect(row).height}});return {header:header.x,editor:editor.x,footer:footer.x,rows};});
+   assert.ok(Math.abs(geometry.header-geometry.editor)<=1&&Math.abs(geometry.footer-geometry.editor)<=1,JSON.stringify(geometry));
+   assert.ok(geometry.rows.every(r=>Math.abs(r.x-geometry.editor)<=1&&r.center<=1&&r.height===44),JSON.stringify(geometry));
+   assert.equal(await p.locator('dialog .extra-intro,.extra-location h3 small').count(),0);
+   assert.equal(await p.locator('dialog .dialog-footer [data-action=modal-cancel]').count(),0);await p.screenshot({path:join(out,engine+'-'+viewport.width+'-collapsed.png')});
    await tab('origin_disposal');assert.equal(await visible(),1);assert.equal(await p.locator('#extra-moving-list').isVisible(),false);
    await click('dialog [data-action=extra-moving-toggle]');assert.ok(await p.locator('#extra-moving-list').isVisible());await click('dialog [data-action=dispose]');assert.equal(await p.locator('#extra-panel-origin_disposal .extra-item').count(),1);
    await click('dialog [data-action=restore]');assert.equal(await p.locator('#extra-panel-origin_disposal .extra-item').count(),0);
