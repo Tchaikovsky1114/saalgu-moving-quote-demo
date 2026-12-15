@@ -737,3 +737,39 @@ dialog[data-kind=reset] .dialog-header{border-bottom:0;padding-bottom:6px;}
 dialog[data-kind=reset] .dialog-scroll{padding-top:8px;padding-bottom:18px;}
 dialog[data-kind=reset] .dialog-footer{padding-bottom:16px;grid-template-columns:1fr 1fr;border-top:0;}
 dialog[data-kind=reset] .dialog-header .icon-btn{width:40px;height:40px;}
+
+/* Compact address helper section: one rhythm, no stacked vertical padding. */
+.location-card .helper-details{margin-top:8px;padding-top:4px;}
+.location-card .helper-details summary{min-height:44px;padding:5px 0;gap:8px;}
+.location-card .helper-rate{padding:0;margin:0;}
+.location-card .helper-rate>.text-btn{min-height:32px;padding:2px 0;line-height:1.35;}
+.location-card .helper-rate .guide-copy{margin:2px 0 6px;padding:9px 10px;}
+.location-card .helper-details .helper-row{padding:2px 0;min-height:48px;gap:8px;}
+.location-card .helper-details .helper-row+.helper-row{margin-top:0;}
+.location-card .helper-row .stepper{min-height:44px;}
+.location-card .helper-row .stepper button{width:44px;height:44px;}
+.location-card .helper-row .stepper input{height:44px;min-height:44px;text-align:center;}
+
+.inventory-catalog > .quick-actions{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);gap:8px;}
+.inventory-catalog > .quick-actions .btn{min-height:44px;}
+.route-unavailable{padding:16px;display:grid;gap:4px;}
+.route-unavailable strong{font-size:16px;}
+.route-review-footer .btn{width:100%;}
+
+/* V2.9.4: category absence is a peer item; modal transition is composited. */
+.catalog-controls #catalog-category-actions{padding:0}
+.category-status:has(span:empty){display:none}
+.category-status{padding:5px 2px 0}
+.catalog-none .row-action{background:transparent}
+.catalog-none .absence-box{width:22px;height:22px;border-radius:6px}
+.catalog-none.selected .absence-box{background:var(--orange-dark);color:#fff;border-color:var(--orange-dark)}
+.catalog-none .row-icon{color:var(--muted)}
+.catalog-none.selected .row-icon{color:var(--orange-dark)}
+dialog[data-motion]{will-change:transform,opacity;transform-origin:center center}
+.dialog-footer .gate-hint,.footer .gate-hint{line-height:18px;height:18px;min-height:18px;max-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn.primary:disabled,.btn.primary:disabled:hover,.btn.primary:disabled:active{background:#e4e7ea;border-color:#e4e7ea;color:#6e7780;transform:none;box-shadow:none}
+.btn.primary{transition:background-color 100ms ease,color 100ms ease,border-color 100ms ease}
+.dialog-scroll .field{margin-bottom:12px}
+.dialog-scroll .field-title{margin-top:10px;margin-bottom:6px}
+.dialog-scroll .checkbox-line{margin-block:8px}
+.dialog-scroll .chips{gap:6px}

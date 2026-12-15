@@ -1,0 +1,505 @@
+{
+  "version": "2.9.4",
+  "date": "2026-12-15",
+  "url": "https://saalgu-moving-quote-demo.forwarm5891-98b.workers.dev",
+  "environment": "Real Chrome via Playwright (390x844,320x568,1280x900); real address search and D1 synthetic submissions",
+  "cases": 15,
+  "pass": 15,
+  "receipts": 15,
+  "pageErrors": 0,
+  "networkFailures": 0,
+  "overflowScreens": 0,
+  "metrics": {
+    "actions": 1066,
+    "clicks": 859,
+    "fills": 159,
+    "offscreenPage": 82,
+    "offscreenDialog": 1,
+    "offscreenOptions": 0,
+    "actionsOver500": 6,
+    "actionsOver1000": 1,
+    "longTasks": 8
+  },
+  "scenarios": [
+    {
+      "type": "general",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "소형·기본 입력",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "20348"
+      },
+      "metrics": {
+        "actions": 41,
+        "clicks": 34,
+        "fills": 5,
+        "offscreenPage": 3,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "half_packing",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "소형·기본 입력",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "20348"
+      },
+      "metrics": {
+        "actions": 41,
+        "clicks": 35,
+        "fills": 4,
+        "offscreenPage": 2,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "packing",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "소형·기본 입력",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "20348"
+      },
+      "metrics": {
+        "actions": 42,
+        "clicks": 36,
+        "fills": 4,
+        "offscreenPage": 2,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "transport",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "소형·기본 입력",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "20348"
+      },
+      "metrics": {
+        "actions": 39,
+        "clicks": 33,
+        "fills": 4,
+        "offscreenPage": 2,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "storage",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "소형·기본 입력",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "20348"
+      },
+      "metrics": {
+        "actions": 43,
+        "clicks": 37,
+        "fills": 4,
+        "offscreenPage": 2,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "general",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "좁은 화면·다품목",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "16757"
+      },
+      "metrics": {
+        "actions": 83,
+        "clicks": 72,
+        "fills": 8,
+        "offscreenPage": 8,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 1,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "half_packing",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "좁은 화면·다품목",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "16757"
+      },
+      "metrics": {
+        "actions": 83,
+        "clicks": 72,
+        "fills": 8,
+        "offscreenPage": 8,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 1,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "packing",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "좁은 화면·다품목",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "16757"
+      },
+      "metrics": {
+        "actions": 84,
+        "clicks": 73,
+        "fills": 8,
+        "offscreenPage": 8,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 1,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "transport",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "좁은 화면·다품목",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "16757"
+      },
+      "metrics": {
+        "actions": 76,
+        "clicks": 66,
+        "fills": 8,
+        "offscreenPage": 4,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 1,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "storage",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "좁은 화면·다품목",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "16757"
+      },
+      "metrics": {
+        "actions": 85,
+        "clicks": 74,
+        "fills": 8,
+        "offscreenPage": 8,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 2,
+        "actionsOver1000": 1,
+        "longTasks": 1
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "general",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "데스크톱·수정 및 특수품목",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "20348"
+      },
+      "metrics": {
+        "actions": 90,
+        "clicks": 65,
+        "fills": 20,
+        "offscreenPage": 7,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "half_packing",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "데스크톱·수정 및 특수품목",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "20348"
+      },
+      "metrics": {
+        "actions": 90,
+        "clicks": 65,
+        "fills": 20,
+        "offscreenPage": 7,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "packing",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "데스크톱·수정 및 특수품목",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "20348"
+      },
+      "metrics": {
+        "actions": 91,
+        "clicks": 66,
+        "fills": 20,
+        "offscreenPage": 7,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "transport",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "데스크톱·수정 및 특수품목",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "20348"
+      },
+      "metrics": {
+        "actions": 85,
+        "clicks": 63,
+        "fills": 18,
+        "offscreenPage": 7,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201
+    },
+    {
+      "type": "storage",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "데스크톱·수정 및 특수품목",
+      "pass": true,
+      "receiptSaved": true,
+      "addresses": [
+        "postcode",
+        "postcode"
+      ],
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "20348"
+      },
+      "metrics": {
+        "actions": 93,
+        "clicks": 68,
+        "fills": 20,
+        "offscreenPage": 7,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201
+    }
+  ]
+}

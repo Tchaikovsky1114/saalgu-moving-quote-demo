@@ -18,9 +18,12 @@ function patch(a,b){
  if(a.nodeType===3||a.nodeType===8){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return;}
  if((a.classList?.contains('completed-question')&&b.classList?.contains('completed-question')||a.namespaceURI==='http://www.w3.org/2000/svg')&&a.isEqualNode(b))return;
  if(b.hasAttribute('data-external')){for(const attr of b.attributes)if(a.getAttribute(attr.name)!==attr.value)a.setAttribute(attr.name,attr.value);return;}
+ if(a.hasAttribute('data-gate-hint')&&b.hasAttribute('data-gate-hint'))return;
  const preserveOpen=a.tagName==='DETAILS'&&a.open;
- for(const attr of [...a.attributes])if(!b.hasAttribute(attr.name)&&!(attr.name==='open'&&preserveOpen))a.removeAttribute(attr.name);
- for(const attr of b.attributes)if(a.getAttribute(attr.name)!==attr.value)a.setAttribute(attr.name,attr.value);
+ const gate=a.tagName==='BUTTON'&&a.hasAttribute('data-runtime-gate')&&a.dataset.action===b.dataset.action&&a.dataset.view===b.dataset.view;
+ const runtimeAttr=name=>gate&&['disabled','data-runtime-gate','aria-describedby'].includes(name);
+ for(const attr of [...a.attributes])if(!b.hasAttribute(attr.name)&&!runtimeAttr(attr.name)&&!(attr.name==='open'&&preserveOpen))a.removeAttribute(attr.name);
+ for(const attr of b.attributes)if(!runtimeAttr(attr.name)&&a.getAttribute(attr.name)!==attr.value)a.setAttribute(attr.name,attr.value);
  if(a instanceof HTMLInputElement){
   if(a.type==='checkbox'||a.type==='radio'){if(a.checked!==b.checked)a.checked=b.checked}
   if(!a.hasAttribute('data-unbound-input')&&a.value!==b.value&&document.activeElement!==a)a.value=b.value;

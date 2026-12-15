@@ -1,6 +1,7 @@
 // Runs real Chrome against the deployed demo. No state seeding or direct POST.
 // Explicit opt-in for 15 synthetic test applications.
 import assert from 'node:assert/strict';
+import * as D from '../public/domain.mjs';
 import {chromium} from 'playwright';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 const url=process.env.DEMO_URL;
@@ -194,7 +195,13 @@ async function run(s){
   await settle('origin');
   if(f.name==='C'){step='history';const before=await draft();await p.goBack();a.actions.push({step,kind:'back',label:'브라우저 뒤로',ms:0,view:await view()});await p.goForward();await settle('origin');a.actions.push({step,kind:'forward',label:'브라우저 앞으로',ms:0,view:await view()});observe('기록 복귀 데이터 유지',{sameType:(await draft()).moveType===before.moveType})}
   await address('origin',f.name==='B'?1:0);await settle('destination');
-  await address('destination',f.name==='B'?0:1);await settle('inventory');
+  await address('destination',f.name==='B'?0:1);await settle('route-review');step='route-review';
+  const route=p.locator('main .route-card');await route.waitFor();
+  const ordered=await p.locator('main [data-flow-key]').evaluateAll(es=>es.map(e=>e.dataset.flowKey));const ri=ordered.indexOf('q-route');assert.equal(ordered[ri-1],'q-destination');assert.equal(ordered[ri+1],'q-origin');
+  await p.locator('#footer [data-action=confirm-card][data-view=route-review]').waitFor();
+  const routeHost=route.locator('.route-host');if(await routeHost.count()){await p.waitForFunction(()=>{const h=document.querySelector('.route-host');return h&&(['ready','error','partial'].includes(h.dataset.routeState)||['error','unavailable'].includes(h.dataset.mapState))},null,{timeout:30000});a.route={state:await routeHost.getAttribute('data-route-state'),mapState:await routeHost.getAttribute('data-map-state'),meters:await routeHost.getAttribute('data-distance-meters')};}
+  await snap('route-confirmation');await confirm('route-review');await settle('inventory');assert.ok(await p.locator('main .inventory-catalog > .quick-actions').count());
+
   step='inventory';await snap('inventory-empty');
   if(f.name==='A'){
    if(type==='general')await addItem('chair',[['chair_3','',2]],'furniture',true);
@@ -260,7 +267,7 @@ async function run(s){
    let b=p.locator('main [data-action=edit-section][data-location=origin]').first();await act('click',b,null,'최종 견적 출발지 수정');
    await p.locator('dialog[open]').waitFor();await snap('origin-edit');
    if(type!=='transport')await fill('origin.floor',4,'dialog');else await fill('origin.detail','테스트 별관','dialog');
-   await click('dialog [data-action=modal-apply]','출발지 수정 적용');await p.locator('dialog[open]').waitFor({state:'hidden'});await settle('quote');
+   await click('dialog [data-action=modal-apply]','출발지 수정 적용');await p.locator('dialog[open]').waitFor({state:'hidden'});await settle();if(await view()==='route-review')await confirm('route-review');await settle('quote');
    observe('최종 수정 보존',{origin:(await draft()).origin.floor,view:await view()});
    b=p.locator('main [data-action=edit-section][data-section="5"]').first();await act('click',b,null,'최종 추가조건 수정');
    const before=(await draft()).note;if(await p.locator('dialog [data-action=extra-tab]').count())await click('dialog [data-action=extra-tab][data-id=note]','특이사항 탭');await fill('note','취소용 변경','dialog');await click('dialog .dialog-header [data-action=modal-cancel]','수정 취소');await snap('discard-confirm');
@@ -268,7 +275,7 @@ async function run(s){
   }
   const state=await draft();a.final={type:state.moveType,size:state.sizeBand,items:state.items.length,moving:state.items.filter(i=>i.handling==='move').length,boxes:state.boxCount,originMethod:state.origin.method,destinationMethod:state.destination.method,pickup:state.schedule.pickupDate,time:state.schedule.pickupTime,delivery:state.schedule.deliveryDate,ride:state.rideAlong};
   // Verify before submitting: same intended type, synthetic identity, one POST via button.
-  assert.equal(state.moveType,type);assert.ok(D.validPhone(state.applicant.phone));assert.ok(await p.locator('#footer [data-action=submit-quote]').isEnabled());
+  assert.equal(state.moveType,type);assert.deepEqual(state.applicant,D.defaultApplicant);assert.ok(await p.locator('#footer [data-action=submit-quote]').isEnabled());
   if(readOnly){a.pass=true;a.readOnly=true;return;}
   step='submit';
   const response=p.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/applications'),{timeout:20000});
@@ -276,6 +283,13 @@ async function run(s){
   const r=await response;const data=await r.json();a.httpStatus=r.status();if(data.id){a.receipt=data.id;await writeFile(out+'/case-'+id+'.json',JSON.stringify(a,null,2));}
   assert.ok([200,201].includes(r.status()),JSON.stringify(data));await p.locator('.receipt-id').waitFor({timeout:15000});assert.equal(await p.locator('.receipt-id').innerText(),data.id);a.pass=true;
   await snap('receipt');
+  const receiptId=a.receipt;
+  await click('header [data-action=reset]','접수 완료 헤더 새로 작성');await p.locator('dialog[open][data-kind=reset]').waitFor();assert.equal(await p.locator('dialog .reset-copy').count(),0);
+  await click('dialog .dialog-footer [data-action=modal-cancel]','새 작성 취소');await p.locator('dialog[open]').waitFor({state:'hidden'});assert.equal(await p.locator('.receipt-id').innerText(),receiptId);
+  await click('#footer [data-action=reset]','완료 후 새 견적 작성');await settle('size');assert.equal(await p.locator('dialog[open]').count(),0);assert.equal((await draft()).items.length,0);
+  await click('header [data-action=reset]','빈 화면 헤더 새로 작성');await p.locator('dialog[open][data-kind=reset]').waitFor();assert.equal(await p.locator('dialog .reset-copy').count(),0);
+  await click('dialog .dialog-footer [data-action=modal-cancel]','빈 화면 팝업 취소');await p.locator('dialog[open]').waitFor({state:'hidden'});observe('접수 후 초기화 및 헤더 팝업 검증',{directFooter:true,headerPopup:true,noDeletionWarning:true});
+
  }catch(e){
   a.pass=false;a.failedStep=step;a.failure=String(e).slice(0,700);await snap('failure',true).catch(()=>{});
   console.log('FAIL case',id,type,f.name,step,a.failure,'receipt',a.receipt);

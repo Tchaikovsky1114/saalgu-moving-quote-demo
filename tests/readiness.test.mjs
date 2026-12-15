@@ -50,7 +50,7 @@ try{
     await field(p,'origin.floor','dialog').fill('');await ready(apply(p),false,'edit invalid');
     await field(p,'origin.floor','dialog').fill('2');await choose(p,'origin.floorHalf',true,'dialog');await ready(apply(p),true,'edit corrected');
     await apply(p).click();await p.locator('dialog[open]').waitFor({state:'hidden'});await ready(cta(p,'destination'),false,'still independent');
-    await p.locator('main [data-action=example-addresses]').click();await cta(p,'destination').click();await view(p,'inventory');
+    await p.locator('main [data-action=example-addresses]').click();await cta(p,'destination').click();await view(p,'route-review');await cta(p,'route-review').click();await view(p,'inventory');
     await ready(cta(p,'inventory'),true,'empty inventory allowed for box-only flow');
     await p.locator('main [data-action=open-item][data-id=refrigerator]').click();await ready(apply(p),false,'variant missing');
     await chooseSelect(field(p,'rows.0.variantId','dialog'),'side_by_side');await ready(apply(p),false,'spec missing');

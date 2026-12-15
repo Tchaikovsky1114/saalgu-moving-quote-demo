@@ -66,7 +66,7 @@ try{
      await click(p,'main [data-action="example-addresses"]');
      if(type==='transport'||type==='small_cargo')assert.equal(await p.locator('main [data-bind="destination.floor"]').count(),0);
      if(type==='storage')await p.screenshot({path:out+'/'+engine+'-destination.png'});
-     await next(p,3);stage='inventory';assert.equal(await p.locator('main [data-bind="applicant.name"]').count(),0);
+     await next(p,1);await p.waitForFunction(()=>location.hash==='#route-review');await click(p,'#footer [data-action=confirm-card][data-view=route-review]');await step(p,3);stage='inventory';assert.equal(await p.locator('main [data-bind="applicant.name"]').count(),0);
      if(type==='general'){
       await add(p,'refrigerator',[['side_by_side','2도어',2],['side_by_side','4도어',1],['small_fridge','',1]]);
       await click(p,'main [data-action="tab"][data-id="furniture"]');await add(p,'drawer',[['wood_drawer','4단',2],['metal_drawer','3단',1]]);

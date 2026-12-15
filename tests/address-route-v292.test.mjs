@@ -6,7 +6,7 @@ const url=process.env.DEMO_URL||'https://saalgu-moving-quote-demo.forwarm5891-98
 const out='artifacts/v292-route';await mkdir(out,{recursive:true});
 const base='서울 중구 세종대로 110',dest='서울 송파구 올림픽로 326';
 const confirm=p=>p.locator('#footer [data-action=confirm-card][data-view=destination]');
-const seed=(same=true)=>{const d=fixture();d.status='draft';d.currentStep=same?1:3;d.uiFlowView=same?'destination':'inventory';d.uiAddressSide='destination';Object.assign(d.origin,{label:base,roadAddress:base,detail:same?'':'301호'});Object.assign(d.destination,{label:same?base:dest,roadAddress:same?base:dest,detail:'302호'});return d;};
+const seed=(same=true)=>{const d=fixture();d.status='draft';d.currentStep=1;d.uiFlowView=same?'destination':'route-review';d.uiAddressSide='destination';d.uiRouteReviewPending=!same;Object.assign(d.origin,{label:base,roadAddress:base,detail:same?'':'301호'});Object.assign(d.destination,{label:same?base:dest,roadAddress:same?base:dest,detail:'302호'});return d;};
 async function setup(browser,d){const c=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});await c.addInitScript(d=>localStorage.setItem('saalgu-demo-draft-v1',JSON.stringify(d)),d);const p=await c.newPage();await p.route('**/api/applications',r=>r.abort());await p.goto(url+'#'+d.uiFlowView);return {c,p}}
 for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
  const b=await engine.launch({headless:true,...(name==='Chromium'?{channel:'chrome'}:{})});
@@ -32,7 +32,16 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
    await route.scrollIntoViewIfNeeded();await rp.waitForFunction(()=>document.querySelector('.route-host')?.dataset.routeState==='ready',null,{timeout:45000});
    const m=Number(await route.locator('.route-host').getAttribute('data-distance-meters'));assert.ok(m>10000);assert.match(await route.innerText(),/km/);assert.match(await route.innerText(),/자동차 추천 경로/);
    assert.equal(await route.locator('.map-pin').count(),2);
-   await route.screenshot({path:out+'/'+name+'-route.png'});console.log(name,'PASS actual road route',m,'m; correct card order');
+   const gate=rp.locator('#footer [data-action=confirm-card][data-view=route-review]');
+   assert.equal(await gate.isEnabled(),true);
+   assert.equal(await rp.locator('.inventory-catalog').count(),0);
+   await rp.screenshot({path:out+'/'+name+'-route-review.png'});
+   await gate.click();await rp.waitForURL('**/#inventory');await rp.waitForFunction(()=>window.scrollY<30);
+   assert.equal(await rp.locator('.inventory-catalog > .quick-actions').count(),1);
+   const actionOrder=await rp.locator('.inventory-catalog').evaluate(e=>Array.from(e.children).map(x=>x.id||x.className));assert.ok(actionOrder.indexOf('catalog-results')<actionOrder.indexOf('quick-actions'));
+   await rp.goBack();await rp.waitForURL('**/#route-review');await rp.locator('.route-card').waitFor();
+   await rp.goForward();await rp.waitForURL('**/#inventory');await rp.locator('.inventory-catalog').waitFor();
+   console.log(name,'PASS actual road route',m,'m; correct card order');
   }finally{await rc.close()}
  }finally{await b.close()}
 }

@@ -42,7 +42,7 @@ export const sizeLabel=s=>sizeBands.find(v=>v.id===s)?.label||'미선택';
 export const money=n=>new Intl.NumberFormat('ko-KR').format(n)+'원';
 export const isTransport=d=>['transport','small_cargo'].includes(d.moveType);
 export const boxPacking=d=>['packing','half_packing'].includes(d.moveType)||d.moveType==='storage'&&['packing','half_packing'].includes(d.storagePacking)?'mover':d.moveType?'customer':'unknown';
-export const defaultApplicant=Object.freeze({name:'김명성',phone:'010-2274-3334'});
+export const defaultApplicant=Object.freeze({name:'테스터',phone:'010-1234-5678'});
 export const phoneDigits=p=>String(p??'').replace(/[-\s]/g,'');
 export const validPhone=p=>/^010\d{8}$/.test(phoneDigits(p));
 export function upgradeContactDraft(d){if(d.uiContactVersion!==1){if(d.demoConsent!==true&&d.contactSame!==false)d.contactSame=null;d.uiContactVersion=1;}d.applicant={...defaultApplicant};d.siteContact??={name:'',phone:''};delete d.demoConsent;return d;}
