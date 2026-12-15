@@ -149,9 +149,8 @@ async function geocode(sdk, address) {
   geocodes.set(address, promise);
   return promise;
 }
-export function mapPoints(x, k, both = false) {
-  const keys = k === 'origin' && !both ? ['origin'] : ['origin', 'destination'];
-  return keys.flatMap((key) => {
+export function mapPoints(x) {
+  return ['origin', 'destination'].flatMap((key) => {
     const a = x[key];
     const address = a?.roadAddress || a?.jibunAddress || a?.label?.split(' · ').at(-1);
     return address ? [{ key, address }] : [];

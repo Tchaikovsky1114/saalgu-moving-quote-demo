@@ -73,16 +73,12 @@ function previousCards(v, x) {
   if (x.dedicatedPacker !== null) push('packer', '전담 인력', x.dedicatedPacker ? '포함' : '미포함', 0);
   // Cards render newest-first. Insert the separate action before collecting the group, so it follows the destination card after reversal.
   if (v === 'route-review') out.push(routeConfirmMarkup());
+  const showRoute = before('destination') && Boolean(x.origin.label && x.destination.label);
+  const route = showRoute ? mapPreview(x, { showUnavailable: v === 'route-review' }) : '';
   for (const k of ['destination', 'origin'])
     if (before(k) && x[k].label) {
-      if (v === 'route-review' && k === 'origin' && before('destination') && x.destination.label)
-        out.push(
-          mapPreview(x, 'destination', true) ||
-            (v === 'route-review'
-              ? `<section class="route-card route-unavailable" data-flow-key="q-route"><span class="route-eyebrow">차량 이동 거리</span><strong>이동 거리 확인 불가</strong></section>`
-              : ''),
-        );
-      let brief = addressBrief(x, k, v === 'route-review');
+      if (k === 'origin' && route) out.push(route);
+      const brief = addressBrief(x, k, Boolean(route));
       out.push(
         brief.replace('<section class="card ', '<section data-flow-key="' + flowKeys[k] + '" class="card '),
       );

@@ -179,8 +179,17 @@ try {
     { timeout: 30000 },
   );
   await page.locator('.route-card').screenshot({ path: 'artifacts/v25-location/two-real-pins.png' });
+  const host = await page.locator('main [data-map-spec]').elementHandle();
   await page.locator('main .route-confirm-action [data-view=route-review]').click();
   await view('inventory');
+  await mapReady(2);
+  await page.locator('main [data-action=category-none][data-id=large_appliance]').click();
+  await page.locator('main [data-view=inventory][data-action=confirm-card]').click();
+  await page.locator('main [data-action=catalog-qty][data-id=microwave][data-delta="1"]').click();
+  await page.locator('main [data-map-spec]').scrollIntoViewIfNeeded();
+  await mapReady(2);
+  assert.ok(await host.evaluate((el) => el.isConnected && el.dataset.routeState === 'ready'));
+  assert.equal(await page.locator('main .route-confirm-action').count(), 0);
   assert.deepEqual(failures, []);
   console.log('PASS native back/forward, route, manual address change and tooltip geometry');
 } finally {

@@ -1,36 +1,36 @@
 /* 경로 확인 */
-main[data-view='route-review'] > [data-flow-key='q-destination'],
-main[data-view='route-review'] > [data-flow-key='q-route'],
-main[data-view='route-review'] > [data-flow-key='q-origin'] {
+main:has(> [data-flow-key='q-route']) > [data-flow-key='q-destination'],
+main:has(> [data-flow-key='q-route']) > [data-flow-key='q-route'],
+main:has(> [data-flow-key='q-route']) > [data-flow-key='q-origin'] {
   margin-bottom: 0;
   box-shadow: none;
   border: 1px solid var(--orange-dark);
 }
-main[data-view='route-review'] > [data-flow-key='q-origin'] {
+main:has(> [data-flow-key='q-route']) > [data-flow-key='q-origin'] {
   border-radius: 16px 16px 0 0;
   border-bottom: 1px solid var(--line);
 }
-main[data-view='route-review'] > [data-flow-key='q-route'] {
+main:has(> [data-flow-key='q-route']) > [data-flow-key='q-route'] {
   border-radius: 0;
   border-top: 0;
   border-bottom: 1px solid var(--line);
 }
-main[data-view='route-review'] > [data-flow-key='q-destination'] {
+main:has(> [data-flow-key='q-route']) > [data-flow-key='q-destination'] {
   border-radius: 0 0 16px 16px;
   border-top: 0;
   margin-bottom: 10px;
 }
-main[data-view='route-review'] > [data-flow-key='q-origin'] {
+main:has(> [data-flow-key='q-route']) > [data-flow-key='q-origin'] {
   --endpoint-label: #a63820;
   --endpoint-marker: #d96135;
   --endpoint-tint: #fff0e9;
 }
-main[data-view='route-review'] > [data-flow-key='q-destination'] {
+main:has(> [data-flow-key='q-route']) > [data-flow-key='q-destination'] {
   --endpoint-label: #1e5b98;
   --endpoint-marker: #2871b9;
   --endpoint-tint: #e9f2fc;
 }
-main[data-view='route-review'] > .completed-question .route-endpoint-marker {
+main:has(> [data-flow-key='q-route']) > .completed-question .route-endpoint-marker {
   background: var(--endpoint-tint);
   color: var(--endpoint-marker);
 }
@@ -42,8 +42,8 @@ main[data-view='route-review'] > .completed-question .route-endpoint-marker {
   border-radius: 50%;
   background: currentColor;
 }
-main[data-view='route-review'] > [data-flow-key='q-origin'] .completed-value > span:first-child,
-main[data-view='route-review'] > [data-flow-key='q-destination'] .completed-value > span:first-child {
+main:has(> [data-flow-key='q-route']) > [data-flow-key='q-origin'] .completed-value > span:first-child,
+main:has(> [data-flow-key='q-route']) > [data-flow-key='q-destination'] .completed-value > span:first-child {
   color: var(--endpoint-label);
   font-size: 14px;
   font-weight: 800;

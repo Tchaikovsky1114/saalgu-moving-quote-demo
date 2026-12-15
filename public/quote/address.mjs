@@ -65,7 +65,7 @@ function addressIssues(x, k) {
   }
   return out;
 }
-function addressBrief(x, k, routeReview = false) {
+function addressBrief(x, k, groupedRoute = false) {
   const a = x[k];
   if (!a.label)
     return (
@@ -91,7 +91,7 @@ function addressBrief(x, k, routeReview = false) {
         : ''),
     1,
     `data-location="${k}"`,
-    routeReview
+    groupedRoute
       ? '<div class="completed-check route-endpoint-marker" aria-hidden="true"><span class="route-endpoint-dot"></span></div>'
       : undefined,
   );
@@ -158,16 +158,15 @@ function addressSearchField(a, k) {
     `${icon('search')}</button></div></div>`
   );
 }
-function mapPreview(x, k, both = false) {
-  const points = mapPoints(x, k, both);
-  if (!both || points.length !== 2 || D.addressPairIssue(x)) return '';
+function mapPreview(x, { showUnavailable }) {
+  const points = mapPoints(x);
+  if (points.length !== 2 || D.addressPairIssue(x)) {
+    if (!showUnavailable) return '';
+    return `<section class="route-card route-unavailable" data-flow-key="q-route"><span class="route-eyebrow">차량 이동 거리</span><strong>이동 거리 확인 불가</strong></section>`;
+  }
   if (D.sameBaseAddress(x.origin, x.destination))
     return `<section class="route-card same-building-route" data-flow-key="q-route"><span class="route-eyebrow">같은 건물 내 이동</span><strong>단지·건물 내 이동 <span>· 차량 거리 별도 확인</span></strong></section>`;
-  const scope = 'main';
-  return (
-    `<section class="route-card" data-flow-key="q-route"><div id="map-${scope}-` +
-    `${k}-${both ? 'summary' : 'card'}" data-map-spec="${e(JSON.stringify(points))}" data-external="map" class="map-host route-host"></div></section>`
-  );
+  return `<section class="route-card" data-flow-key="q-route"><div id="map-main-destination-summary" data-map-spec="${e(JSON.stringify(points))}" data-external="map" class="map-host route-host"></div></section>`;
 }
 function floorHint(a, k) {
   const f = D.inferFloor(a.detail);
