@@ -649,3 +649,23 @@ dialog[data-kind=time] .dialog-scroll{padding-bottom:calc(18px + env(safe-area-i
  .catalog-controls{position:static}
  .dialog-scroll .editor-add{position:static}
 }
+
+/* V2.9.2: one route in the completed address sequence; errors remain beside their fields. */
+.address-pair-notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 12px;padding:10px 12px;margin:8px 0 2px;background:#fff2ec;border:1px solid #f3c7b6;border-radius:10px;color:#9d341b;font-size:13px;line-height:1.5;font-weight:550}
+.address-pair-notice .text-btn{padding:3px 0;min-height:30px;white-space:nowrap}
+.route-card{overflow:hidden;border:1px solid #d9e1e4;border-radius:16px;margin:0 0 8px;background:#fff;box-shadow:0 1px 2px #24343e08;transform-origin:top center}
+.route-host{min-height:258px;background:#fff}.route-host>.location-status{min-height:258px}
+.route-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 12px;background:linear-gradient(105deg,#fff7f2,#fff 64%);min-height:87px}
+.route-eyebrow{font-size:12px;font-weight:650;letter-spacing:-.01em;color:#737b83;display:block}
+.route-distance{margin:2px 0 3px;color:#a43b24;font-size:17px;line-height:1.2;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.route-distance strong{font-size:29px;letter-spacing:-.045em}.route-distance>span{font-size:15px}
+.route-duration{font-size:12px;color:#65727b;display:block;line-height:1.4;min-height:17px}
+.route-symbol{display:flex;align-items:center;gap:5px;flex-shrink:0;color:#c64e2d}
+.route-symbol>span{width:11px;height:11px;background:#eb6139;border:2px solid #fff;box-shadow:0 0 0 1px #eb6139;border-radius:50%}.route-symbol>span:last-child{background:#2777a7;box-shadow:0 0 0 1px #2777a7}
+.route-symbol>i{width:13px;height:0;border-top:2px dashed #e6b3a3}.route-symbol>b{font-size:20px;font-weight:600}
+.route-host .map-surface{height:177px;border-radius:0;background:#edf0f1}
+.route-attribution{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 14px;font-size:11px;color:#77818b;min-height:33px}
+.route-attribution a{font-weight:650;color:#ac3c24;text-decoration:none;font-size:12px}.route-attribution .text-btn{font-size:12px}
+.same-building-route{padding:14px 16px;background:#fff7f2}.same-building-route strong{display:block;margin-top:4px;font-size:23px;color:#a43b24}.same-building-route strong span{font-size:12px;color:#65727b;font-weight:500}
+@media(min-width:750px){.route-host .map-surface{height:202px}}
+@media(prefers-reduced-motion:no-preference){.route-host[data-route-state=ready] .route-distance{animation:route-reveal .25s ease-out}@keyframes route-reveal{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}

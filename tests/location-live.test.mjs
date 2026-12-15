@@ -39,7 +39,7 @@ try{
  await mkdir('artifacts/v25-location',{recursive:true});
  await page.goto(url);await view('size');await choose('sizeBand','under10');await view('move');await choose('moveType','general');await view('origin');
  assert.equal(await page.locator('#footer [data-action=confirm-card][data-view=origin]').isEnabled(),false);
- await actualAddress('origin','서울 중구 세종대로 110','서울 중구 세종대로 110');await mapReady(1);
+ await actualAddress('origin','서울 중구 세종대로 110','서울 중구 세종대로 110');assert.equal(await page.locator('main [data-map-spec]').count(),0);
  assert.equal(await page.locator('#footer [data-action=confirm-card][data-view=origin]').isEnabled(),false);
  await page.locator('main [data-bind="origin.detail"]').fill('101동 1203호');
  assert.equal(await page.locator('main [data-bind="origin.floor"]').inputValue(),'12');
@@ -55,9 +55,9 @@ try{
  await page.screenshot({path:'artifacts/v25-location/tooltip.png'});
  await page.keyboard.press('Escape');assert.equal(await page.locator('main .method-tooltip.is-open').count(),0);
  await page.locator('#footer [data-action=confirm-card][data-view=origin]').click();await view('destination');
- await actualAddress('destination','서울 송파구 올림픽로 326','서울 송파구 올림픽로 326');await mapReady(2);
- await page.screenshot({path:'artifacts/v25-location/two-real-pins.png',fullPage:true});
+ await actualAddress('destination','서울 송파구 올림픽로 326','서울 송파구 올림픽로 326');assert.equal(await page.locator('main [data-map-spec]').count(),0);
+
  await page.locator('main [data-bind="destination.detail"]').fill('지하 2층 B203호');assert.equal(await page.locator('main [data-bind="destination.floor"]').inputValue(),'2');
  await page.goBack();await view('origin');await page.goForward();await view('destination');assert.ok((await page.locator('main [data-bind="destination.label"]').inputValue()).includes('올림픽로 326'));
- assert.deepEqual(failures,[]);console.log('PASS native back/forward, manual address change and tooltip geometry');
+ await page.locator('main [data-bind="destination.detail"]').fill('302호');await choose('destination.method','elevator');await page.locator('#footer [data-action=confirm-card][data-view=destination]').click();await view('inventory');await page.locator('main [data-map-spec]').scrollIntoViewIfNeeded();await mapReady(2);await page.waitForFunction(()=>document.querySelector('.route-host')?.dataset.routeState==='ready',null,{timeout:30000});await page.locator('.route-card').screenshot({path:'artifacts/v25-location/two-real-pins.png'});assert.deepEqual(failures,[]);console.log('PASS native back/forward, route, manual address change and tooltip geometry');
 }finally{console.log('provider/browser diagnostics:',logs.slice(0,30));await browser.close()}

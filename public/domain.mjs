@@ -48,6 +48,21 @@ export const movingItems=d=>d.items.filter(i=>i.handling==='move');
 export const countItems=rows=>rows.reduce((a,i)=>a+Number(i.quantity||0),0);
 export const conflicts=d=>d.moveType==='general'?movingItems(d).filter(i=>['ice_dispenser_fridge','water_dispenser_fridge'].includes(i.variantId)&&i.specification?.value==='2도어'):[];
 export function reviewReasons(i){const r=[];if(i.source!=='catalog'&&!i.baseId)r.push(i.dimension?'직접 입력 규격 확인':'크기 또는 운반 조건 확인');if(i.variantId==='unknown'||i.specification?.state==='unknown')r.push('품목 유형·규격 확인');if(i.baseId&&['recliner_bed','folding_bed','couch','combo','air_purifier_shared'].includes(i.variantId))r.push('세부 규격 확인');return [...new Set(r)];}
+// Retain quantities and row identities when old drafts use the observed duplicate branches.
+export function migrateCatalogRows(d){
+ for(const i of d.items||[]){
+  if(i.baseId==='refrigerator'&&i.variantId==='kimchi_fridge'){
+   const v=i.specification?.value;i.baseId='kimchi_refrigerator';i.category='large_appliance';
+   i.variantId=v==='뚜껑형'?'kimchi_fridge_lid':v==='스탠드형'?'kimchi_fridge_standing':'unknown';
+   i.displayName='김치냉장고'+(i.variantId==='unknown'?'':' '+v);
+   i.specification={state:i.variantId==='unknown'?'unknown':'not_applicable'};
+  }else if(i.baseId==='water_purifier'&&['ice_dispenser_fridge','water_dispenser_fridge'].includes(i.variantId)){
+   i.baseId='refrigerator';i.category='large_appliance';
+   if(d.categoryAnswers&&i.handling==='move'){d.categoryAnswers.large_appliance='selected';if(!d.items.some(j=>j!==i&&j.category==='small_appliance'&&j.handling==='move'))d.categoryAnswers.small_appliance='none';}
+  }
+ }
+ return d;
+}
 export function enrich(d){d.boxPackingBy=boxPacking(d);for(const i of d.items){i.reviewReasons=reviewReasons(i);i.pricingStatus=i.reviewReasons.length?(i.dimension?'needs_review':'excluded_pending'):'demo_priced';}d.quote={mode:'demo',currency:'KRW',revision:d.revision,pendingItems:d.items.filter(i=>i.reviewReasons.length).map(i=>i.id)};return d;}
 export function priceCalculator(d){
  if(!d.moveType)return ()=>null;
@@ -68,8 +83,27 @@ const sameInventory=(a,b)=>JSON.stringify([a.baseId??null,a.variantId??null,a.di
 export function transferToDisposal(d,id,quantity){const row=d.items.find(i=>i.id===id&&i.handling==='move');if(!row||!Number.isInteger(quantity)||quantity<1||quantity>row.quantity)throw Error('폐기 수량을 확인해 주세요.');const existing=d.items.find(i=>i.sourceItemId===id&&i.handling==='origin_disposal'&&sameInventory(i,row));if(existing)existing.quantity+=quantity;else d.items.push({...clone(row),id:uid(),sourceItemId:id,sourceOperations:clone(row.operations||[]),quantity,handling:'origin_disposal',operations:[]});row.quantity-=quantity;if(row.quantity===0){d.items=d.items.filter(i=>i.id!==id);if(categories.includes(row.category)&&!movingItems(d).some(i=>i.category===row.category))d.categoryAnswers[row.category]='none';if(['washing_machine','bed'].includes(row.baseId)&&!movingItems(d).some(i=>i.baseId===row.baseId))d.omissions[row.baseId]=true;}}
 export function restoreDisposal(d,id){const row=d.items.find(i=>i.id===id&&i.handling==='origin_disposal');if(!row||!row.sourceItemId)return;const target=d.items.find(i=>i.id===row.sourceItemId&&i.handling==='move'&&sameInventory(i,row));if(target)target.quantity+=row.quantity;else {const restored={...clone(row),id:d.items.some(i=>i.id===row.sourceItemId)?uid():row.sourceItemId,operations:clone(row.sourceOperations||[]),handling:'move'};delete restored.sourceItemId;delete restored.sourceOperations;d.items.push(restored);}d.items=d.items.filter(i=>i.id!==id);if(categories.includes(row.category))d.categoryAnswers[row.category]='selected';if(row.baseId)d.omissions[row.baseId]=false;}
 const str=(x,max=200)=>typeof x==='string'&&x.trim().length>0&&x.length<=max;const int=(x,min,max)=>Number.isInteger(x)&&x>=min&&x<=max;
+// Road/jibun aliases and postcode building IDs identify a shared base address.
+const addressKey=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[‐‑‒–—−]/g,'-').replace(/[\s.,·]/g,'').trim();
+function baseKeys(a){return [a?.roadAddress,a?.jibunAddress,a?.label?.split(' · ').at(-1)].map(addressKey).filter(Boolean);}
+export function sameBaseAddress(a,b){
+ const keys=baseKeys(a),other=baseKeys(b);
+ return !!(keys.length&&other.length&&(a?.buildingCode&&b?.buildingCode&&a.buildingCode===b.buildingCode||keys.some(k=>other.includes(k))));
+}
+const unitKey=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/[\s.,·()]/g,'').replace(/[‐‑‒–—−]/g,'-');
+function detailParts(value){const text=unitKey(value);return {text,dong:text.match(/([a-z0-9-]+)동/)?.[1],unit:text.match(/([a-z0-9-]+)호/)?.[1]};}
+export function addressPairIssue(d){
+ if(!sameBaseAddress(d?.origin,d?.destination))return '';
+ const a=detailParts(d.origin.detail),b=detailParts(d.destination.detail);
+ if(!a.text&&!b.text)return '같은 건물 내 이동은 출발지와 도착지 상세 주소를 각각 입력해 주세요.';
+ if(!a.text)return '같은 건물 내 이동은 출발지 상세 주소를 입력해 주세요.';
+ if(!b.text)return '같은 건물 내 이동은 도착지 상세 주소를 입력해 주세요.';
+ if(a.text===b.text||a.unit&&a.unit===b.unit&&(!a.dong||!b.dong||a.dong===b.dong))return '출발지와 도착지의 상세 주소가 같아요. 다른 주소를 입력해 주세요.';
+ return '';
+}
 export function validateStep(d,step,catalog){let e=[];if(step===0){if(!sizeBands.some(x=>x.id===d.sizeBand))e.push('현재 집 크기를 선택해 주세요.');if(![...moveTypes.map(x=>x.id),'small_cargo'].includes(d.moveType))e.push('이사 방식을 선택해 주세요.');if(d.sizeBand==='small_cargo'&&d.moveType!=='small_cargo'||d.sizeBand!=='small_cargo'&&d.moveType==='small_cargo')e.push('집 크기와 이사 방식을 확인해 주세요.');if(d.moveType==='storage'&&!['packing','half_packing','general'].includes(d.storagePacking))e.push('보관이사의 포장 방식을 선택해 주세요.');if((d.moveType==='packing'||d.moveType==='storage'&&d.storagePacking==='packing')&&typeof d.dedicatedPacker!=='boolean')e.push('전담 인력 필요 여부를 선택해 주세요.');}
 if(step===1){for(const [k,label] of [['origin','출발지'],['destination','도착지']]){const a=d[k]||{};if(!str(a.label,200))e.push(`${label} 주소를 입력해 주세요.`);if(typeof a.detail!=='string'||a.detail.length>200)e.push(`${label} 상세 주소를 확인해 주세요.`);if(!isTransport(d)){if(!['ground','basement'].includes(a.floorKind)||!int(Number(a.floor),1,200))e.push(`${label} 층수를 입력해 주세요.`);if(a.floorKind==='basement'&&typeof a.floorHalf!=='boolean')e.push(`${label} 반층 여부를 선택해 주세요.`);if(!availableMethods(a).includes(a.method))e.push(`${label} 운반 방식을 선택해 주세요.`);if(!int(a.helpers?.male,0,20)||!int(a.helpers?.female,0,20))e.push(`${label} 도움 인원을 확인해 주세요.`);}}}
+if(step===1){const issue=addressPairIssue(d);if(issue)e.push(issue);}
 if(step===2){if(typeof d.contactSame!=='boolean')e.push('현장 담당자 동일 여부를 선택해 주세요.');for(const [c,l] of [[d.applicant,'신청자'],...(!d.contactSame?[[d.siteContact,'현장 담당자']]:[])]){if(!str(c?.name,50)||!/^0100000\d{4}$/.test(String(c?.phone||'').replace(/[-\s]/g,'')))e.push(`${l} 이름과 테스트 번호(010-0000-XXXX)를 확인해 주세요.`);}if(d.demoConsent!==true)e.push('테스트 정보 저장에 동의해 주세요.');}
 if(step===3||step===4||step===5){if(!Array.isArray(d.items)||d.items.length>maxRows)e.push(`짐 목록은 최대 ${maxRows}행까지 저장할 수 있어요.`);else {let ids=new Set();for(const i of d.items){if(!str(i.id,100)||ids.has(i.id)||!str(i.displayName,100)||!int(i.quantity,1,999)||!Object.hasOwn(handlingLabels,i.handling)||!['catalog','manual','text'].includes(i.source)||!['confirmed','unknown','not_applicable'].includes(i.specification?.state)||!Array.isArray(i.operations)||i.operations.length>4||i.operations.some(o=>!Object.hasOwn(operationLabels,o))){e.push('품목의 이름, 수량, 상태를 확인해 주세요.');break;}ids.add(i.id);if(i.baseId){let b=catalog.items.find(b=>b.id===i.baseId),v=b?.variants.find(v=>v.id===i.variantId);if(!b||i.category!==b.category||(!v&&i.variantId!=='unknown')||i.variantId==='unknown'&&i.specification.state!=='unknown'||v&&i.specification.state==='confirmed'&&!v.specOptions.includes(i.specification.value)||v&&v.specOptions.length&&i.specification.state==='not_applicable'){e.push('카탈로그 유형 또는 규격이 유효하지 않아요.');break;}}else if(i.source==='catalog'||i.category!=='other'||i.specification.state==='not_applicable'||i.specification.state==='confirmed'&&!i.dimension){e.push('직접 입력 품목의 분류와 규격 상태가 올바르지 않아요.');break;}if(i.originalText!==undefined&&(typeof i.originalText!=='string'||i.originalText.length>2000)){e.push('직접 입력 원문의 길이를 확인해 주세요.');break;}if(i.sourceItemId!==undefined&&(!str(i.sourceItemId,100)||i.handling!=='origin_disposal'||i.sourceItemId===i.id)){e.push('폐기 물품의 연결 정보를 확인해 주세요.');break;}if(i.dimension&&(!['width','depth','height'].every(k=>Number.isFinite(i.dimension[k])&&i.dimension[k]>0&&i.dimension[k]<=2000)||![1,2,'3plus'].includes(i.carryPeople))){e.push('직접 입력 물품의 크기와 운반 인원을 확인해 주세요.');break;}}}}
 if(step===4){for(const c of categories){if(!['none','selected'].includes(d.categoryAnswers?.[c]))e.push(`${categoryLabels[c]} 입력 여부를 확인해 주세요.`);if(d.categoryAnswers?.[c]==='none'&&movingItems(d).some(i=>i.category===c))e.push(`${categoryLabels[c]}에 등록된 짐과 없음 표시가 일치하지 않아요.`);}if(!int(d.boxCount,0,999))e.push('박스 개수를 확정해 주세요.');if(countItems(movingItems(d))+(d.boxCount||0)===0)e.push('옮길 물품 또는 박스가 한 개 이상 필요해요.');if(conflicts(d).length)e.push('현재 이사 방식으로 옮길 수 없는 짐이 있어요.');for(const b of ['washing_machine','bed'])if(!movingItems(d).some(i=>i.baseId===b)&&d.categoryAnswers?.[b==='bed'?'furniture':'large_appliance']!=='none'&&!d.omissions?.[b])e.push(`${b==='bed'?'침대':'세탁기'} 운반 여부를 확인해 주세요.`);}

@@ -1,3 +1,4 @@
+import {drivingRoute,validKoreanPoint} from './route.mjs';
 import catalog from './public/catalog.json';
 import * as D from './public/domain.mjs';
 
@@ -41,7 +42,7 @@ async function submit(request,env,url) {
   if(!key||!/^[-\w]{8,160}$/.test(key))return json({error:'신청 식별자가 올바르지 않아요.'},400);
   const payload=await boundedBody(request);
   let errors;
-  try{errors=D.validateApplication(payload,catalog);}catch{errors=['입력 데이터 형식을 확인해 주세요.'];}
+  try{if(Array.isArray(payload?.items))D.migrateCatalogRows(payload);errors=D.validateApplication(payload,catalog);}catch{errors=['입력 데이터 형식을 확인해 주세요.'];}
   if(errors.length)return json({errors},400);
   if(payload.status!=='submitted')return json({error:'접수 상태를 확인해 주세요.'},400);
   D.enrich(payload);
@@ -70,10 +71,25 @@ export default {
   async fetch(request,env) {
     const url=new URL(request.url);
     try {
+      if(request.method==='POST'&&url.pathname==='/api/route'){
+        const origin=request.headers.get('Origin');
+        if(origin&&origin!==url.origin)return json({error:'같은 웹사이트에서만 요청할 수 있어요.'},403);
+        if(!request.headers.get('Content-Type')?.includes('application/json'))return json({error:'JSON 요청이 필요해요.'},415);
+        if(Number(request.headers.get('Content-Length'))>1024)return json({error:'요청이 너무 커요.'},413);
+        const payload=await boundedBody(request);
+        if(!validKoreanPoint(payload?.origin)||!validKoreanPoint(payload?.destination))return json({error:'주소 위치를 확인해 주세요.'},400);
+        const now=Date.now(),bucket=await digest('saalgu-route:'+Math.floor(now/60000)+':'+(request.headers.get('CF-Connecting-IP')||'unknown'));
+        const daily=await digest('saalgu-route-day:'+Math.floor(now/86400000));
+        for(const [key,limit,expires] of [[bucket,12,now+120000],[daily,250,now+2*86400000]]){
+          const rate=await env.DB.prepare('INSERT INTO rate_windows(bucket,hits,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits').bind(key,new Date(expires).toISOString()).first();
+          if(rate?.hits>limit)return json({error:'길찾기 요청이 많아요. 잠시 후 다시 시도해 주세요.'},429);
+        }
+        const routed=await drivingRoute(payload,env.KAKAO_ROUTE_REST_KEY);return json(routed.data,routed.status);
+      }
       if(request.method==='GET'&&url.pathname==='/api/map-config')return json({provider:'kakao',appKey:env.KAKAO_MAP_JS_KEY||null});
       if(request.method==='GET'&&url.pathname==='/health'){
         await env.DB.prepare('SELECT 1 FROM applications LIMIT 1').first();
-        return json({status:'ok',storage:'d1',mode:'demo',version:'2.9.1'});
+        return json({status:'ok',storage:'d1',mode:'demo',version:'2.9.2'});
       }
       if(url.pathname==='/api/applications'&&request.method==='POST')return await submit(request,env,url);
       if(!['GET','HEAD'].includes(request.method)||url.pathname.startsWith('/api/')||!['/','/index.html','/styles.css','/app.mjs','/domain.mjs','/flow-motion.mjs','/location-sdk.mjs','/select-control.mjs','/catalog.json','/favicon.svg'].includes(url.pathname))return json({error:'요청한 페이지가 없어요.'},404);

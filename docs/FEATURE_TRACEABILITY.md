@@ -8,7 +8,7 @@
 | FR-02 | 진행 중 스크롤 흔들림, 과도한 단계 | 4구간, 활성 질문 상단, 완료 카드 하단, 일반 다음 버튼 제거 | app.mjs, flow-motion.mjs | progressive |
 | FR-03 | 출발·도착 주소 및 수정 | 독립 카드, 실제 주소 검색·실제 지도 좌표, 상세 주소·층 구분·층수 자동 추론·반층·운반·도움 인원, 인포 툴팁 | domain.mjs, app.mjs, location-sdk.mjs | address-motion, domain, location-live |
 | FR-04 | 지나간 답변 수정이 어려움 | 모든 요약 수정, 편집 사본, 취소 원복, 소스에서 펼쳐져 소스로 복귀 | app.mjs | address-motion, inventory-dock, public-e2e |
-| FR-05 | 품목 예시·종류·규격 다수 | 관찰 카탈로그 22개 기본·91유형·181규격, 편집 안에서 수량/복수 규격 | catalog.json, app.mjs | domain, inventory-dock |
+| FR-05 | 품목 예시·종류·규격 다수 | 관찰 22개 기본·91유형·181규격 → 중복 분기 통합 88유형·173규격, 편집 안에서 수량/복수 규격 | catalog.json, app.mjs | domain, inventory-dock |
 | FR-06 | 목록에 없는 짐·수량 입력 어려움 | 검색, 직접 입력·규격 미정, 자연어 후보 확인 및 수량 | domain.mjs, app.mjs | domain, public-e2e |
 | FR-07 | 선택 짐 정리·중복 | 5종 이상 하단 요약 패널, 상세 정보 유지, 수량 수정/중복 확인 | app.mjs | inventory-dock |
 | FR-08 | 카테고리 미응답·누락 물품 | 없음과 미응답 분리, 세탁기·침대 확인, 가격 제외 사유 | domain.mjs, app.mjs | domain, public-e2e |
@@ -37,3 +37,5 @@
 품목 전체 정보는 [catalog.json](../public/catalog.json), 실행 및 공개 배포 검증은 [VALIDATION.md](VALIDATION.md). 향후 관찰 항목 추가 시 출처, 입력 조건, 실제 결과, 수용 조건, 테스트를 모두 기록한 뒤 구현한다.
 
 V2.6: [입력 준비 상태 및 렌더링 성능 명세](PERFORMANCE_AND_READINESS.md) READY-01~07/PERF-01~07. 각 카드/편집/신청의 CTA 활성 조건이 실행 조건과 일치하고, 전체 렌더 대신 현재 필드/카드만 갱신하도록 개선. tests/readiness.test.mjs, tests/performance.test.mjs.
+
+- V2.9.2 요구사항: [주소 검증·경로 및 카탈로그 정합성](ADDRESS_ROUTE_CATALOG_V292.md)

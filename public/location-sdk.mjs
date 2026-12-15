@@ -71,6 +71,24 @@ export function mapPoints(x,k,both=false){
   return address?[{key,address}]:[];
  });
 }
+const routeCache=new Map();
+function routeFor(points){
+ const coords=points.map(p=>[p.lng,p.lat]),key=JSON.stringify(coords);
+ if(routeCache.has(key))return routeCache.get(key);
+ const promise=(async()=>{const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);try{
+  const res=await fetch('/api/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({origin:coords[0],destination:coords[1]}),signal:ctl.signal});
+  if(!res.ok)throw Error('route unavailable');const r=await res.json();
+  if(!Number.isFinite(r.distanceMeters)||!Number.isFinite(r.durationSeconds)||!Array.isArray(r.geometry)||r.geometry.length<2)throw Error('route invalid');return r;
+ }finally{clearTimeout(timer)}})().catch(e=>{routeCache.delete(key);throw e});
+ if(routeCache.size>=32)routeCache.delete(routeCache.keys().next().value);routeCache.set(key,promise);return promise;
+}
+function routeHeader(host){
+ const header=document.createElement('div');header.className='route-header';
+ header.innerHTML='<div><span class="route-eyebrow">차량 이동 거리</span><div class="route-distance" aria-live="polite">경로 확인 중…</div><span class="route-duration"></span></div><div class="route-symbol" aria-hidden="true"><span></span><i></i><b>➜</b><i></i><span></span></div>';
+ host.prepend(header);return header;
+}
+function formatDistance(m){return (m/1000).toLocaleString('ko-KR',{minimumFractionDigits:m<100000?1:0,maximumFractionDigits:1});}
+function formatDuration(s){const m=Math.max(1,Math.round(s/60));return m<60?m+'분':Math.floor(m/60)+'시간 '+m%60+'분';}
 async function mountMap(host,spec,state){
  host.dataset.mapState='loading';host.dataset.mapPoints='0';status(host,'지도 불러오는 중…');
  try{
@@ -80,6 +98,7 @@ async function mountMap(host,spec,state){
   const points=results.flatMap(r=>r.status==='fulfilled'?[r.value]:[]);
   if(!points.length){host.dataset.mapState='error';status(host,'주소의 지도 위치를 찾지 못했어요.',()=>mountMap(host,spec,state));return}
   host.replaceChildren();
+  const header=routeHeader(host),distance=header.querySelector('.route-distance'),duration=header.querySelector('.route-duration');
   const surface=document.createElement('div');surface.className='map-surface';surface.setAttribute('role','img');surface.setAttribute('aria-label',points.map(p=>(p.key==='origin'?'출발지 ':'도착지 ')+p.address).join(', '));host.append(surface);
   const center=new sdk.LatLng(points[0].lat,points[0].lng);
   const map=new sdk.Map(surface,{center,level:3,draggable:false,scrollwheel:false});
@@ -101,10 +120,27 @@ async function mountMap(host,spec,state){
    state.resize.observe(surface);
    state.dispose=()=>{state.resize.disconnect();if(resizeFrame)cancelAnimationFrame(resizeFrame)};
   }
-  const links=document.createElement('div');links.className='map-links';
-  points.forEach(p=>{const a=document.createElement('a');a.href='https://map.kakao.com/link/map/'+encodeURIComponent(p.key==='origin'?'출발지':'도착지')+','+p.lat+','+p.lng;a.target='_blank';a.rel='noopener noreferrer';a.textContent=(p.key==='origin'?'출발지':'도착지')+' 지도 보기 ↗';links.append(a)});
-  if(points.length!==spec.length){const hint=document.createElement('span');hint.textContent='일부 위치를 확인하지 못했어요.';links.append(hint)}
-  host.append(links);host.dataset.mapPoints=String(points.length);host.dataset.mapState=points.length===spec.length?'ready':'partial';
+  const links=document.createElement('div');links.className='route-attribution';
+  if(points.length===2){const [a,b]=points;const link=document.createElement('a');link.href='https://map.kakao.com/link/from/출발지,'+a.lat+','+a.lng+'/to/도착지,'+b.lat+','+b.lng;link.target='_blank';link.rel='noopener noreferrer';link.textContent='길찾기 ↗';links.append(link);}
+  const provider=document.createElement('span');provider.textContent='카카오맵';links.prepend(provider);host.append(links);host.dataset.mapPoints=String(points.length);host.dataset.mapState=points.length===spec.length?'ready':'partial';
+  if(points.length!==2){distance.textContent='주소 위치 확인 필요';host.dataset.routeState='partial';return}
+  const draw=async()=>{
+   host.dataset.routeState='loading';distance.textContent='경로 확인 중…';duration.textContent='';links.querySelector('.route-retry')?.remove();
+   try{
+    const route=await routeFor(points);if(!host.isConnected||mounted.get(host)!==state)return;
+    const path=route.geometry.map(p=>new sdk.LatLng(p[1],p[0]));
+    for(const p of path)bounds.extend(p);
+    new sdk.Polyline({map,path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.9,strokeStyle:'solid'});
+    new sdk.Polyline({map,path,strokeWeight:5,strokeColor:'#eb6139',strokeOpacity:1,strokeStyle:'solid'});
+    centerOrBounds();distance.innerHTML='<strong>'+formatDistance(route.distanceMeters)+'</strong><span> km</span>';
+    duration.textContent='예상 '+formatDuration(route.durationSeconds)+' · 자동차 추천 경로';provider.textContent='카카오모빌리티';
+    host.dataset.routeState='ready';host.dataset.distanceMeters=String(route.distanceMeters);
+   }catch{
+    if(!host.isConnected||mounted.get(host)!==state)return;
+    distance.textContent='이동 거리 확인 불가';duration.textContent='자동차 길찾기를 다시 시도해 주세요.';host.dataset.routeState='error';
+    const retry=document.createElement('button');retry.type='button';retry.className='text-btn orange route-retry';retry.textContent='다시 시도';retry.addEventListener('click',draw,{once:true});links.append(retry);
+   }
+  };draw();
  }catch{if(host.isConnected&&mounted.get(host)===state){host.dataset.mapState='error';status(host,'지도를 불러오지 못했어요.',()=>mountMap(host,spec,state))}}
 }
 const activeMaps=new Set();

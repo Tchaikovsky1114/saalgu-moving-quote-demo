@@ -54,16 +54,6 @@
           "specUnknownOptionObserved": null
         },
         {
-          "id": "kimchi_fridge",
-          "label": "김치냉장고",
-          "specOptions": [
-            "뚜껑형",
-            "스탠드형"
-          ],
-          "specUnit": null,
-          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
-        },
-        {
           "id": "small_fridge",
           "label": "소형냉장고",
           "specOptions": [],
@@ -132,7 +122,7 @@
       ],
       "variantUnknownOptionObserved": "general_observation_not_each_node_verified",
       "quantityMode": "positive_integer_per_variant_spec",
-      "observationNote": "냉장고 카테고리에도 같은 품목이 있어 동일 실물 확인 필요"
+      "observationNote": "원본에서는 냉장고 하위에도 중복 관찰됨. 개선안은 김치냉장고 전용 분류로 통합."
     },
     {
       "id": "washing_machine",
@@ -424,28 +414,6 @@
           "specOptions": [
             "데스크형",
             "스탠드형"
-          ],
-          "specUnit": null,
-          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
-        },
-        {
-          "id": "ice_dispenser_fridge",
-          "label": "얼음정수기냉장고",
-          "specOptions": [
-            "2도어",
-            "3도어",
-            "4도어"
-          ],
-          "specUnit": null,
-          "specUnknownOptionObserved": "general_observation_not_each_node_verified"
-        },
-        {
-          "id": "water_dispenser_fridge",
-          "label": "일반 정수기냉장고",
-          "specOptions": [
-            "2도어",
-            "3도어",
-            "4도어"
           ],
           "specUnit": null,
           "specUnknownOptionObserved": "general_observation_not_each_node_verified"

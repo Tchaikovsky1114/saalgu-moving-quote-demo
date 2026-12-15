@@ -5,7 +5,7 @@ import {patchMarkup,patchElementMarkup,cloneVisual,captureFlow,playFlow,cancelFl
 const $=s=>document.querySelector(s), main=$('#main'), footer=$('#footer'), dialog=$('#dialog'), di=$('#dialog-inner'), aside=$('#aside');
 const catalog=await fetch('/catalog.json').then(r=>{if(!r.ok)throw Error('품목 목록을 불러올 수 없어요.');return r.json()});
 history.scrollRestoration='manual';
-const STORAGE='saalgu-demo-draft-v1';let d;try{d=JSON.parse(localStorage.getItem(STORAGE))}catch{}if(!d||!d.id||!d.items||d.status==='submitted')d=D.blank();
+const STORAGE='saalgu-demo-draft-v1';let d;try{d=JSON.parse(localStorage.getItem(STORAGE))}catch{}if(!d||!d.id||!d.items||d.status==='submitted')d=D.blank();else D.migrateCatalogRows(d);
 let tab='large_appliance',query='',modal=null,errors=[],busy=false,receipt=null,toastTimer,scrollBefore=0,focusBefore=null,suppressClose=false,historyModal=false;
 const steps=[['이사 조건','어떤 이사를 준비하시나요?'],['출발·도착지','어디에서 어디로 가시나요?'],['연락 정보','연락받을 분을 알려주세요'],['짐 목록','옮길 짐을 알려주세요'],['짐 검토','짐 목록을 확인해 주세요'],['추가 조건','버리거나 따로 옮길 짐이 있나요?'],['날짜·시간','이사 일정을 선택해 주세요'],['최종 확인','신청 내용을 확인해 주세요']];
 const phases=['이사 정보','짐 정보','이사 일정','견적 신청'];
@@ -88,7 +88,7 @@ function safeView(v){
   if(before('storage-packing')&&!d.storagePacking)return 'storage-packing';
   if(before('packer')&&d.dedicatedPacker===null)return 'packer';
   if(before('origin')&&addressIssues(d,'origin').length)return 'origin';
-  if(before('destination')&&addressIssues(d,'destination').length)return 'destination';
+  if(before('destination')&&(addressIssues(d,'destination').length||D.addressPairIssue(d)))return 'destination';
   if(before('review')){const p=reviewFlags(d);if(p.conflict||p.packer||p.missing)return 'review';}
   if(before('boxes')&&boxIssues(d).length)return 'boxes';
   if(before('extras')&&sectionErrors(d,5).length)return 'extras';
@@ -197,9 +197,9 @@ function addressSearchField(a,k){
  return `<div class="field"><span>주소</span><div class="address-search-field"><input class="input" type="text" data-bind="${k}.label" value="${e(a.label)}" placeholder="도로명, 건물명 검색" readonly tabindex="-1" aria-label="${k==='origin'?'출발지':'도착지'} 주소"><button type="button" class="address-search-trigger" data-action="search-address" data-location="${k}" aria-label="${k==='origin'?'출발지':'도착지'} 주소 ${a.label?'변경':'검색'}">${icon('search')}</button></div></div>`;
 }
 function mapPreview(x,k,both=false){
- const points=mapPoints(x,k,both);if(!points.length||!x[k]?.label)return '';
+ const points=mapPoints(x,k,both);if(!both||points.length!==2||D.addressPairIssue(x))return '';if(D.sameBaseAddress(x.origin,x.destination))return '<section class="route-card same-building-route" data-flow-key="q-route"><span class="route-eyebrow">같은 건물 내 이동</span><strong>단지·건물 내 이동 <span>· 차량 거리 별도 확인</span></strong></section>';
  const scope=modal?.kind==='section'?'edit':'main';
- return `<div class="map-preview ${both?'map-summary':''}"><div id="map-${scope}-${k}-${both?'summary':'card'}" data-map-spec="${e(JSON.stringify(points))}" data-external="map" class="map-host"></div></div>`;
+ return `<section class="route-card" data-flow-key="q-route"><div id="map-${scope}-${k}-${both?'summary':'card'}" data-map-spec="${e(JSON.stringify(points))}" data-external="map" class="map-host route-host"></div></section>`;
 }
 function mountSearch(m){
  const host=di.querySelector('#postcode-host');
@@ -218,7 +218,8 @@ function floorHint(a,k){
  if(!same)return `<div class="floor-hint" role="status"><span>상세 주소 기준 ${e(D.floorLabel(f))}</span><button type="button" class="text-btn orange" data-action="infer-floor" data-location="${k}">적용</button></div>`;
  return '';
 }
-function addressCard(x,k,title){const a=x[k];return card(`<div class="location-title address-title"><span class="pin-dot ${k==='destination'?'end':''}"></span><h2>${title}</h2><button class="text-btn orange" type="button" data-action="example-addresses" data-location="${k}">예시 주소</button></div>${addressSearchField(a,k)}${input('상세 주소 (선택)',k+'.detail',a.detail,'예: 101동 1203호','text','maxlength="200" autocomplete="off"')}${D.isTransport(x)?'': `<div class="divider"></div>${floorHint(a,k)}<div class="grid2">${select('층 구분',k+'.floorKind',a.floorKind,[{value:'ground',label:'지상'},{value:'basement',label:'지하'}])}${input('층수',k+'.floor',a.floor,'예: 3','number','min="1" max="200" inputmode="numeric"')}</div>${a.floorKind==='basement'&&Number(a.floor)>0?`<span class="group-title">반층을 더 내려가야 하나요?</span><div class="chips half-floor-options">${chip('지하 '+a.floor+'층',k+'.floorHalf',false,a.floorHalf===false)}${chip('지하 '+a.floor+'.5층',k+'.floorHalf',true,a.floorHalf===true)}</div>`:''}${addressMethod(a,k)}<details class="helper-details" ${a.helpers.male||a.helpers.female?'open':''}><summary>운반 도움 인원 <span>${a.helpers.male+a.helpers.female}명</span></summary><div class="helper-rate"><button class="text-btn" type="button" data-action="helper-info" data-location="${k}" aria-expanded="${methodGuideState.get(guideKey(k)+':helper')===true}">요금 적용 기준 <span aria-hidden="true">ⓘ</span></button><div class="method-guide ${methodGuideState.get(guideKey(k)+':helper')===true?'is-open':''}" aria-hidden="${methodGuideState.get(guideKey(k)+':helper')!==true}"><div class="guide-clip"><div class="guide-copy">현장에서 남성 성인 한 분이 운반을 도우면 추가 인력 한 명을 줄일 수 있어요(장소별 한 명까지). 차량 두 대 이상이라 별도 인력 배정이 없다면 비용은 달라지지 않을 수 있어요. 인력과 비용은 상담에서 확정합니다.</div></div></div></div><div class="helper-row"><span>남성 성인</span>${stepper(k+'.helpers.male',a.helpers.male,0,20)}</div><div class="helper-row"><span>여성 성인</span>${stepper(k+'.helpers.female',a.helpers.female,0,20)}</div></details>`}${mapPreview(x,k)}`,'location-card question-card q-'+k);}
+function pairNotice(x,k){const shared=D.sameBaseAddress(x.origin,x.destination),issue=D.addressPairIssue(x);if(!shared||!issue||k==='origin'&&!modal)return '';return `<div class="address-pair-notice" role="status"><span>${e(issue)}</span>${k==='destination'&&(!x.origin.detail?.trim()||x.origin.detail===x.destination.detail)?'<button type="button" class="text-btn orange" data-action="edit-section" data-section="1" data-location="origin">출발지 수정</button>':''}</div>`;}
+function addressCard(x,k,title){const a=x[k];return card(`<div class="location-title address-title"><span class="pin-dot ${k==='destination'?'end':''}"></span><h2>${title}</h2><button class="text-btn orange" type="button" data-action="example-addresses" data-location="${k}">예시 주소</button></div>${addressSearchField(a,k)}${input(D.sameBaseAddress(x.origin,x.destination)?'상세 주소 (필수)':'상세 주소 (선택)',k+'.detail',a.detail,'예: 101동 1203호','text','maxlength="200" autocomplete="off"')}${pairNotice(x,k)}${D.isTransport(x)?'': `<div class="divider"></div>${floorHint(a,k)}<div class="grid2">${select('층 구분',k+'.floorKind',a.floorKind,[{value:'ground',label:'지상'},{value:'basement',label:'지하'}])}${input('층수',k+'.floor',a.floor,'예: 3','number','min="1" max="200" inputmode="numeric"')}</div>${a.floorKind==='basement'&&Number(a.floor)>0?`<span class="group-title">반층을 더 내려가야 하나요?</span><div class="chips half-floor-options">${chip('지하 '+a.floor+'층',k+'.floorHalf',false,a.floorHalf===false)}${chip('지하 '+a.floor+'.5층',k+'.floorHalf',true,a.floorHalf===true)}</div>`:''}${addressMethod(a,k)}<details class="helper-details" ${a.helpers.male||a.helpers.female?'open':''}><summary>운반 도움 인원 <span>${a.helpers.male+a.helpers.female}명</span></summary><div class="helper-rate"><button class="text-btn" type="button" data-action="helper-info" data-location="${k}" aria-expanded="${methodGuideState.get(guideKey(k)+':helper')===true}">요금 적용 기준 <span aria-hidden="true">ⓘ</span></button><div class="method-guide ${methodGuideState.get(guideKey(k)+':helper')===true?'is-open':''}" aria-hidden="${methodGuideState.get(guideKey(k)+':helper')!==true}"><div class="guide-clip"><div class="guide-copy">현장에서 남성 성인 한 분이 운반을 도우면 추가 인력 한 명을 줄일 수 있어요(장소별 한 명까지). 차량 두 대 이상이라 별도 인력 배정이 없다면 비용은 달라지지 않을 수 있어요. 인력과 비용은 상담에서 확정합니다.</div></div></div></div><div class="helper-row"><span>남성 성인</span>${stepper(k+'.helpers.male',a.helpers.male,0,20)}</div><div class="helper-row"><span>여성 성인</span>${stepper(k+'.helpers.female',a.helpers.female,0,20)}</div></details>`}`,'location-card question-card q-'+k);}
 
 function addresses(x){
   const k=modal?.kind==='section'?editLocation:addressSide,other=k==='origin'?'destination':'origin';
@@ -351,7 +352,7 @@ function finalFull(x){
  ${sumBlock('폐기·추가 운반',extras.length?extras.map(i=>`<span class="summary-secondary">${e(D.handlingLabels[i.handling])} · ${e(i.displayName)} ${i.quantity}개</span>`).join(''):'없음',5)}
  ${sumBlock('특이사항',e(x.note)||'없음',5)}
  ${contactReady(x)?sumBlock('신청자와 현장 연락처',`<strong>${e(x.applicant.name)} · ${e(maskPhone(x.applicant.phone))}</strong><span class="summary-secondary">${x.contactSame?'현장 연락 담당자 동일':e(x.siteContact.name)+' · '+e(maskPhone(x.siteContact.phone))}</span>`,2):''}
- </div><details class="card quote-details quote-map"><summary>출발지·도착지 지도</summary>${mapPreview(x,'destination',true)}</details>${pending.length?`<details class="card quote-details"><summary>상담 시 확인할 정보 ${pending.length}종</summary>${pending.map(i=>`<div class="item-line"><div class="row-main"><strong>${e(i.displayName)} · ${i.quantity}개</strong><small>${e(D.reviewReasons(i).join(' · '))}</small></div></div>`).join('')}</details>`:''}${compare}`;
+ </div>${pending.length?`<details class="card quote-details"><summary>상담 시 확인할 정보 ${pending.length}종</summary>${pending.map(i=>`<div class="item-line"><div class="row-main"><strong>${e(i.displayName)} · ${i.quantity}개</strong><small>${e(D.reviewReasons(i).join(' · '))}</small></div></div>`).join('')}</details>`:''}${compare}`;
 }
 function contactReady(x){return !D.validateStep(x,2,catalog).length;}
 function final(x){
@@ -380,7 +381,7 @@ function previousCards(v,x){
   if(x.moveType)push('move','이사 방식',e(D.moveLabel(x.moveType)),0);
   if(x.storagePacking)push('storage-packing','보관 포장 방식',e(D.moveLabel(x.storagePacking)),0);
   if(x.dedicatedPacker!==null)push('packer','전담 인력',x.dedicatedPacker?'포함':'미포함',0);
-  for(const k of ['origin','destination'])if(before(k)&&x[k].label)out.push(addressBrief(x,k).replace('<section class="card ','<section data-flow-key="'+flowKeys[k]+'" class="card '));
+  for(const k of ['origin','destination'])if(before(k)&&x[k].label){if(k==='destination'&&before('origin'))out.push(mapPreview(x,'destination',true));out.push(addressBrief(x,k).replace('<section class="card ','<section data-flow-key="'+flowKeys[k]+'" class="card '));}
   const moves=before('inventory')?D.movingItems(x):[];
   if(before('inventory'))out.push(`<section class="card completed-question" data-flow-key="q-inventory"><div class="completed-check">${icon('check')}</div><div class="completed-value"><span>옮길 짐</span><strong>${moves.length}종 · ${D.countItems(moves)}개</strong></div>${btn('수정','back-inventory','small soft')}</section>`);
   const reviewed=before('review')?reviewFlags(x):null;
@@ -443,7 +444,8 @@ function boxIssues(x){
 }
 function cardIssues(x,view){
  switch(view){
- case 'origin':case 'destination':return addressIssues(x,view);
+ case 'origin':return addressIssues(x,view);
+ case 'destination':return [...addressIssues(x,view),...[D.addressPairIssue(x)].filter(Boolean)];
  case 'inventory':return sectionErrors(x,3);
  case 'review':{const p=reviewFlags(x);return p.conflict||p.packer||p.missing?['짐 분류와 운반 조건을 확인해 주세요.']:[]}
  case 'boxes':return boxIssues(x);
@@ -468,7 +470,7 @@ function confirmCard(view=flowView){
 }
 function sectionEditIssues(m){
  const x=m.buffer;
- return m.section===1&&d.currentStep===1?[...addressIssues(x,editLocation),...(addressSide==='destination'&&editLocation!=='origin'?addressIssues(x,'origin'):[])]:sectionErrors(x,m.section);
+ return m.section===1&&d.currentStep===1?[...addressIssues(x,editLocation),...(editLocation==='destination'?[...addressIssues(x,'origin'),...[D.addressPairIssue(x)].filter(Boolean)]:[])]:sectionErrors(x,m.section);
 }
 function itemPlan(m,direct=false){
  const result=[],problems=[];
@@ -739,13 +741,13 @@ function addressRenderSignature(a,k){
 function fieldChange(el,rerender=false){
  const path=el.dataset.bind;if(!path||el.readOnly)return;
  const obj=contextOf(el),v=el.type==='checkbox'?el.checked:el.dataset.num==='true'?(el.value===''?null:Number(el.value)):el.value;
- const locationMatch=path.match(/^(origin|destination)\.(detail|floor|floorKind)$/),k=locationMatch?.[1],before=k?addressRenderSignature(obj[k],k):null,oldFloor=k?obj[k].floor:null;
+ const locationMatch=path.match(/^(origin|destination)\.(detail|floor|floorKind)$/),k=locationMatch?.[1],before=k?addressRenderSignature(obj[k],k):null,oldFloor=k?obj[k].floor:null,pairBefore=k?D.addressPairIssue(obj):null;
  if(obj===modal&&modal.kind==='direct'&&/^candidates\.\d+\.baseId$/.test(path)){const i=Number(path.split('.')[1]),c=modal.candidates[i],b=findBase(v);c.row=b?{...initialRow(b),quantity:c.row.quantity,source:'text',originalText:c.originalText}:{...manualRow(null,c.name),quantity:c.row.quantity,originalText:c.originalText};renderModal();return;}
  if(obj===d&&path==='boxCount'&&d.currentStep===4)d.uiBoxEditing=true;
  if(obj===modal){set(obj,path,v);if(path.endsWith('.variantId')){set(obj,path.replace(/variantId$/,'spec'),'');set(obj,path.replace(/variantId$/,'duplicateMode'),'');}if(path.endsWith('.spec'))set(obj,path.replace(/spec$/,'duplicateMode'),'');}
  else change(path,v,obj,true);
  if(k){
-  if(before!==addressRenderSignature(obj[k],k)||oldFloor!==obj[k].floor&&locationMatch[2]==='detail')refreshAddress(k);
+  if(pairBefore!==D.addressPairIssue(obj)||before!==addressRenderSignature(obj[k],k)||oldFloor!==obj[k].floor&&locationMatch[2]==='detail')refreshAddress(k);
   else syncControls();
   if(rerender&&obj===d)flushDraft();
   return;
