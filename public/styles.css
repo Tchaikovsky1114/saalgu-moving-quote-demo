@@ -1116,7 +1116,8 @@ html[data-input-modality=pointer] .summary-stepper button:focus-visible{outline:
 }
 
 /* Catalog and selected-item buttons own their entire hit area, including SVG icons. */
-.catalog-row>*,.selected-edit>*{pointer-events:none;}
+button.catalog-row>*,button.selected-edit>*{pointer-events:none;}
+.inline-quantity,.inline-quantity>button,.summary-stepper,.summary-stepper>button{pointer-events:auto;touch-action:manipulation;}
 .catalog-row,.selected-edit{touch-action:manipulation;}
 
 /* Completion hierarchy: secondary entry links, informational estimate, one next action. */
@@ -1480,3 +1481,7 @@ dialog:not([data-kind="reset"])[data-motion]{transform-origin:bottom center;}
 .schedule-duration>strong{color:var(--ink);font-size:15px;font-weight:750;}
 .schedule-summary .card-action{margin-top:12px;}
 @media(max-width:350px){.schedule-summary.completed-question,.schedule-summary.question-card{padding:14px;}.schedule-leg-values{gap:3px;padding-left:12px;}.schedule-edit strong{font-size:13px;}}
+
+/* The unresolved major item is visible in its own row, without another text block. */
+.catalog-check-row.needs-confirmation>.catalog-row,.catalog-check-row.needs-confirmation>.catalog-item-none{border-color:#dfaa97;}
+.catalog-check-row.needs-confirmation>.catalog-item-none:not(.checked){color:var(--orange-dark);background:#fffaf7;}

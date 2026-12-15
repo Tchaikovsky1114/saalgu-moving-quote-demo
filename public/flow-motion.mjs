@@ -6,8 +6,11 @@ function key(n){
  if(d.flowKey)return 'flow:'+d.flowKey;
  if(n.id)return 'id:'+n.id;
  if(d.itemId)return 'item:'+d.itemId;
+ if(d.reviewId)return 'review:'+d.reviewId;
+ if(d.baseId)return 'base:'+d.baseId;
+ if(d.checkItem)return 'check:'+d.checkItem;
  if(d.bind)return 'bind:'+d.bind;
- if(d.action)return ['action',d.action,d.id,d.path,d.value,d.delta,d.location,d.section,d.op,d.kind,d.index,d.field,d.dir].join(':');
+ if(d.action)return ['action',d.action,d.id,d.path,d.value,d.delta,d.location,d.section,d.editView,d.timeField,d.op,d.kind,d.index,d.field,d.dir].join(':');
  if(n.classList.contains('editor-line'))return 'editor:'+(n.querySelector('[data-bind]')?.dataset.bind?.split('.').slice(0,2).join('.')||'');
  if(n.classList.contains('field'))return 'field:'+(n.querySelector('[data-bind]')?.dataset.bind||n.querySelector('input,select,textarea')?.id||'');
  return '';
