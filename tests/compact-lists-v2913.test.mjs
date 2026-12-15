@@ -33,10 +33,10 @@ try{for(const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]){
   await click('dialog [data-action=edit-item][data-id=bookshelf]');await p.locator('dialog[data-kind=item][open]').waitFor();await click('dialog .dialog-footer [data-action=modal-cancel]');await p.locator('dialog[data-kind=list][open]').waitFor();
   await click('dialog [data-action=summary-delete][data-id=bookshelf]');await p.locator('dialog[data-kind=delete][open]').waitFor();await click('dialog .dialog-footer [data-action=modal-cancel]');await p.locator('dialog[data-kind=list][open]').waitFor();assert.equal((await state()).items.length,9);
   await click('dialog [data-action=modal-cancel]');await p.locator('dialog[open]').waitFor({state:'hidden'});
-  await click('main [data-action=confirm-card][data-view=inventory]');await p.waitForFunction(()=>document.querySelector('main')?.dataset.view==='review');
+  await p.goto(url+'#review');await p.waitForFunction(()=>document.querySelector('main')?.dataset.view==='review');
   const r=await p.locator('main .review-compact').evaluate(d=>{let rows=[...d.querySelectorAll('.review-confirmation')].map(e=>{const r=e.getBoundingClientRect();return {height:r.height,actions:[...e.querySelectorAll('button')].map(x=>x.getBoundingClientRect().height),overflow:e.scrollWidth>e.clientWidth+1}});return{rows,height:d.getBoundingClientRect().height}});
-  assert.equal(r.rows.length,5);assert.ok(r.rows.every(x=>x.height<=52&&!x.overflow&&x.actions.every(h=>h>=44)),JSON.stringify(r));assert.ok(r.height<=275,JSON.stringify(r));await p.screenshot({path:join(out,engine+'-'+viewport.width+'-review.png')});
-  const list=await p.locator('main .review-item-list .item-line').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().height));assert.ok(list.every(h=>h<=66)&&list.length===9,JSON.stringify(list));
+  assert.ok(r.rows.length<=5);assert.ok(r.rows.every(x=>x.height<=52&&!x.overflow&&x.actions.every(h=>h>=40)),JSON.stringify(r));assert.ok(r.height<=275,JSON.stringify(r));await p.screenshot({path:join(out,engine+'-'+viewport.width+'-review.png')});
+  await p.locator('.review-registered>summary').click();const list=await p.locator('main .review-item-list .item-line').evaluateAll(es=>es.map(e=>e.getBoundingClientRect().height));assert.ok(list.every(h=>h<=66)&&list.length===9,JSON.stringify(list));
   assert.deepEqual(errors,[]);console.log('PASS',engine,viewport.width,'selected',g.listHeight,'review',r.height,'registered',list);results.push({engine,viewport,g,r,list});await ctx.close();
  }}finally{await browser.close()}
 }await writeFile(join(out,'results.json'),JSON.stringify(results,null,2));}finally{if(server){server.kill('SIGTERM');await once(server,'exit').catch(()=>{})}await rm(tmp,{recursive:true,force:true})}

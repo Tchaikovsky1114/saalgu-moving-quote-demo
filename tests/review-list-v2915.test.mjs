@@ -21,13 +21,13 @@ try{for(const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]){
   const ctx=await browser.newContext({viewport,reducedMotion:'reduce',isMobile:viewport.width<760,hasTouch:viewport.width<760,deviceScaleFactor:1}),p=await ctx.newPage(),errors=[];
   p.on('pageerror',e=>errors.push(e.message));await p.route('**/api/map-config',r=>r.fulfill({json:{provider:'kakao',appKey:null}}));await p.route('**/api/applications',r=>r.abort());await ctx.addInitScript(s=>{if(!localStorage.getItem('saalgu-demo-draft-v1'))localStorage.setItem('saalgu-demo-draft-v1',JSON.stringify(s))},seed);
   p.setDefaultTimeout(12000);await p.goto(url);await p.waitForFunction(()=>document.querySelector('main')?.dataset.view==='review');
-  const list=p.locator('main .review-item-list'),group=list.locator('[data-action=edit-review-group]');
-  assert.equal(await list.locator('.review-tap-row').count(),12);
+  await p.locator('.review-registered>summary').click();const list=p.locator('main .review-item-list'),group=list.locator('[data-action=edit-review-group]');
+  assert.equal(await list.locator('.review-tap-row').count(),11);assert.equal(await list.locator('.review-fixed-row').count(),1);
   assert.equal(await group.count(),1);assert.ok((await group.innerText()).includes('11개'));
-  assert.ok((await list.locator('.review-selected').innerText()).includes('12종 · 22개'));
+  assert.ok((await p.locator('.review-registered>summary').innerText()).includes('12종 · 22개'));
   assert.equal(await list.locator('.review-tap-row').filter({hasText:'스탠드티비'}).count(),2);
   const g=await list.evaluate(l=>({rows:[...l.querySelectorAll('.review-tap-row')].map(e=>({h:e.getBoundingClientRect().height,w:e.clientWidth,sw:e.scrollWidth,button:e.tagName,boxed:!!e.querySelector('button')})),top:l.getBoundingClientRect().top,bottom:l.getBoundingClientRect().bottom,cta:document.querySelector('main [data-action=confirm-card][data-view=review]').getBoundingClientRect().top,overflow:document.documentElement.scrollWidth>innerWidth+1}));
-  assert.ok(g.rows.every(r=>r.h>=44&&r.h<=61&&r.sw<=r.w+1&&r.button==='BUTTON'&&!r.boxed)&&g.cta>=g.bottom&&!g.overflow,JSON.stringify(g));
+  assert.ok(g.rows.every(r=>r.h>=44&&r.h<=61&&r.sw<=r.w+1&&r.button==='BUTTON'&&!r.boxed)&&g.cta<=g.top&&!g.overflow,JSON.stringify(g));
   await list.scrollIntoViewIfNeeded();await p.evaluate(()=>{const l=document.querySelector('.review-item-list');scrollBy(0,l.getBoundingClientRect().top-55)});await p.screenshot({path:join(out,engine+'-'+viewport.width+'.png')});
   await group.click();await p.locator('dialog[data-kind=list][open]').waitFor();assert.equal(await p.locator('dialog .selected-row').count(),2);
   assert.ok((await p.locator('dialog .dialog-header').innerText()).includes('총 11개'));
@@ -36,7 +36,7 @@ try{for(const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]){
   const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('saalgu-demo-draft-v1')));
   assert.equal(saved.items.length,13);assert.equal(saved.items.find(i=>i.id==='drawer-a').quantity,2);assert.equal(saved.items.find(i=>i.id==='drawer-b').quantity,10);
   await p.locator('dialog .dialog-footer [data-action=modal-cancel]').click();await p.locator('dialog[open]').waitFor({state:'hidden'});
-  assert.ok((await group.innerText()).includes('12개'));assert.ok((await list.locator('.review-selected').innerText()).includes('12종 · 23개'));
+  assert.ok((await group.innerText()).includes('12개'));assert.ok((await p.locator('.review-registered>summary').innerText()).includes('12종 · 23개'));
   await list.locator('[data-action=edit-item][data-id=manual-a]').click();await p.locator('dialog[data-kind=manual][open]').waitFor();await p.locator('dialog .dialog-footer [data-action=modal-cancel]').click();await p.locator('dialog[open]').waitFor({state:'hidden'});
   assert.deepEqual(errors,[]);console.log('PASS',engine,viewport.width,'13 records / 12 groups, 22→23 items; row heights',g.rows.map(r=>r.h));await ctx.close();
  }}finally{await browser.close()}

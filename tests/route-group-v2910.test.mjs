@@ -31,9 +31,9 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
      assert.equal(await page.locator('main [data-flow-key=q-origin] button[data-action=confirm-card],main [data-flow-key=q-destination] button[data-action=confirm-card]').count(),0);
      assert.equal(await page.locator('#footer').isHidden(),true);
      const rects=await page.locator(groupSelector).evaluateAll(es=>es.map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {key:e.dataset.flowKey,top:r.top,bottom:r.bottom,left:r.left,right:r.right,border:s.borderLeftColor,borderWidth:s.borderLeftWidth,rightBorder:s.borderRightColor,radius:s.borderRadius}}));
-     assert.deepEqual(rects.map(x=>x.key),['q-destination','q-route','q-origin']);
+     assert.deepEqual(rects.map(x=>x.key),['q-origin','q-route','q-destination']);
      const action=page.locator('main > .route-confirm-action');
-     assert.ok(await action.evaluate(e=>e.previousElementSibling?.dataset.flowKey==='q-origin'),'action follows entire group');
+     assert.ok(await action.evaluate(e=>e.previousElementSibling?.dataset.flowKey==='q-destination'),'action follows entire group');
      const actionRect=await action.evaluate(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {top:r.top,left:r.left,right:r.right,border:s.borderTopWidth,background:s.backgroundColor}});
      assert.ok(actionRect.top-rects[2].bottom>=8,'visible separation from group');
      assert.ok(Math.abs(actionRect.left-rects[2].left)<1&&Math.abs(actionRect.right-rects[2].right)<1,'aligned action outside group');

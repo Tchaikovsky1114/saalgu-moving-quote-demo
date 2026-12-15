@@ -77,8 +77,8 @@ function routeFor(points){
  if(routeCache.has(key))return routeCache.get(key);
  const promise=(async()=>{const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);try{
   const res=await fetch('/api/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({origin:coords[0],destination:coords[1]}),signal:ctl.signal});
-  if(!res.ok)throw Error('route unavailable');const r=await res.json();
-  if(!Number.isFinite(r.distanceMeters)||!Number.isFinite(r.durationSeconds)||!Array.isArray(r.geometry)||r.geometry.length<2)throw Error('route invalid');return r;
+  const r=await res.json();if(!res.ok)throw Error(res.status===429?'길찾기 요청이 많아요. 잠시 후 다시 시도해 주세요.':'자동차 길찾기를 다시 시도해 주세요.');
+  if(!Number.isFinite(r.distanceMeters)||!Number.isFinite(r.durationSeconds)||!Array.isArray(r.geometry)||r.geometry.length<2||!r.geometry.every(p=>Array.isArray(p)&&p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&p[0]>=124&&p[0]<=133&&p[1]>=32&&p[1]<=40))throw Error('route invalid');return r;
  }finally{clearTimeout(timer)}})().catch(e=>{routeCache.delete(key);throw e});
  if(routeCache.size>=32)routeCache.delete(routeCache.keys().next().value);routeCache.set(key,promise);return promise;
 }
@@ -99,9 +99,10 @@ async function mountMap(host,spec,state){
   if(!points.length){host.dataset.mapState='error';status(host,'주소의 지도 위치를 찾지 못했어요.',()=>mountMap(host,spec,state));return}
   host.replaceChildren();
   const header=routeHeader(host),distance=header.querySelector('.route-distance'),duration=header.querySelector('.route-duration');
-  const surface=document.createElement('div');surface.className='map-surface';surface.setAttribute('role','img');surface.setAttribute('aria-label',points.map(p=>(p.key==='origin'?'출발지 ':'도착지 ')+p.address).join(', '));host.append(surface);
+  const surface=document.createElement('div');surface.className='map-surface';surface.setAttribute('role','region');surface.setAttribute('aria-label',points.map(p=>(p.key==='origin'?'출발지 ':'도착지 ')+p.address).join(', '));const frame=document.createElement('div');frame.className='map-frame';frame.append(surface);host.append(frame);
   const center=new sdk.LatLng(points[0].lat,points[0].lng);
-  const map=new sdk.Map(surface,{center,level:3,draggable:false,scrollwheel:false});
+  const map=new sdk.Map(surface,{center,level:3,draggable:true,scrollwheel:true,disableDoubleClickZoom:false});
+  map.setDraggable?.(true);map.setZoomable?.(true);
   const bounds=new sdk.LatLngBounds();
   for(const p of points){
    const pos=new sdk.LatLng(p.lat,p.lng);bounds.extend(pos);
@@ -111,11 +112,19 @@ async function mountMap(host,spec,state){
   let width=surface.clientWidth,height=surface.clientHeight,resizeFrame=0;
   const centerOrBounds=()=>{if(points.length>1&&!(points[0].lat===points[1].lat&&points[0].lng===points[1].lng))map.setBounds(bounds,Math.min(36,Math.round(surface.clientHeight*.29)),24,Math.min(26,Math.round(surface.clientHeight*.16)),24);else map.setCenter(center)};
   centerOrBounds();
+  let userInteracted=false;
+  sdk.event?.addListener(map,'dragstart',()=>{userInteracted=true});
+  surface.addEventListener('touchstart',()=>{userInteracted=true},{passive:true});
+  surface.addEventListener('wheel',()=>{userInteracted=true},{passive:true});
+  const controls=document.createElement('div');controls.className='map-controls';controls.setAttribute('role','group');controls.setAttribute('aria-label','지도 조작');
+  for(const [symbol,label,action] of [['+','지도 확대',()=>{userInteracted=true;map.setLevel(Math.max(1,map.getLevel()-1));}],['−','지도 축소',()=>{userInteracted=true;map.setLevel(Math.min(14,map.getLevel()+1));}],['⟲','전체 경로 보기',()=>{userInteracted=false;map.relayout();centerOrBounds();}]]){
+   const button=document.createElement('button');button.type='button';button.textContent=symbol;button.setAttribute('aria-label',label);button.addEventListener('click',action);controls.append(button);
+  }frame.append(controls);
   if(typeof ResizeObserver!=='undefined'){
    state.resize?.disconnect();
    state.resize=new ResizeObserver(()=>{
     if(!surface.isConnected||resizeFrame)return;
-    resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;if(!surface.isConnected)return;const w=surface.clientWidth,h=surface.clientHeight;if(w===width&&h===height)return;width=w;height=h;map.relayout();centerOrBounds();});
+    resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;if(!surface.isConnected)return;const w=surface.clientWidth,h=surface.clientHeight;if(w===width&&h===height)return;width=w;height=h;map.relayout();if(!userInteracted)centerOrBounds();});
    });
    state.resize.observe(surface);
    state.dispose=()=>{state.resize.disconnect();if(resizeFrame)cancelAnimationFrame(resizeFrame)};
@@ -128,14 +137,16 @@ async function mountMap(host,spec,state){
     const route=await routeFor(points);if(!host.isConnected||mounted.get(host)!==state)return;
     const path=route.geometry.map(p=>new sdk.LatLng(p[1],p[0]));
     for(const p of path)bounds.extend(p);
-    new sdk.Polyline({map,path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.9,strokeStyle:'solid'});
-    new sdk.Polyline({map,path,strokeWeight:5,strokeColor:'#eb6139',strokeOpacity:1,strokeStyle:'solid'});
-    centerOrBounds();distance.innerHTML='<strong>'+formatDistance(route.distanceMeters)+'</strong><span> km</span>';
+    state.polylines?.forEach(line=>line.setMap(null));
+    const outline=new sdk.Polyline({path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.95,strokeStyle:'solid',zIndex:1});
+    const line=new sdk.Polyline({path,strokeWeight:5,strokeColor:'#eb6139',strokeOpacity:1,strokeStyle:'solid',zIndex:2});
+    outline.setMap(map);line.setMap(map);state.polylines=[outline,line];host.dataset.routePoints=String(path.length);
+    map.relayout();if(!userInteracted)centerOrBounds();distance.innerHTML='<strong>'+formatDistance(route.distanceMeters)+'</strong><span> km</span>';
     duration.textContent='예상 '+formatDuration(route.durationSeconds)+' · 자동차 추천 경로';
     host.dataset.routeState='ready';host.dataset.distanceMeters=String(route.distanceMeters);
-   }catch{
+   }catch(err){
     if(!host.isConnected||mounted.get(host)!==state)return;
-    distance.textContent='이동 거리 확인 불가';duration.textContent='자동차 길찾기를 다시 시도해 주세요.';host.dataset.routeState='error';
+    distance.textContent='이동 거리 확인 불가';duration.textContent=err.message?.startsWith('길찾기 요청')?err.message:'자동차 길찾기를 다시 시도해 주세요.';host.dataset.routeState='error';
     const retry=document.createElement('button');retry.type='button';retry.className='text-btn orange route-retry';retry.textContent='다시 시도';retry.addEventListener('click',draw,{once:true});links.hidden=false;links.append(retry);
    }
   };draw();
@@ -166,6 +177,6 @@ export function syncMaps(root){
   if(old?.signature===signature)continue;
   disposeMap(host,old);const state={signature,started:false};mounted.set(host,state);activeMaps.add(host);
   host.dataset.mapState='loading';host.dataset.mapPoints='0';status(host,'지도 불러오는 중…');
-  if(mapObserver)mapObserver.observe(host);else queueMap(host,state);
+  if(host.closest('main[data-view=route-review]'))queueMap(host,state);else if(mapObserver)mapObserver.observe(host);else queueMap(host,state);
  }
 }

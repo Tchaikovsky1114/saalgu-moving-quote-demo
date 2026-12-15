@@ -104,21 +104,28 @@ function safeView(v){
 }
 function setFlow(v){flowView=v;d.uiFlowView=v;d.currentStep=flowStages[v];if(v==='origin'||v==='destination'){addressSide=v;d.uiAddressSide=v;}main.dataset.view=v;}
 function writeHistory(v,replace=false){const state={saalguFlow:true,view:v,draftId:d.id,index:historyIndex};history[replace?'replaceState':'pushState'](state,'','#'+v);}
+let viewScrollTimer=0;
+function scrollViewTop(){if(document.scrollingElement)document.scrollingElement.scrollTop=0;window.scrollTo({top:0,behavior:'instant'});}
 function goView(request,{replace=false,fromHistory=false,initial=false,unchecked=false}={}){
   if(modalPopPending&&!fromHistory&&!initial){afterModal=()=>goView(request,{replace,unchecked});return;}
-  const v=unchecked?request:safeView(request);
+  const v=unchecked?request:safeView(request);if(flowView==='review'&&v==='inventory')returnReviewSnapshot=editSnapshot(d);if(v==='review'&&returnReviewSnapshot){queueEditChanges(returnReviewSnapshot,editSnapshot(d),'review');returnReviewSnapshot=null;}
   if(!initial&&v===flowView&&!fromHistory&&!replace){render();return;}
   if(flowFrame){cancelAnimationFrame(flowFrame);flowFrame=0;delete main.dataset.motionPending;}
+  clearTimeout(viewScrollTimer);const addressTransition=['origin','destination','route-review'].includes(v)&&v!==flowView;
   const before=initial?null:captureFlow(main);
+  if(addressTransition&&main.contains(document.activeElement))document.activeElement.blur();
   setFlow(v);errors=[];persist();$('#toast').classList.remove('show');
   if(!fromHistory){if(!replace)historyIndex++;writeHistory(v,replace);}
-  if(window.scrollY>1)window.scrollTo({top:0,behavior:'instant'});
-  render(false);
+  scrollViewTop();
+  render(false);if(addressTransition)scrollViewTop();
   const q=main.querySelector('.question-card')||(v==='route-review'?main.querySelector('.completed-question'):null);if(q){q.setAttribute('tabindex','-1');if(initial||fromHistory||!focusView(v,q))q.focus({preventScroll:true});}
+  if(addressTransition)scrollViewTop();
   const settle=()=>{
    flowFrame=0;delete main.dataset.motionPending;if(flowView!==v)return;
-   if(window.scrollY>1)window.scrollTo({top:0,behavior:'instant'});
-   if(before)playFlow(main,before);if(v==='quote')revealSummaryChanges();
+   scrollViewTop();
+   if(before)playFlow(main,before);
+   const shouldReset=addressTransition&&!summaryChanges.size;revealSummaryChanges();
+   if(shouldReset)viewScrollTimer=setTimeout(()=>{if(flowView===v&&!dialog.open)scrollViewTop();},260);
   };
   // Let the browser commit the new DOM before measuring destination bounds.
   // The first rAF happens before the next paint and batches all FLIP reads.
@@ -333,20 +340,27 @@ function line(i,actions=false){
  const flags=i.operations.map(o=>`<span class="tag">${D.operationLabels[o]}</span>`).join('')+(D.reviewReasons(i).length?`<span class="tag warning">확인 필요</span>`:'');
  const content=`<span class="row-main"><span class="compact-item-name"><strong>${e(i.displayName)}</strong>${flags?`<span class="tags">${flags}</span>`:''}</span>${i.dimension?`<small>${i.dimension.width}×${i.dimension.depth}×${i.dimension.height}cm · ${i.carryPeople==='3plus'?'3명 이상':i.carryPeople+'명'} 운반</small>`:''}</span><span class="qty">${i.quantity}개</span>`;
  if(!actions)return `<div class="item-line compact-item-line">${content}</div>`;
+ if(quantityOnly(i.baseId&&findBase(i.baseId)))return `<div class="item-line compact-item-line review-fixed-row" data-base-id="${e(i.baseId)}"><span class="row-main"><strong>${e(i.displayName)}</strong></span><div class="inline-quantity" role="group" aria-label="${e(i.displayName)} 수량"><button type="button" data-action="catalog-qty" data-id="${e(i.baseId)}" data-delta="-1" aria-label="${e(i.displayName)} 줄이기">${icon('minus')}</button><output aria-live="polite">${i.quantity}</output><button type="button" data-action="catalog-qty" data-id="${e(i.baseId)}" data-delta="1" aria-label="${e(i.displayName)} 늘리기" ${i.quantity>=999?'disabled':''}>${icon('plus')}</button></div></div>`;
  const grouped=i.groupIds?.length>1,attrs=grouped?`data-action="edit-review-group" data-id="${e(i.id)}" data-ids="${e(JSON.stringify(i.groupIds))}"`:`data-action="edit-item" data-id="${e(i.id)}"`;
  return `<button type="button" class="item-line compact-item-line review-tap-row" ${attrs} aria-label="${e(i.displayName)} ${i.quantity}개 수정" aria-haspopup="dialog">${content}<span class="review-row-edit" aria-hidden="true">${icon('edit')}</span></button>`;
 }
 
 function recentRows(x){return [...D.movingItems(x)].reverse();}
+function quantityOnly(b){return !!b&&b.variants.length===1&&!b.variants[0].specOptions.length;}
 function catalogRow(b,rows=[]){
   const count=D.countItems(rows);
+  if(quantityOnly(b))return `<div class="catalog-row quantity-only ${count?'selected':''}" data-base-id="${b.id}"><span class="row-icon">${icon(baseIcon[b.id])}</span><span class="row-main"><strong>${e(b.label)}</strong></span><div class="inline-quantity" role="group" aria-label="${e(b.label)} 수량"><button type="button" data-action="catalog-qty" data-id="${b.id}" data-delta="-1" aria-label="${e(b.label)} 줄이기" ${count===0?'disabled':''}>${icon('minus')}</button><output aria-live="polite">${count}</output><button type="button" data-action="catalog-qty" data-id="${b.id}" data-delta="1" aria-label="${e(b.label)} 늘리기" ${count>=999?'disabled':''}>${icon('plus')}</button></div></div>`;
   const desc=rows.length?miniSummary(rows):b.variants.length===1&&!b.variants[0].specOptions.length?'수량 선택':b.variants.length===1?'규격 · 수량':b.variants.length+'개 유형 · 세부 규격';
   return `<button type="button" class="catalog-row ${rows.length?'selected':''}" data-action="open-item" data-id="${b.id}" aria-label="${e(b.label+(rows.length?', '+count+'개 선택됨, 편집':', 추가'))}"><span class="row-icon">${icon(baseIcon[b.id])}</span><span class="row-main"><strong>${e(b.label)}</strong><small title="${e(desc)}">${e(desc)}</small></span><span class="row-action ${rows.length?'catalog-selected-action':''}" aria-hidden="true">${rows.length?`<span class="catalog-selection-pill"><span class="catalog-check">${icon('check')}</span><span class="catalog-count-label"><span class="catalog-count">${count>999?'999+':count}</span>개</span></span>`:icon('plus')}</span></button>`;
 }
 function categoryItems(category=tab){return catalog.items.filter(b=>b.category===category);}
+const commonInventoryChecks=[['washing_machine','세탁기','large_appliance'],['bed','침대','furniture']];
+function pendingInventory(x){const moves=D.movingItems(x),ids=new Set(moves.map(i=>i.baseId));return [...D.categories.filter(c=>!['none','selected'].includes(x.categoryAnswers[c])||(x.categoryAnswers[c]==='selected')!==moves.some(i=>i.category===c)).map(c=>({category:c,key:c,label:D.categoryLabels[c]})),...commonInventoryChecks.filter(([id,_,c])=>!ids.has(id)&&x.categoryAnswers[c]==='selected'&&!x.omissions[id]).map(([id,label,c])=>({category:c,key:id,label}))];}
+function inventoryPendingMarkup(x){const pending=pendingInventory(x);return pending.length?`<div class="inventory-pending" role="group" aria-label="남은 짐 확인"><span>남은 확인</span><div>${pending.map(p=>btn(e(p.label),'inventory-check','inventory-pending-link',`data-id="${p.key}" data-category="${p.category}"`)).join('')}</div></div>`:'';}
+function inventoryNextLabel(x){const next=pendingInventory(x)[0];return next?next.label+' 확인하기':'짐 입력 완료';}
 function catalogResults(x,items=categoryItems()){
   const grouped=new Map();for(const i of D.movingItems(x)){if(!grouped.has(i.baseId))grouped.set(i.baseId,[]);grouped.get(i.baseId).push(i);}
-  return `<div class="catalog-list">${items.map(b=>catalogRow(b,grouped.get(b.id))).join('')}${absenceButton(x,tab)}</div>`;
+  return `<div class="catalog-list">${items.map(b=>{const rows=grouped.get(b.id)||[],check=commonInventoryChecks.some(([id])=>id===b.id)&&!rows.length&&x.categoryAnswers[tab]!=='none';return check?`<div class="catalog-check-row" data-check-item="${b.id}">${catalogRow(b,rows)}<button type="button" role="checkbox" class="catalog-item-none ${x.omissions[b.id]?'checked':''}" aria-checked="${!!x.omissions[b.id]}" aria-label="${e(b.label)} 없음" data-action="omit" data-id="${b.id}">${x.omissions[b.id]?icon('check'):''}없음</button></div>`:catalogRow(b,rows);}).join('')}</div>`;
 }
 function absenceButton(x,c,action='category-none'){
  const checked=x.categoryAnswers[c]==='none';
@@ -367,12 +381,13 @@ function inventoryListLink(x){
 }
 function inventory(x){
  const matches=categoryItems(),counts=new Map();for(const i of D.movingItems(x))counts.set(i.category,(counts.get(i.category)||0)+1);
- return card(`<div id="catalog-controls" class="catalog-controls"><div class="tabs" role="group" aria-label="짐 분류">${D.categories.map(c=>`<button type="button" class="tab ${tab===c?'on':''}" data-action="tab" data-id="${c}" aria-pressed="${tab===c}">${D.categoryLabels[c]}${x.categoryAnswers[c]==='none'?' · 없음':counts.get(c)?' · '+counts.get(c):''}</button>`).join('')}</div></div>${manualInventory(x)}<div class="catalog-heading"><span id="catalog-section-title">${D.categoryLabels[tab]}</span>${inventoryListLink(x)}</div><div id="catalog-results">${catalogResults(x,matches)}</div><div class="quick-actions">${btn(icon('text')+' 여러 짐 글로 입력','open-direct','inventory-aux')}${btn(icon('plus')+' 목록에 없는 짐','open-manual','inventory-aux')}</div>`,'inventory-catalog')+(D.conflicts(x).length?note(`<strong>이사 방식 확인</strong>${e(D.conflicts(x).map(i=>i.displayName).join(', '))} · 반포장 또는 포장 필요`,'warning'):'');
+ return card(`<div id="catalog-controls" class="catalog-controls"><div class="tabs" role="group" aria-label="짐 분류">${D.categories.map(c=>`<button type="button" class="tab ${tab===c?'on':''}" data-action="tab" data-id="${c}" aria-pressed="${tab===c}">${D.categoryLabels[c]}${x.categoryAnswers[c]==='none'?' · 없음':counts.get(c)?' · '+counts.get(c):''}</button>`).join('')}</div></div>${inventoryPendingMarkup(x)}${manualInventory(x)}<div class="catalog-heading"><span id="catalog-section-title">${D.categoryLabels[tab]}</span><div class="catalog-heading-actions">${!counts.get(tab)?`<button type="button" role="checkbox" aria-label="${e(D.categoryLabels[tab])} 없음" aria-checked="${x.categoryAnswers[tab]==='none'}" class="category-none-compact ${x.categoryAnswers[tab]==='none'?'checked':''}" data-action="category-none" data-id="${tab}">${x.categoryAnswers[tab]==='none'?icon('check'):''}이 분류 없음</button>`:''}${inventoryListLink(x)}</div></div><div id="catalog-results">${catalogResults(x,matches)}</div><div class="quick-actions">${btn(icon('text')+' 여러 짐 글로 입력','open-direct','inventory-aux')}${btn(icon('plus')+' 목록에 없는 짐','open-manual','inventory-aux')}</div>`,'inventory-catalog')+(D.conflicts(x).length?note(`<strong>이사 방식 확인</strong>${e(D.conflicts(x).map(i=>i.displayName).join(', '))} · 반포장 또는 포장 필요`,'warning'):'');
 }
 function selectedRow(i){
  const name=e(i.displayName),id=e(i.id),pending=D.reviewReasons(i).length;
+ const fixed=quantityOnly(i.baseId&&findBase(i.baseId));
  const detail=i.dimension?`<small class="selected-detail">${i.dimension.width}×${i.dimension.depth}×${i.dimension.height}cm · ${i.carryPeople==='3plus'?'3명 이상':i.carryPeople+'명'} 운반</small>`:'';
- return `<div class="selected-row" data-item-id="${id}"><button class="selected-edit" type="button" data-action="edit-item" data-id="${id}" aria-label="${name} 규격·종류 수정"><span class="selected-icon">${icon(baseIcon[i.baseId]||'box')}</span><span class="selected-main"><span class="selected-name"><strong>${name}</strong><span class="selected-pencil">${icon('edit')}</span></span>${detail}${pending?'<span class="selected-pending">확인 필요</span>':''}</span></button><div class="selected-actions"><div class="summary-stepper" role="group" aria-label="${name} 수량"><button type="button" data-action="summary-qty" data-id="${id}" data-delta="-1" aria-label="${name} 수량 줄이기" ${i.quantity<=1?'disabled':''}>−</button><output class="mono">${i.quantity}개</output><button type="button" data-action="summary-qty" data-id="${id}" data-delta="1" aria-label="${name} 수량 늘리기" ${i.quantity>=999?'disabled':''}>+</button></div><button class="selected-delete" type="button" data-action="summary-delete" data-id="${id}" aria-label="${name} 삭제">${icon('close')}</button></div></div>`;
+ return `<div class="selected-row" data-item-id="${id}"><${fixed?'div class="selected-edit quantity-only-name"':'button class="selected-edit" type="button" data-action="edit-item" data-id="'+id+'" aria-label="'+name+' 규격·종류 수정"'}><span class="selected-icon">${icon(baseIcon[i.baseId]||'box')}</span><span class="selected-main"><span class="selected-name"><strong>${name}</strong>${fixed?'':`<span class="selected-pencil">${icon('edit')}</span>`}</span>${detail}${pending?'<span class="selected-pending">확인 필요</span>':''}</span></${fixed?'div':'button'}><div class="selected-actions"><div class="summary-stepper" role="group" aria-label="${name} 수량"><button type="button" data-action="summary-qty" data-id="${id}" data-delta="-1" aria-label="${name} 수량 줄이기" ${i.quantity<=1?'disabled':''}>−</button><output class="mono">${i.quantity}개</output><button type="button" data-action="summary-qty" data-id="${id}" data-delta="1" aria-label="${name} 수량 늘리기" ${i.quantity>=999?'disabled':''}>+</button></div><button class="selected-delete" type="button" data-action="summary-delete" data-id="${id}" aria-label="${name} 삭제">${icon('close')}</button></div></div>`;
 }
 function selectedList(x,ids=null){
  const rows=recentRows(x).filter(i=>!ids||ids.includes(i.id));
@@ -407,11 +422,11 @@ function extras(x){
  const chosen=modal?.extraTab||'',moving=D.movingItems(x),showMoving=!!modal?.extraMovingOpen;
  const groups=Object.fromEntries(extraContexts.slice(0,3).map(([k])=>[k,x.items.filter(i=>i.handling===k)]));
  const count=k=>k==='note'?(x.note.trim()?'입력됨':''):D.countItems(groups[k]);
- const rows=k=>groups[k].map(i=>`<div class="extra-item"><span class="row-main"><strong>${e(i.displayName)}</strong></span><span class="extra-item-qty">${i.quantity}개</span>${btn(i.sourceItemId?'운반으로 복구':'삭제',i.sourceItemId?'restore':'remove-extra','small soft',`data-id="${i.id}"`)}</div>`).join('');
- const fromMove=moving.length?`<div class="extra-from-moving"><button type="button" class="extra-picker" data-action="extra-moving-toggle" aria-expanded="${showMoving}" aria-controls="extra-moving-list"><span>${icon('box')} 등록한 이삿짐에서 선택</span><span class="extra-picker-icon">${icon('chevron')}</span></button><div id="extra-moving-list" ${showMoving?'':'hidden'}>${moving.map(i=>`<div class="operation-row"><span class="row-main"><strong>${e(i.displayName)}</strong><small>옮길 짐 ${i.quantity}개</small></span>${btn('1개 버리기','dispose','small outline',`data-id="${i.id}"`)}</div>`).join('')}</div></div>`:'';
+ const rows=k=>groups[k].map(i=>`<div class="extra-item"><span class="row-main"><strong>${e(i.displayName)}</strong></span><span class="extra-item-qty">${i.quantity}개</span>${btn(i.sourceItemId?'운반 복구':'삭제',i.sourceItemId?'restore':'remove-extra','extra-row-action',`data-id="${i.id}" aria-label="${e(i.displayName)} ${i.sourceItemId?'운반으로 복구':'삭제'}"`)}</div>`).join('');
+ const fromMove=moving.length?`<div class="extra-from-moving"><button type="button" class="extra-picker" data-action="extra-moving-toggle" aria-expanded="${showMoving}" aria-controls="extra-moving-list"><span>${icon('box')} 등록한 이삿짐에서 선택</span><span class="extra-picker-icon">${icon('chevron')}</span></button><div id="extra-moving-list" ${showMoving?'':'hidden'}>${moving.map(i=>`<div class="operation-row"><span class="row-main"><strong>${e(i.displayName)}</strong></span><span class="extra-item-qty">${i.quantity}개</span>${btn('1개 버리기','dispose','extra-row-action',`data-id="${i.id}" aria-label="${e(i.displayName)} 1개 버리기"`)}</div>`).join('')}</div></div>`:'';
  const block=k=>{const [,label]=extraContexts.find(([kind])=>kind===k),open=chosen===k,n=count(k),has=k==='note'?!!n:n>0;
  const body=k==='note'?`<textarea class="input" aria-label="기사님께 전달할 내용" data-bind="note" maxlength="1000" placeholder="예: 주차 공간이 좁아요.">${e(x.note)}</textarea><div class="caption note-counter" id="note-count">${x.note.length} / 1000</div>`:`<div class="extra-added-list">${rows(k)}</div>${extraAdder(k)}${k==='origin_disposal'?fromMove:''}`;
- return `<div class="extra-option ${open?'expanded':''}"><button type="button" class="extra-context-button ${open?'on':''}" data-action="extra-tab" data-id="${k}" aria-expanded="${open}" aria-controls="extra-panel-${k}"><span class="extra-option-label">${label}</span><b class="extra-value" ${has?'':'hidden'}>${has?(k==='note'?n:n+'개'):''}</b><span class="extra-toggle-icon">${icon(open?'minus':'plus')}</span></button><div class="extra-context-panel" id="extra-panel-${k}" ${open?'':'hidden'}>${body}</div></div>`;};
+ return `<div class="extra-option ${open?'expanded':''}"><button type="button" class="extra-context-button ${open?'on':''}" data-action="extra-tab" data-id="${k}" aria-expanded="${open}" aria-controls="extra-panel-${k}"><span class="extra-option-label">${label}</span><b class="extra-value" ${has?'':'hidden'}>${has?(k==='note'?n:n+'개'):''}</b><span class="extra-toggle-icon">${icon('chevron')}</span></button><div class="extra-context-panel" id="extra-panel-${k}" ${open?'':'hidden'}>${body}</div></div>`;};
  return `<div class="extra-editor"><p class="extra-intro">이삿짐 운반 외에 필요한 작업만 추가해 주세요.</p><section class="extra-location" aria-label="출발지 추가 작업"><h3><span class="extra-location-dot origin"></span>출발지 <small>지금 사는 집</small></h3>${block('origin_disposal')}</section><section class="extra-location" aria-label="도착지 추가 작업"><h3><span class="extra-location-dot destination"></span>도착지 <small>새로 이사 갈 집</small></h3><div class="extra-location-options">${block('destination_move_in')}${block('destination_disposal')}</div></section><section class="extra-location extra-note" aria-label="전달사항">${block('note')}</section></div>`;
 }
 function extraAdder(kind){const [,label,example]=extraContexts.find(([k])=>k===kind);return `<div class="extra-adder"><input class="input" id="extra-${kind}" data-unbound-input aria-label="${label} 물품명" placeholder="${example}" maxlength="100" enterkeyhint="next"><label class="extra-quantity"><span class="sr-only">수량</span><input class="input" id="extra-qty-${kind}" data-unbound-input aria-label="${label} 수량" type="number" min="1" max="999" value="1" inputmode="numeric" enterkeyhint="done"><span aria-hidden="true">개</span></label>${btn('추가','extra-add','small outline',`data-kind="${kind}" disabled`)}</div>`}
@@ -450,7 +465,7 @@ function schedule(x){
 }
 const summaryKeys={'이사 조건':'condition','이사 일정':'schedule','출발지':'origin','도착지':'destination','옮길 짐':'inventory','작업 및 잔짐':'jobs','추가 작업':'extras','기사님께 전달할 내용':'note','신청자와 현장 연락처':'contact'};
 const summaryChanges=new Set();
-let summaryHighlightTimer=0;
+let summaryHighlightTimer=0,highlightOriginView=null,returnReviewSnapshot=null;
 function summarySnapshot(x){
  const sorted=rows=>rows.map(v=>JSON.stringify(v)).sort();
  const address=a=>[a.label,a.roadAddress??'',a.jibunAddress??'',a.detail,a.floorKind,a.floor,a.floorHalf??null,a.method,a.helpers?.male??0,a.helpers?.female??0];
@@ -466,45 +481,100 @@ function summarySnapshot(x){
   note:x.note.trim(),contact:[x.applicant.name,x.applicant.phone,x.contactSame,x.contactSame===false?x.siteContact?.name:null,x.contactSame===false?x.siteContact?.phone:null]
  }).map(([k,v])=>[k,JSON.stringify(v)]));
 }
-function queueSummaryChanges(before,after){
- const a=summarySnapshot(before),b=summarySnapshot(after);
- for(const key of Object.keys(a))if(a[key]!==b[key])summaryChanges.add(key);
+// One semantic snapshot for the completed cards, quote rows and item editors.
+function editSnapshot(x){
+ const summary=summarySnapshot(x),moves=D.movingItems(x),string=v=>JSON.stringify(v),sort=rows=>rows.map(string).sort();
+ const rowShape=i=>[i.baseId??null,i.variantId??null,i.displayName,i.specification?.state??null,i.specification?.value??null,Number(i.quantity),i.dimension??null,i.carryPeople??null,[...i.operations].sort()];
+ const granular={
+  'q-size':x.sizeBand,'q-move':x.moveType,'q-storage':x.storagePacking,'q-packer':x.dedicatedPacker,
+  'q-origin':summary.origin,'q-destination':summary.destination,'q-inventory':summary.inventory,
+  'q-review':[D.categories.map(c=>x.categoryAnswers[c]),!!x.omissions.bed,!!x.omissions.washing_machine],
+  'q-boxes':[x.boxCount,D.boxPacking(x)],'q-jobs':sort(moves.filter(i=>i.operations.length).map(i=>[i.displayName,[...i.operations].sort()])),
+  'q-extra':[summary.extras,summary.note],'q-pickup':x.schedule.pickupDate,'q-pickup-time':x.schedule.pickupTime,
+  'q-delivery':[x.schedule.deliveryDate,x.moveType==='storage'?x.schedule.pickupDate:null],'q-ride':x.rideAlong,
+  'q-applicant':[x.applicant.name,x.applicant.phone,x.contactSame],'q-site':[x.contactSame,x.siteContact?.name,x.siteContact?.phone]
+ };
+ const result={...summary,...Object.fromEntries(Object.entries(granular).map(([k,v])=>[k,string(v)]))};
+ const byBase=new Map();
+ for(const i of moves){result['item:'+i.id]=string(rowShape(i));if(i.baseId){if(!byBase.has(i.baseId))byBase.set(i.baseId,[]);byBase.get(i.baseId).push(rowShape(i));}}
+ for(const [base,rows] of byBase)result['base:'+base]=string(sort(rows));
+ for(const c of D.categories)result['category:'+c]=string([x.categoryAnswers[c],reviewGroups(moves.filter(i=>i.category===c)).length]);
+ return result;
+}
+function changedEditKeys(before,after){
+ if(!before)return new Set();
+ return new Set([...new Set([...Object.keys(before),...Object.keys(after)])].filter(k=>before[k]!==after[k]));
+}
+function queueEditChanges(before,after,view=flowView){
+ const changes=changedEditKeys(before,after);
+ if(!changes.size)return;
+ if(!summaryChanges.size)highlightOriginView=view;
+ for(const key of changes)summaryChanges.add(key);
+}
+function itemHighlightRows(root,changes){
+ return [...root.querySelectorAll('.catalog-row[data-action="open-item"],.catalog-row[data-base-id],.manual-item-row,.selected-row,.review-tap-row,.review-fixed-row,.review-confirmation[data-category]')].filter(row=>{
+  if(row.classList.contains('catalog-row')||row.classList.contains('review-fixed-row'))return changes.has('base:'+(row.dataset.baseId||row.dataset.id));
+  if(row.classList.contains('review-confirmation'))return changes.has('category:'+row.dataset.category);
+  if(row.dataset.ids){try{return JSON.parse(row.dataset.ids).some(id=>changes.has('item:'+id));}catch{}}
+  return changes.has('item:'+(row.dataset.itemId||row.dataset.id));
+ });
+}
+function highlightRows(rows){
+ for(const row of rows){
+  row.removeAttribute('data-summary-highlight');void row.offsetWidth;
+  row.dataset.summaryHighlight='true';const token=Symbol();row.summaryHighlightToken=token;
+  setTimeout(()=>{if(row.summaryHighlightToken===token)row.removeAttribute('data-summary-highlight');},1000);
+ }
 }
 function revealSummaryChanges(){
- if(!summaryChanges.size||flowView!=='quote'||dialog.open||receipt)return;
+ if(!summaryChanges.size||dialog.open||receipt||modalPopPending)return;
+ // A route recheck is an intervening screen: preserve the feedback for the screen the user edited.
+ if((highlightOriginView==='quote'&&flowView!=='quote')||(flowView==='route-review'&&d.uiRouteReviewPending&&d.uiAfterRouteView&&highlightOriginView!==flowView))return;
  clearTimeout(summaryHighlightTimer);
  summaryHighlightTimer=setTimeout(()=>{
-  if(flowView!=='quote'||dialog.open||receipt)return;
-  const rows=[...main.querySelectorAll('[data-summary-key]')].filter(row=>summaryChanges.has(row.dataset.summaryKey));
-  summaryChanges.clear();if(!rows.length)return;
+  if(dialog.open||receipt||modalPopPending||!summaryChanges.size)return;
+  if((highlightOriginView==='quote'&&flowView!=='quote')||(flowView==='route-review'&&d.uiRouteReviewPending&&d.uiAfterRouteView&&highlightOriginView!==flowView))return;
+  let rows=[];
+  if(flowView==='quote')rows=[...main.querySelectorAll('[data-summary-key]')].filter(row=>summaryChanges.has(row.dataset.summaryKey));
+  else{
+   const specific=itemHighlightRows(main,summaryChanges);
+   const cards=[...main.querySelectorAll('.completed-question[data-flow-key],.question-card[data-flow-key]')].filter(row=>summaryChanges.has(row.dataset.flowKey)&&!specific.some(el=>row.contains(el)));
+   rows=[...specific,...cards];
+  }
+  summaryChanges.clear();highlightOriginView=null;if(!rows.length)return;
   const top=$('.topbar')?.getBoundingClientRect().bottom||0;
   if(!rows.some(row=>{const r=row.getBoundingClientRect();return r.bottom>top+24&&r.top<innerHeight-24;}))rows[0].scrollIntoView({block:'center',behavior:'instant'});
-  for(const row of rows){
-   row.removeAttribute('data-summary-highlight');void row.offsetWidth;
-   row.dataset.summaryHighlight='true';
-   const token=Symbol();row.summaryHighlightToken=token;
-   setTimeout(()=>{if(row.summaryHighlightToken===token)row.removeAttribute('data-summary-highlight');},1000);
-  }
+  highlightRows(rows);
  },motionReduced()?0:210);
 }
-function sumBlock(title,body,section,extra=''){return `<div class="summary-section" data-summary-key="${summaryKeys[title]||''}"><div class="summary-head"><h3>${title}</h3></div><div class="summary-value">${body}</div>${section!==undefined?`<button class="text-btn summary-edit" type="button" data-action="edit-section" data-section="${section}" ${extra} aria-label="${e(title)} 수정">수정 ${icon('chevron')}</button>`:''}</div>`}
+function highlightParentChanges(child,root){
+ const after=child.target||child.buffer||d,changes=changedEditKeys(child.highlightBefore,editSnapshot(after));
+ if(!changes.size)return;
+ const rows=itemHighlightRows(root,changes);
+ if(!rows.length&&child.kind==='address-search'&&changes.has('q-'+child.location)){
+  const card=root.querySelector('[data-action="search-address"][data-location="'+child.location+'"]')?.closest('.card');if(card)rows.push(card);
+ }
+ if(rows.length){const parent=modal;setTimeout(()=>{if(modal===parent&&dialog.open)highlightRows(rows.filter(row=>row.isConnected));},motionReduced()?0:220);}
+}
+function sumBlock(title,body,section,extra=''){return `<div class="summary-section" data-summary-key="${summaryKeys[title]||''}"><div class="summary-head"><h3>${title}</h3></div><div class="summary-value${body==='없음'?' summary-empty':''}">${body}</div>${section!==undefined?`<button class="text-btn summary-edit" type="button" data-action="edit-section" data-section="${section}" ${extra} aria-label="${e(title)} 수정">${icon('chevron')}</button>`:''}</div>`}
 function addressSummary(x,k){const a=x[k];return `<strong>${e(a.label)}</strong>${a.detail?`<span class="summary-secondary">${e(a.detail)}</span>`:''}${!D.isTransport(x)?`<span class="summary-secondary">${e(D.floorLabel(a))} · ${e(D.methodLabels[a.method])}${(a.helpers?.male||0)+(a.helpers?.female||0)?' · 도움 '+((a.helpers?.male||0)+(a.helpers?.female||0))+'명':''}</span>`:''}`}
 function finalFull(x){
  const pending=x.items.filter(i=>D.reviewReasons(i).length),p=D.basePrice(x),moves=D.movingItems(x),extras=x.items.filter(i=>i.handling!=='move'),jobs=moves.filter(i=>i.operations.length);
- const groupedMoves=reviewGroups(moves),preview=groupedMoves.slice(0,3).map(i=>e(i.displayName)+' '+i.quantity+'개').join(' · ');
+ const groupedMoves=reviewGroups(moves);
  const detailList=groupedMoves.length?`<details class="final-items"><summary>전체 ${groupedMoves.length}종 보기</summary>${groupedMoves.map(i=>line(i)).join('')}</details>`:'';
  const compare=x.moveType!=='storage'&&x.sizeBand!=='small_cargo'?`<details class="card quote-details"><summary>다른 이사 방식 비교</summary><div class="group">${D.moveTypes.filter(v=>v.id!==x.moveType&&v.id!=='storage'&&v.id!=='transport').map(v=>{let t={...x};D.setMove(t,v.id);let conflicts=D.conflicts(t);return `<div class="operation-row"><span><strong>${v.label}</strong><br><small>${conflicts.length?'운반 제한 물품 확인 필요':D.money(D.basePrice(t))+' · 예시'}</small></span>${btn('변경','compare-change','small outline',`data-id="${v.id}" ${conflicts.length?'disabled':''}`)}</div>`}).join('')}</div></details>`:'';
- return `<section class="quote-card"><div><span class="caption">예시 견적</span><h2>${p?D.money(p):'산정 전'}</h2></div>${pending.length?`<span class="quote-pending">확인 필요 ${pending.length}종 · 견적 제외</span>`:''}</section><div class="summary-card compact-summary">
- ${sumBlock('이사 조건',`${D.sizeLabel(x.sizeBand)} · ${D.moveLabel(x.moveType)}${x.moveType==='storage'?' · '+D.moveLabel(x.storagePacking):''}${x.dedicatedPacker!==null?' · 전담 인력 '+(x.dedicatedPacker?'포함':'미포함'):''}`,0)}
+ const submitCTA=x===d&&flowView==='quote'?btn(`<span>${busy?'저장 중…':'견적 신청하기'}</span>${icon('chevron')}`,'submit-quote','primary card-cta quote-apply','data-view="quote"'):'';
+ return `<section class="quote-card quote-application"><div class="quote-banner-head"><span class="caption">예시 견적</span>${pending.length?`<span class="quote-pending">확인 필요 ${pending.length}종 · 견적 제외</span>`:''}</div><div class="quote-banner-main"><h2>${p?D.money(p):'산정 전'}</h2>${submitCTA}</div>${submitCTA?'<div class="completion-hint empty quote-apply-hint" data-gate-hint role="status"></div>':''}</section><div class="summary-card compact-summary">
+ ${sumBlock('이사 조건',`<strong>${D.sizeLabel(x.sizeBand)} · ${D.moveLabel(x.moveType)}${x.moveType==='storage'?' · '+D.moveLabel(x.storagePacking):''}${x.dedicatedPacker!==null?' · 전담 인력 '+(x.dedicatedPacker?'포함':'미포함'):''}</strong>`,0)}
  ${sumBlock('이사 일정',`<strong>${x.moveType==='storage'?'맡김: ':''}${D.dateLabel(x.schedule.pickupDate)} · ${D.timeLabel(x.schedule.pickupTime)}</strong>${x.moveType==='storage'?'<span class="summary-secondary">받음: '+D.dateLabel(x.schedule.deliveryDate)+' · 보관 '+D.dayDiff(x.schedule.pickupDate,x.schedule.deliveryDate)+'일</span>':''}<span class="summary-secondary">동승 ${x.rideAlong?'있음':'없음'}</span>`,6)}
  ${sumBlock('출발지',addressSummary(x,'origin'),1,'data-location="origin"')}
  ${sumBlock('도착지',addressSummary(x,'destination'),1,'data-location="destination"')}
- ${sumBlock('옮길 짐',`<strong>${groupedMoves.length}종 · ${D.countItems(moves)}개</strong>${preview?`<span class="summary-secondary">${preview}${groupedMoves.length>3?' 외 '+(groupedMoves.length-3)+'종':''}</span>`:''}${detailList}`,3)}
+ ${sumBlock('옮길 짐',`<strong>${groupedMoves.length}종 · ${D.countItems(moves)}개</strong>${detailList}`,3)}
  ${sumBlock('작업 및 잔짐',`<strong>박스 ${x.boxCount}개 · ${D.boxPacking(x)==='mover'?'기사님 포장':'직접 포장'}</strong><span class="summary-secondary">${jobs.length?jobs.map(i=>e(i.displayName+' · '+i.operations.map(o=>D.operationLabels[o]).join(', '))).join(' · '):'별도 작업 없음'}</span>`,4)}
  ${sumBlock('추가 작업',extras.length?extras.map(i=>`<span class="summary-secondary">${e(D.handlingLabels[i.handling])} · ${e(i.displayName)} ${i.quantity}개</span>`).join(''):'없음',5)}
  ${sumBlock('기사님께 전달할 내용',e(x.note)||'없음',5)}
  ${contactReady(x)?sumBlock('신청자와 현장 연락처',`<strong>${e(x.applicant.name)} · ${e(maskPhone(x.applicant.phone))}</strong><span class="summary-secondary">${x.contactSame?'현장 연락 담당자 동일':e(x.siteContact.name)+' · '+e(maskPhone(x.siteContact.phone))}</span>`,2):''}
- ${x===d&&flowView==='quote'?actionMarkup('quote',busy?'저장 중…':'견적 신청하기','submit-quote'):''}</div>${pending.length?`<details class="card quote-details"><summary>상담 시 확인할 정보 ${pending.length}종</summary>${pending.map(i=>`<div class="item-line"><div class="row-main"><strong>${e(i.displayName)} · ${i.quantity}개</strong><small>${e(D.reviewReasons(i).join(' · '))}</small></div></div>`).join('')}</details>`:''}${compare}`;
+ </div>${pending.length?`<details class="card quote-details"><summary>상담 시 확인할 정보 ${pending.length}종</summary>${pending.map(i=>`<div class="item-line"><div class="row-main"><strong>${e(i.displayName)} · ${i.quantity}개</strong><small>${e(D.reviewReasons(i).join(' · '))}</small></div></div>`).join('')}</details>`:''}${compare}`;
 }
 function contactReady(x){return !D.validateStep(x,2,catalog).length;}
 function final(x){
@@ -547,9 +617,9 @@ function previousCards(v,x){
   if(x.moveType)push('move','이사 방식',e(D.moveLabel(x.moveType)),0);
   if(x.storagePacking)push('storage-packing','보관 포장 방식',e(D.moveLabel(x.storagePacking)),0);
   if(x.dedicatedPacker!==null)push('packer','전담 인력',x.dedicatedPacker?'포함':'미포함',0);
-  // Cards render newest-first. Insert the separate action before collecting the group, so it follows the origin card after reversal.
+  // Cards render newest-first. Insert the separate action before collecting the group, so it follows the destination card after reversal.
   if(v==='route-review')out.push(routeConfirmMarkup());
-  for(const k of ['origin','destination'])if(before(k)&&x[k].label){if(k==='destination'&&before('origin'))out.push(mapPreview(x,'destination',true)||(v==='route-review'?`<section class="route-card route-unavailable" data-flow-key="q-route"><span class="route-eyebrow">차량 이동 거리</span><strong>이동 거리 확인 불가</strong></section>`:''));let brief=addressBrief(x,k,v==='route-review');out.push(brief.replace('<section class="card ','<section data-flow-key="'+flowKeys[k]+'" class="card '));}
+  for(const k of ['destination','origin'])if(before(k)&&x[k].label){if(k==='origin'&&before('destination')&&x.destination.label)out.push(mapPreview(x,'destination',true)||(v==='route-review'?`<section class="route-card route-unavailable" data-flow-key="q-route"><span class="route-eyebrow">차량 이동 거리</span><strong>이동 거리 확인 불가</strong></section>`:''));let brief=addressBrief(x,k,v==='route-review');out.push(brief.replace('<section class="card ','<section data-flow-key="'+flowKeys[k]+'" class="card '));}
   const moves=before('inventory')?reviewGroups(recentRows(x)):[];
   if(before('inventory')&&v!=='review')out.push(`<section class="card completed-question completed-inventory" data-flow-key="q-inventory"><div class="completed-check">${icon('check')}</div><div class="completed-value"><span>옮길 짐</span><strong>${moves.length}종 · ${D.countItems(moves)}개</strong>${moves.length?`<span class="completed-meta">${e(miniSummary(moves.slice(0,3)))}${moves.length>3?' 외 '+(moves.length-3)+'종':''}</span>`:''}</div>${btn('전체 보기','open-list','small soft')}</section>`);
   const reviewed=before('review')?reviewFlags(x):null;
@@ -569,21 +639,24 @@ function contactQuestion(x,v){
  return applicantCard(x);
 }
 function reviewMissingMarkup(x){
- const moves=D.movingItems(x);
- const common=[['washing_machine','세탁기','large_appliance'],['bed','침대','furniture']].filter(([id,_,c])=>!moves.some(i=>i.baseId===id)&&x.categoryAnswers[c]==='selected');
- return `<div class="review-compact"><div class="review-unlisted"><div class="review-confirmations">${D.categories.map(c=>{const n=reviewGroups(moves.filter(i=>i.category===c)).length,status=x.categoryAnswers[c];return `<div class="review-confirmation ${status==='unanswered'?'needs-answer':'answered'}" data-category="${c}"><div class="review-info"><strong>${D.categoryLabels[c]}</strong>${n?`<small>${n}종 등록</small>`:status==='none'?'':'<small class="unanswered">미확인</small>'}</div><div class="review-actions">${btn(n?'수정':'추가','review-category-add','small outline',`data-id="${c}"`)}${n?'':absenceButton(x,c,'review-none')}</div></div>`}).join('')}</div></div>${common.length?`<div class="review-common"><h3>주요 짐 확인</h3>${common.map(([id,label])=>`<div class="review-confirmation ${x.omissions[id]?'answered':'needs-answer'}"><div class="review-info"><strong>${label}</strong>${x.omissions[id]?'':'<small class="unanswered">미확인</small>'}</div><div class="review-actions">${btn('추가','open-item','small outline',`data-id="${id}"`)}<button type="button" role="checkbox" aria-checked="${!!x.omissions[id]}" aria-label="${label} 없음" class="absence-check ${x.omissions[id]?'checked':''}" data-action="omit" data-id="${id}"><span class="absence-box">${x.omissions[id]?icon('check'):''}</span>없음</button></div></div>`).join('')}</div>`:''}</div>`;
+ const moves=D.movingItems(x),ids=new Set(moves.map(i=>i.baseId));
+ const categories=D.categories.filter(c=>x.categoryAnswers[c]==='unanswered'||(x.categoryAnswers[c]==='selected')!==moves.some(i=>i.category===c));
+ const common=[['washing_machine','세탁기','large_appliance'],['bed','침대','furniture']].filter(([id,_,c])=>!ids.has(id)&&x.categoryAnswers[c]==='selected'&&!x.omissions[id]);
+ const row=(label,actions,key)=>`<div class="review-confirmation needs-answer" data-check-key="${key}"><div class="review-info"><strong>${e(label)}</strong></div><div class="review-actions">${actions}</div></div>`;
+ const cat=categories.map(c=>row(D.categoryLabels[c]+(c==='furniture'?'가 있나요?':'이 있나요?'),btn('추가','review-category-add','small outline',`data-id="${c}"`)+absenceButton(x,c,'review-none'),c)).join('');
+ const main=common.map(([id,label])=>row(label+'도 옮기나요?',btn('추가','open-item','small outline',`data-id="${id}"`)+`<button type="button" role="checkbox" aria-checked="false" aria-label="${label} 없음" class="absence-check" data-action="omit" data-id="${id}"><span class="absence-box"></span>없음</button>`,id)).join('');
+ return `<div class="review-compact">${cat?`<div class="review-unlisted"><h3>미확인 분류</h3><div class="review-confirmations">${cat}</div></div>`:''}${main?`<div class="review-common"><h3>빠뜨리기 쉬운 짐</h3>${main}</div>`:''}</div>`;
 }
-
 function reviewChecklist(x,parts){
- const moves=reviewGroups(recentRows(x));
- const list=`<div class="review-item-list"><div class="review-selected"><strong>등록한 짐</strong><span>${moves.length}종 · ${D.countItems(moves)}개</span></div>${moves.length?moves.map(i=>line(i,true)).join(''):'<p class="review-empty">등록된 짐이 없어요.</p>'}<div class="review-back">${btn(icon('plus')+' 짐 더 추가하기','back-inventory','review-add-link')}</div></div>`;
- return card('<h2>옮길 짐 확인</h2>'+reviewMissingMarkup(x)+list+actionMarkup('review','짐 확인 완료','confirm-card',D.basePrice(x)),'question-card q-missing');
+ const moves=reviewGroups(recentRows(x)),pending=reviewFlags(x).missing;
+ const list=`<details class="review-registered"><summary><span>등록한 짐 <b>${moves.length}종 · ${D.countItems(moves)}개</b></span><span class="review-disclosure">${icon('chevron')}</span></summary><div class="review-item-list"><div class="review-selected sr-only"><strong>등록한 짐</strong><span>${moves.length}종 · ${D.countItems(moves)}개</span></div>${moves.length?moves.map(i=>line(i,true)).join(''):'<p class="review-empty">등록된 짐이 없어요.</p>'}</div></details><div class="review-back">${btn(icon('plus')+' 짐 더 추가하기','back-inventory','review-add-link')}</div>`;
+ return card(`<h2>${pending?'추가로 확인할 짐':'옮길 짐 확인 완료'}</h2>${pending?'<p class="review-guidance">아직 확인하지 않은 짐만 답해 주세요.</p>':''}`+reviewMissingMarkup(x)+actionMarkup('review','짐 확인 완료','confirm-card')+list,'question-card q-missing');
 }
 function flowBody(v,x){
   let html='',parts;
   if(['size','move','storage-packing','packer'].includes(v))html=basicQuestions(x).find(q=>q.key===flowKeys[v])?.html||'';
   else if(v==='origin'||v==='destination')html=addCardAction(addressCard(x,v,v==='origin'?'출발지':'도착지'),v,v==='origin'?'출발지 저장':'도착지 저장');
-  else if(v==='inventory')html=addCardAction(inventory(x).replace('class="card inventory-catalog"','class="card inventory-catalog question-card q-inventory"'),v,'짐 입력 완료','confirm-card',D.basePrice(x));
+  else if(v==='inventory')html=addCardAction(inventory(x).replace('class="card inventory-catalog"','class="card inventory-catalog question-card q-inventory"'),v,inventoryNextLabel(x),'confirm-card',D.basePrice(x));
   else if(v==='review'){
     parts=reviewParts(x);let unresolved=parts.conflict||parts.packer;
     html=unresolved?addCardAction(asQuestion(unresolved,parts.conflict?'q-conflict':'q-review-packer'),'review','짐 확인 완료'):reviewChecklist(x,parts);
@@ -633,7 +706,7 @@ function confirmCard(view=flowView){
  if(view==='destination'){d.uiRouteReviewPending=true;d.uiAfterRouteView='inventory';return goView('route-review');}
  if(view==='route-review'){const target=d.uiAfterRouteView||'inventory';delete d.uiAfterRouteView;d.uiRouteReviewPending=false;return goView(target);}
 
- if(view==='inventory')return goView('review');
+ if(view==='inventory'){const next=pendingInventory(d)[0];if(next)return jumpInventoryCheck(next.key,next.category);return goView(returnReviewSnapshot?'review':reviewNext(d));}
  if(view==='review')return goView(reviewNext(d));
  if(view==='boxes')return afterBoxes();
  if(view==='jobs')return goView('extras');
@@ -710,7 +783,7 @@ function syncControls(root=modal?di:main){
  }else if(!receipt){
   for(const button of main.querySelectorAll('[data-action="confirm-card"]'))gate(button,cardIssues(d,button.dataset.view),button.closest('.inventory-completion')?.querySelector('.completion-hint')||null);
   const submitButton=main.querySelector('[data-action="submit-quote"]');
-  if(submitButton)gate(submitButton,busy?['저장 중']:D.validateApplication(d,catalog),null);
+  if(submitButton)gate(submitButton,busy?['저장 중']:D.validateApplication(d,catalog),submitButton.closest('.quote-application')?.querySelector('.quote-apply-hint')||null);
   if(flowView==='boxes'&&!D.movingItems(d).length){for(const b of main.querySelectorAll('[data-action="choose"][data-path="boxCount"]'))if(JSON.parse(b.dataset.value)===0)b.disabled=true;}
  }
 }
@@ -865,7 +938,7 @@ function restoreParent(){
  const scroll=di.querySelector('.dialog-scroll');scroll.scrollTop=child.parentScroll||0;
  const row=newItemTarget(di,child.returnItemId);exposeItem(row,di);
  const trigger=(row?.matches('button')?row:row?.querySelector('[data-action="edit-item"]'))||findTrigger(child.trigger);
- if(!child.returnFocusPath||!focusBinding(di,child.returnFocusPath))trigger?.focus({preventScroll:true});transitionEditor(before);
+ if(!child.returnFocusPath||!focusBinding(di,child.returnFocusPath))trigger?.focus({preventScroll:true});transitionEditor(before);highlightParentChanges(child,di);
 }
 function openModal(m){closeSelect(false);
  if(modalClosing)return;
@@ -875,7 +948,7 @@ function openModal(m){closeSelect(false);
  // entry is being unwound. The native top layer is already closed.
  const immediateInventory=flowView==='inventory'&&!dialog.open&&!afterModal&&['item','manual','direct','list','none'].includes(m.kind);
  if(modalPopPending&&!immediateInventory){const ref=rememberTrigger(trigger),view=flowView,prior=afterModal;afterModal=()=>{prior?.();if(flowView!==view||dialog.open)return;modalTrigger=findTrigger(ref);openModal(m);};return;}
- m.trigger=rememberTrigger(trigger);m.errors=[];
+ m.trigger=rememberTrigger(trigger);m.errors=[];m.highlightBefore=editSnapshot(dialog.open?(m.target||m.buffer||d):d);
  if(dialog.open){const before=captureEditor();m.parentScroll=di.querySelector('.dialog-scroll')?.scrollTop||0;modal=m;renderModal(false);transitionEditor(before);focusNewEditor(m);return;}
  focusBefore=m.trigger;scrollBefore=window.scrollY;modal=m;for(const k of ['edit:origin','edit:destination','edit:origin:helper','edit:destination:helper'])methodGuideState.delete(k);
  dialog.dataset.backdrop='hidden';if(m.kind!=='address-search')renderModal(false);dialog.showModal();document.body.style.overflow='hidden';if(m.kind==='address-search')renderModal(false);
@@ -888,24 +961,24 @@ function openModal(m){closeSelect(false);
 let historyUnwindEpoch=0;
 function finishModalHistory(){
  if(!modalPopPending)return;
- modalPopPending=false;historyUnwindEpoch++;const fn=afterModal;afterModal=null;fn?.();
+ modalPopPending=false;historyUnwindEpoch++;const fn=afterModal;afterModal=null;fn?.();revealSummaryChanges();
  // A newly opened inventory editor did not need to wait for the old popstate.
  // Install its back-button entry only once the old entry is gone.
  if(dialog.open&&modal&&!historyModal&&!modalPopPending){history.pushState({...history.state,saalguModal:true},'',location.href);historyModal=true;}
 }
-function unwindModalHistory(epoch,attempt=0){
+function unwindModalHistory(epoch){
  if(!modalPopPending||epoch!==historyUnwindEpoch)return;
  if(!history.state?.saalguModal){finishModalHistory();return;}
- if(attempt>=20){writeHistory(flowView,true);finishModalHistory();return;}
+ // A back traversal can be pending for several seconds. Never queue another traversal.
  history.back();
- setTimeout(()=>unwindModalHistory(epoch,attempt+1),220);
+ setTimeout(()=>{if(!modalPopPending||epoch!==historyUnwindEpoch)return;if(history.state?.saalguModal)writeHistory(flowView,true);finishModalHistory();},3200);
 }
 function closeModal(commit=false){closeSelect(false);
  if(!modal||modalClosing)return;
  if(modal.parent){restoreParent();return;}
  modalClosing=true;clearNestedMotion();
  // Render the committed row, counts and footer under the still-open dialog so the return target is final.
- const child=modal;render();syncFooter();window.scrollTo({top:scrollBefore,behavior:'instant'});
+ const child=modal;queueEditChanges(child.highlightBefore,editSnapshot(d));render();syncFooter();window.scrollTo({top:scrollBefore,behavior:'instant'});
  const row=newItemTarget(main,child.returnItemId);
  if(row&&flowView==='inventory')exposeItem(row,main);
  const returnScroll=window.scrollY,returnRef=row&&flowView==='inventory'?rememberTrigger(row):focusBefore;
@@ -916,7 +989,7 @@ function closeModal(commit=false){closeSelect(false);
  window.scrollTo({top:returnScroll,behavior:'instant'});
  if(!child.returnFocusPath||!focusBinding(main,child.returnFocusPath))findTrigger(returnRef)?.focus({preventScroll:true});
  if(historyModal){historyModal=false;modalPopPending=true;unwindModalHistory(++historyUnwindEpoch);}
- else if(!modalPopPending){const fn=afterModal;afterModal=null;fn?.();}
+ else if(!modalPopPending){const fn=afterModal;afterModal=null;fn?.();revealSummaryChanges();}
 }
 function cancelModal(){
  if(!modal||modalClosing)return;
@@ -928,6 +1001,14 @@ function renderModal(preserve=true){closeSelect(false);if(!modal)return;let y=pr
 if(m.cancelConfirm){title='수정 내용을 취소할까요?';sub='';body=note('적용하지 않은 변경 내용은 저장되지 않아요.');label='변경 취소';apply='discard-modal';}
 patchMarkup(di,`<div class="dialog-header"><div><h2 id="dialog-title">${e(title)}</h2>${sub?`<p class="caption" style="margin-top:3px">${e(sub)}</p>`:''}</div><button class="icon-btn" type="button" data-action="modal-cancel" aria-label="닫기">${icon('close')}</button></div><div class="dialog-scroll">${errBlock(m.errors||[])}${body}</div>${m.kind==='time'?'':`<div class="dialog-footer ${['list','address-search','time'].includes(m.kind)?'single':''}">${['list','address-search','time'].includes(m.kind)?'':btn(m.cancelConfirm?'계속 수정':'취소',m.cancelConfirm?'continue-modal':'modal-cancel','soft')}${['modal-apply','parse-direct'].includes(apply)?'<div class="gate-hint" data-gate-hint role="status"></div>':''}${btn(label,apply,'primary')}</div>`}`);const scroll=di.querySelector('.dialog-scroll');if(Math.abs(scroll.scrollTop-y)>1)scroll.scrollTop=y;syncControls(di);syncMaps(di);if(m.kind==='address-search')mountSearch(m);if(m.kind==='item'&&oldRows?.size&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(const row of di.querySelectorAll('.editor-line'))if(!oldRows.has(row))row.animate([{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,easing:'cubic-bezier(.22,.8,.25,1)'});}}
 function updateTarget(obj){if(obj===d){itemsDirty=true;d.revision++;persist();}else D.enrich(obj);}
+function jumpInventoryCheck(key,category){if(!D.categories.includes(category))return;tab=category;refresh();const root=modal?di:main;const el=key===category?root.querySelector('#catalog-section-title'):root.querySelector('[data-check-item="'+key+'"]')||root.querySelector('[data-action=open-item][data-id="'+key+'"]');if(el){el.scrollIntoView({block:'center',behavior:'instant'});const target=el.querySelector?.('button')||root.querySelector('[data-action=category-none][data-id="'+category+'"]')||el;target.focus?.({preventScroll:true});}}
+function adjustCatalogQuantity(bid,delta){
+ const b=findBase(bid);if(!quantityOnly(b)||![-1,1].includes(delta))return;
+ const x=modal?.kind==='section'?modal.buffer:d;const rows=D.movingItems(x).filter(i=>i.baseId===bid),count=D.countItems(rows);if(count+delta<0||count+delta>999)return;
+ if(delta>0){const row=[...rows].reverse().find(i=>i.variantId===b.variants[0].id&&i.specification.state==='not_applicable');if(row)row.quantity++;else{if(x.items.length>=D.maxRows){toast('짐 목록 최대 '+D.maxRows+'행에 도달했어요.');return;}x.items.push(rowToItem(initialRow(b),b));}x.omissions[bid]=false;}
+ else{const row=rows.at(-1);if(!row)return;if(row.quantity>1)row.quantity--;else x.items=x.items.filter(i=>i.id!==row.id);}
+ updateCategory(x,b.category);updateTarget(x);refresh();
+}
 function openItem(bid,editId=null){const b=findBase(bid);let target=modal?.kind==='section'?modal.buffer:modal?.kind==='list'?modal.target:d;const existing=D.movingItems(target).filter(i=>i.baseId===bid&&(!editId||i.id===editId));const rows=existing.length?existing.map(i=>initialRow(b,i)):[initialRow(b)];const parent=dialog.open?modal:null;openModal({kind:'item',target,parent,baseId:bid,rows,editId,excluded:existing.map(i=>i.id)});}
 function openManual(i=null){let target=modal?.kind==='section'?modal.buffer:modal?.kind==='list'?modal.target:d;openModal({kind:'manual',target,parent:dialog.open?modal:null,row:manualRow(i),editId:i?.id});}
 function finishChild(){const p=modal.parent;if(p){restoreParent();}else{closeModal(true);if(flowView==='review')afterModalClosed(settleReview);}}
@@ -949,21 +1030,19 @@ function sectionErrors(x,s){const a=D.validateStep(x,s,catalog);if(s===4)a.push(
 async function submit(){if(busy)return;const errs=D.validateApplication(d,catalog);if(errs.length){const bad=[0,1,2,3,4,5,6].find(s=>sectionErrors(d,s).length);if(bad!==undefined)go(bad===2?7:bad===5?4:bad);errors=errs;render(false);window.scrollTo({top:0,behavior:'instant'});return;}busy=true;render();let payload=D.clone(d);delete payload.uiAddressSide;delete payload.uiBoxEditing;delete payload.uiFlowView;delete payload.uiAbsenceVersion;delete payload.uiPickupHour;delete payload.uiContactVersion;delete payload.uiRouteReviewPending;delete payload.uiAfterRouteView;for(const k of ['origin','destination'])delete payload[k].floorSource;D.enrich(payload);payload.status='submitted';try{const r=await fetch('/api/applications',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':d.id+'-'+d.revision},body:JSON.stringify(payload)});let data=await r.json();if(!r.ok)throw Error(data.errors?.join(' · ')||data.error||'저장에 실패했어요.');if(!data.id||!data.savedAt)throw Error('저장 결과를 확인할 수 없어요. 다시 시도해 주세요.');receipt=data;try{localStorage.removeItem(STORAGE)}catch{}errors=[];render(false);window.scrollTo({top:0,behavior:'instant'});}catch(err){errors=[String(err.message||err)+' 입력 내용은 유지했어요. 다시 시도할 수 있어요.'];render(false);window.scrollTo({top:0,behavior:'instant'});}finally{busy=false;render();}}
 function afterModalClosed(fn){if(modalPopPending||modalClosing)afterModal=fn;else fn();}
 function startNewQuote(){
- const restart=()=>{summaryChanges.clear();clearTimeout(summaryHighlightTimer);receipt=null;addressSide='origin';tab='large_appliance';errors=[];d=D.blank();persist();historyIndex=0;goView('size',{replace:true,unchecked:true});};
+ const restart=()=>{summaryChanges.clear();clearTimeout(summaryHighlightTimer);highlightOriginView=null;returnReviewSnapshot=null;receipt=null;addressSide='origin';tab='large_appliance';errors=[];d=D.blank();persist();historyIndex=0;goView('size',{replace:true,unchecked:true});};
  if(dialog.open){closeModal();afterModalClosed(restart);}else restart();
 }
 function applySection(){
  const m=modal,buf=m.buffer,err=modalIssues(m,'modal-apply');
  if(err.length){syncControls(di);return;}
- const current=flowView,section=m.section;if(current==='quote')queueSummaryChanges(d,buf);const routeIdentity=x=>JSON.stringify(['origin','destination'].map(k=>[x[k].roadAddress||x[k].jibunAddress||x[k].label,x[k].detail]));if(section===1&&flowOrder(d).indexOf(current)>flowOrder(d).indexOf('route-review')&&routeIdentity(d)!==routeIdentity(buf)){buf.uiRouteReviewPending=true;buf.uiAfterRouteView=current;}buf.currentStep=d.currentStep;d=buf;d.revision++;persist();closeModal(true);
+ const current=flowView,section=m.section;const routeIdentity=x=>JSON.stringify(['origin','destination'].map(k=>[x[k].roadAddress||x[k].jibunAddress||x[k].label,x[k].detail]));if(section===1&&flowOrder(d).indexOf(current)>flowOrder(d).indexOf('route-review')&&routeIdentity(d)!==routeIdentity(buf)){buf.uiRouteReviewPending=true;buf.uiAfterRouteView=current;}buf.currentStep=d.currentStep;d=buf;d.revision++;persist();closeModal(true);
  afterModalClosed(()=>{
    if(current==='extras'&&section===5){confirmCard('extras');return;}
    if(section===2&&['contact','site'].includes(current)){goView(d.contactSame===false&&!contactReady(d)?'site':'quote');return;}
    if(section===6&&['pickup','pickup-time','delivery','ride'].includes(current)){goView(scheduleNext(d));return;}
    const target=safeView(current);if(target!==current){goView(target);return;}
-   if(current==='review'){syncControls(main);return;}
-   if(current==='quote'){revealSummaryChanges();return;}
-   toast('수정했어요.');
+   if(current==='review')syncControls(main);revealSummaryChanges();
  });
 }
 
@@ -1017,7 +1096,11 @@ function listQuantity(id,delta){
   (controls.find(el=>Number(el.dataset.delta)===delta&&!el.disabled)||controls.find(el=>!el.disabled))?.focus({preventScroll:true});
 }
 document.addEventListener('click',ev=>{const el=ev.target.closest('.address-search-field input[readonly]');if(el)el.nextElementSibling?.click();});
-window.addEventListener('pointerdown',()=>{document.documentElement.dataset.inputModality='pointer'},{capture:true});
+const pointerModality=()=>{clearTimeout(viewScrollTimer);document.documentElement.dataset.inputModality='pointer';};
+document.documentElement.dataset.inputModality='pointer';
+for(const type of ['pointerdown','mousedown','touchstart'])window.addEventListener(type,pointerModality,{capture:true,passive:true});
+window.addEventListener('click',ev=>{if(ev.detail>0||ev.pointerType==='touch')pointerModality();},{capture:true});
+window.addEventListener('wheel',()=>clearTimeout(viewScrollTimer),{passive:true});window.addEventListener('touchmove',()=>clearTimeout(viewScrollTimer),{passive:true});
 window.addEventListener('keydown',ev=>{if(['Tab','Enter',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','Escape'].includes(ev.key))document.documentElement.dataset.inputModality='keyboard'},{capture:true});
 document.addEventListener('pointerdown',ev=>{if(!ev.target.closest('.method-info,.method-tooltip'))dismissMethodTooltips()},{capture:true});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.querySelector('.method-tooltip.is-open')){ev.preventDefault();ev.stopImmediatePropagation();dismissMethodTooltips()}},{capture:true});
@@ -1050,7 +1133,9 @@ document.addEventListener('click',ev=>{
  detailMotions.set(details,{animation,opening});
  animation.finished.then(()=>{if(detailMotions.get(details)?.animation!==animation)return;detailMotions.delete(details);details.open=opening;animation.cancel();details.style.overflow='';},()=>{});
 });
-document.addEventListener('click',async ev=>{let b=ev.target.closest('[data-action]');if(!b||b.disabled||modalClosing||b.closest('.modal-exit-ghost,.editor-motion-ghost'))return;if(!dialog.open)clearModalExit();modalTrigger=b;let a=b.dataset.action,x=modal?.kind==='section'?modal.buffer:d;const o=b.closest('#dialog')&&modal?modal.kind==='section'?modal.buffer:modal:d;const id=b.dataset.id;try{switch(a){case 'choose':{let path=b.dataset.path,v=JSON.parse(b.dataset.value);if(o===modal){set(o,path,v);if(path.endsWith('.spec'))set(o,path.replace(/spec$/,'duplicateMode'),'');renderModal();focusCommitted(di,path,o);}else{const previous=topQuestion();if(!modal){for(const el of (b.closest('.question-card')||main).querySelectorAll('[data-action="choose"]'))if(el.dataset.path===path){el.classList.toggle('on',el===b);el.setAttribute('aria-pressed',String(el===b));}}if(o===d&&path==='boxCount')delete d.uiBoxEditing;change(path,v,o,!modal);if(modal?.kind==='section'&&modal.section===2&&path==='contactSame'){replaceEditor(false);focusCommitted(di,path,o);}else if(modal?.kind==='section'&&modal.section===6&&path==='schedule.pickupDate'){modal.scheduleEditingTime=true;modal.hour=o.schedule.pickupTime?.slice(0,2)||'';replaceEditor(false);focusTarget(di.querySelector('[data-action=time-minute],[data-action=time-hour]'));}else if(!modal&&advanceChoice(path)){}else{if(o===d)flushDraft();refresh();focusCommitted(modal?di:main,path,o);}}break}case 'delta':{const previous=topQuestion();let p=b.dataset.path,n=Number(get(o,p)||0)+Number(b.dataset.delta);n=Math.min(Number(b.dataset.max),Math.max(Number(b.dataset.min),n));if(o===modal)set(o,p,n);else{if(o===d&&p==='boxCount'&&d.currentStep===4)d.uiBoxEditing=true;change(p,n,o);}refresh();revealQuestion(previous);break}case 'confirm-card':confirmCard(b.dataset.view);break;case 'submit-quote':await submit();break;case 'prev':navigatePrev();break;case 'reset':if(busy)break;if(receipt&&!b.closest('header'))startNewQuote();else openModal({kind:'reset',hasDraft:!receipt&&!!d.sizeBand});break;case 'reset-confirm':startNewQuote();break;case 'helper-info':{const key=guideKey(b.dataset.location)+':helper';methodGuideState.set(key,methodGuideState.get(key)!==true);refresh();break;}case 'search-address':{const k=b.dataset.location;openModal({kind:'address-search',parent:dialog.open?modal:null,target:x,location:k});break;}case 'method-info':{const k=b.dataset.location,key=guideKey(k),g=methodGuideState.get(key),wasOpen=g?.open&&g.method===id;dismissMethodTooltips();if(wasOpen)break;const wrap=b.closest('.method-pair'),tip=wrap.querySelector('.method-tooltip');methodGuideState.set(key,{method:id,open:true,above:false});tip.classList.remove('above');tip.classList.add('is-open');tip.setAttribute('aria-hidden','false');wrap.classList.add('tooltip-open');b.classList.add('active');b.setAttribute('aria-expanded','true');b.setAttribute('aria-describedby',tip.id);positionMethodTooltip();break;}case 'infer-floor':{const k=b.dataset.location,f=D.inferFloor(x[k].detail);if(f){applyFloor(x[k],f);updateTarget(x);refreshAddress(k);}break;}case 'example-addresses':{const k=b.dataset.location||addressSide;x[k].label=k==='origin'?'서울시청 · 서울 중구 세종대로 110':'송파구청 · 서울 송파구 올림픽로 326';Object.assign(x[k],{roadAddress:x[k].label.split(' · ')[1],jibunAddress:'',buildingName:x[k].label.split(' · ')[0],zonecode:'',buildingCode:'',addressSource:'example'});if(!D.isTransport(x)){x[k].floorKind='ground';x[k].floor='3';x[k].floorHalf=null;x[k].floorSource='example';x[k].method='elevator';}updateTarget(x);refresh();focusBinding(modal?di:main,k+'.detail');break}case 'tab':{if(tab===id)break;tab=id;refresh();const root=modal?di:main,toolbar=root.querySelector('#catalog-controls'),heading=root.querySelector('.catalog-heading:not(.manual-inventory .catalog-heading)');if(toolbar&&heading){const delta=heading.getBoundingClientRect().top-toolbar.getBoundingClientRect().bottom;if(delta<-3){const sc=modal?di.querySelector('.dialog-scroll'):window;sc.scrollBy({top:delta-5,behavior:'instant'});}}if(!motionReduced())root.querySelector('#catalog-results')?.animate([{opacity:.75},{opacity:1}],{duration:110,easing:'ease-out'});break;}case 'open-item':openItem(id);break;case 'edit-item':{let target=modal?.kind==='section'?modal.buffer:modal?.kind==='list'?modal.target:d;let i=target.items.find(r=>r.id===id);if(i?.baseId)openItem(i.baseId,id);else if(i)openManual(i);break}case 'open-manual':openManual();break;case 'open-direct':openModal({kind:'direct',parent:dialog.open?modal:null,target:x,text:'',candidates:null});break;case 'parse-direct':if(!modalIssues(modal,a).length)parseDirect();else syncControls(di);break;case 'open-list':openModal({kind:'list',parent:dialog.open?modal:null,target:x});break;case 'edit-review-group':{const ids=JSON.parse(b.dataset.ids||'[]').filter(id=>D.movingItems(x).some(i=>i.id===id));if(ids.length)openModal({kind:'list',parent:dialog.open?modal:null,target:x,groupIds:ids});break;}
+// Summary rows are navigable surfaces; disclosure controls retain their separate behavior.
+main.addEventListener('click',ev=>{const row=ev.target.closest('.compact-summary .summary-section');if(!row||ev.target.closest('button,details,a,input,textarea,select,[data-action]')||window.getSelection()?.type==='Range')return;const edit=row.querySelector('.summary-edit');if(edit){ev.stopPropagation();edit.click();}});
+document.addEventListener('click',async ev=>{let b=ev.target.closest('[data-action]');if(!b||b.disabled||modalClosing||b.closest('.modal-exit-ghost,.editor-motion-ghost'))return;if(!dialog.open)clearModalExit();modalTrigger=b;let a=b.dataset.action,x=modal?.kind==='section'?modal.buffer:d;const o=b.closest('#dialog')&&modal?modal.kind==='section'?modal.buffer:modal:d;const id=b.dataset.id;try{switch(a){case 'choose':{let path=b.dataset.path,v=JSON.parse(b.dataset.value);if(o===modal){set(o,path,v);if(path.endsWith('.spec'))set(o,path.replace(/spec$/,'duplicateMode'),'');renderModal();focusCommitted(di,path,o);}else{const previous=topQuestion();if(!modal){for(const el of (b.closest('.question-card')||main).querySelectorAll('[data-action="choose"]'))if(el.dataset.path===path){el.classList.toggle('on',el===b);el.setAttribute('aria-pressed',String(el===b));}}if(o===d&&path==='boxCount')delete d.uiBoxEditing;change(path,v,o,!modal);if(modal?.kind==='section'&&modal.section===2&&path==='contactSame'){replaceEditor(false);focusCommitted(di,path,o);}else if(modal?.kind==='section'&&modal.section===6&&path==='schedule.pickupDate'){modal.scheduleEditingTime=true;modal.hour=o.schedule.pickupTime?.slice(0,2)||'';replaceEditor(false);focusTarget(di.querySelector('[data-action=time-minute],[data-action=time-hour]'));}else if(!modal&&advanceChoice(path)){}else{if(o===d)flushDraft();refresh();focusCommitted(modal?di:main,path,o);}}break}case 'delta':{const previous=topQuestion();let p=b.dataset.path,n=Number(get(o,p)||0)+Number(b.dataset.delta);n=Math.min(Number(b.dataset.max),Math.max(Number(b.dataset.min),n));if(o===modal)set(o,p,n);else{if(o===d&&p==='boxCount'&&d.currentStep===4)d.uiBoxEditing=true;change(p,n,o);}refresh();revealQuestion(previous);break}case 'confirm-card':confirmCard(b.dataset.view);break;case 'submit-quote':await submit();break;case 'prev':navigatePrev();break;case 'reset':if(busy)break;if(receipt&&!b.closest('header'))startNewQuote();else openModal({kind:'reset',hasDraft:!receipt&&!!d.sizeBand});break;case 'reset-confirm':startNewQuote();break;case 'helper-info':{const key=guideKey(b.dataset.location)+':helper';methodGuideState.set(key,methodGuideState.get(key)!==true);refresh();break;}case 'search-address':{const k=b.dataset.location;openModal({kind:'address-search',parent:dialog.open?modal:null,target:x,location:k});break;}case 'method-info':{const k=b.dataset.location,key=guideKey(k),g=methodGuideState.get(key),wasOpen=g?.open&&g.method===id;dismissMethodTooltips();if(wasOpen)break;const wrap=b.closest('.method-pair'),tip=wrap.querySelector('.method-tooltip');methodGuideState.set(key,{method:id,open:true,above:false});tip.classList.remove('above');tip.classList.add('is-open');tip.setAttribute('aria-hidden','false');wrap.classList.add('tooltip-open');b.classList.add('active');b.setAttribute('aria-expanded','true');b.setAttribute('aria-describedby',tip.id);positionMethodTooltip();break;}case 'infer-floor':{const k=b.dataset.location,f=D.inferFloor(x[k].detail);if(f){applyFloor(x[k],f);updateTarget(x);refreshAddress(k);}break;}case 'example-addresses':{const k=b.dataset.location||addressSide;x[k].label=k==='origin'?'서울시청 · 서울 중구 세종대로 110':'송파구청 · 서울 송파구 올림픽로 326';Object.assign(x[k],{roadAddress:x[k].label.split(' · ')[1],jibunAddress:'',buildingName:x[k].label.split(' · ')[0],zonecode:'',buildingCode:'',addressSource:'example'});if(!D.isTransport(x)){x[k].floorKind='ground';x[k].floor='3';x[k].floorHalf=null;x[k].floorSource='example';x[k].method='elevator';}updateTarget(x);refresh();focusBinding(modal?di:main,k+'.detail');break}case 'tab':{if(tab===id)break;tab=id;refresh();const root=modal?di:main,toolbar=root.querySelector('#catalog-controls'),heading=root.querySelector('.catalog-heading:not(.manual-inventory .catalog-heading)');if(toolbar&&heading){const delta=heading.getBoundingClientRect().top-toolbar.getBoundingClientRect().bottom;if(delta<-3){const sc=modal?di.querySelector('.dialog-scroll'):window;sc.scrollBy({top:delta-5,behavior:'instant'});}}if(!motionReduced())root.querySelector('#catalog-results')?.animate([{opacity:.75},{opacity:1}],{duration:110,easing:'ease-out'});break;}case 'inventory-check':jumpInventoryCheck(id,b.dataset.category);break;case 'catalog-qty':adjustCatalogQuantity(id,Number(b.dataset.delta));break;case 'open-item':openItem(id);break;case 'edit-item':{let target=modal?.kind==='section'?modal.buffer:modal?.kind==='list'?modal.target:d;let i=target.items.find(r=>r.id===id);if(i?.baseId)openItem(i.baseId,id);else if(i)openManual(i);break}case 'open-manual':openManual();break;case 'open-direct':openModal({kind:'direct',parent:dialog.open?modal:null,target:x,text:'',candidates:null});break;case 'parse-direct':if(!modalIssues(modal,a).length)parseDirect();else syncControls(di);break;case 'open-list':openModal({kind:'list',parent:dialog.open?modal:null,target:x});break;case 'edit-review-group':{const ids=JSON.parse(b.dataset.ids||'[]').filter(id=>D.movingItems(x).some(i=>i.id===id));if(ids.length)openModal({kind:'list',parent:dialog.open?modal:null,target:x,groupIds:ids});break;}
 case 'summary-qty':listQuantity(id,Number(b.dataset.delta));break;
 case 'summary-delete':{const m=modal;if(m?.kind==='list'&&D.movingItems(m.target).some(i=>i.id===id))openModal({kind:'delete',parent:m,target:m.target,itemId:id});break;}
 case 'delete-confirm':{const m=modal;if(m?.kind!=='delete')break;const row=D.movingItems(m.target).find(i=>i.id===m.itemId);if(row){m.target.items=m.target.items.filter(i=>i.id!==row.id);updateCategory(m.target,row.category);updateTarget(m.target);}finishChild();break;}case 'add-editor-row':modal.rows.push(initialRow(findBase(modal.baseId)));renderModal(false);break;case 'remove-editor-row':modal.rows.splice(Number(b.dataset.index),1);renderModal();break;case 'delete-base':{let m=modal;m.target.items=m.target.items.filter(i=>!m.excluded.includes(i.id));updateCategory(m.target,findBase(m.baseId).category);updateTarget(m.target);finishChild();break}case 'delete-manual':{let m=modal;m.target.items=m.target.items.filter(i=>i.id!==m.editId);updateTarget(m.target);finishChild();break}case 'review-category-add':{if(!D.categories.includes(id))break;tab=id;if(modal?.kind==='section'){modal.section=3;renderModal(false);}else goView('inventory');break;}case 'category-none':case 'review-none':{const c=id;if(!D.categories.includes(c))break;if(x.categoryAnswers[c]==='none'){x.categoryAnswers[c]='unanswered';updateTarget(x);refresh();}else if(D.movingItems(x).some(i=>i.category===c))openModal({kind:'none',parent:dialog.open?modal:null,target:x,category:c});else{x.categoryAnswers[c]='none';updateTarget(x);refresh();}break;}case 'none-confirm':{let m=modal;m.target.items=m.target.items.filter(i=>i.category!==m.category||i.handling!=='move');m.target.categoryAnswers[m.category]='none';updateTarget(m.target);finishChild();break}case 'omit':{if(!['washing_machine','bed'].includes(id))break;x.omissions[id]=!x.omissions[id];updateTarget(x);refresh();break;}case 'operation':{let i=x.items.find(i=>i.id===id),op=b.dataset.op;if(i.operations.includes(op))i.operations=i.operations.filter(v=>v!==op);else i.operations.push(op);updateTarget(x);refresh();break}case 'back-inventory':if(modal?.kind==='section'){modal.section=3;renderModal(false);}else go(3);break;case 'extra-tab':{if(modal?.kind==='section'&&modal.section===5&&extraContexts.some(([k])=>k===id)){modal.extraTab=modal.extraTab===id?'':id;renderModal(true);}break;}case 'extra-moving-toggle':{if(modal?.kind==='section'&&modal.section===5){modal.extraMovingOpen=!modal.extraMovingOpen;renderModal(true);}break;}case 'dispose':if(x.items.length>=D.maxRows&&!x.items.some(i=>i.sourceItemId===id))return toast('짐 목록 최대 행 수에 도달했어요.');D.transferToDisposal(x,id,1);updateTarget(x);refresh();break;case 'restore':D.restoreDisposal(x,id);updateCategory(x,x.items.find(i=>i.id===id)?.category);updateTarget(x);refresh();break;case 'remove-extra':x.items=x.items.filter(i=>i.id!==id);updateTarget(x);refresh();break;case 'extra-add':{let kind=b.dataset.kind,root=b.closest('#dialog')?di:main,n=root.querySelector('#extra-'+kind).value.trim(),q=Number(root.querySelector('#extra-qty-'+kind).value);if(!n||n.length>100||!Number.isInteger(q)||q<1||q>999)return toast('물품명과 1~999개 수량을 입력해 주세요.');if(x.items.length>=D.maxRows)return toast('짐 목록 최대 행 수에 도달했어요.');x.items.push(manualToItem({...manualRow(null,n),quantity:q,unknown:true},kind));root.querySelector('#extra-'+kind).value='';root.querySelector('#extra-qty-'+kind).value='1';updateTarget(x);refresh();break}case 'open-time':{if(modal?.kind==='section'&&modal.section===6){modal.scheduleEditingTime=true;modal.hour=x.schedule.pickupTime?.slice(0,2)||'';replaceEditor(false);}else if(!modal&&D.isDate(d.schedule.pickupDate)){goView('pickup-time');}break;}case 'time-hour-change':{if(modal?.kind==='section'&&modal.section===6){modal.hour='';renderModal(false);}else if(flowView==='pickup-time'){d.uiPickupHour='';persist();render(false);}break;}case 'time-hour':{if(!timeHours.includes(id))break;if(modal?.kind==='section'&&modal.section===6){modal.hour=id;renderModal(false);di.querySelector('[data-action="time-minute"]')?.focus({preventScroll:true});}else if(!modal&&flowView==='pickup-time'){d.uiPickupHour=id;persist();render(false);window.scrollTo({top:0,behavior:'instant'});main.querySelector('[data-action="time-minute"]')?.focus({preventScroll:true});}break;}case 'time-minute':{if(!timeMinutes.includes(id))break;if(modal?.kind==='section'&&modal.section===6&&timeHours.includes(modal.hour)){change('schedule.pickupTime',modal.hour+':'+id,modal.buffer);modal.scheduleEditingTime=false;replaceEditor(false);focusTarget(di.querySelector('[data-action=choose][data-path="schedule.deliveryDate"]:not(:disabled),[data-action=choose][data-path="rideAlong"]:not(:disabled)'))||focusApply(di);}else if(!modal&&flowView==='pickup-time'&&timeHours.includes(d.uiPickupHour??d.schedule.pickupTime?.slice(0,2))){const hour=d.uiPickupHour??d.schedule.pickupTime.slice(0,2);change('schedule.pickupTime',hour+':'+id,d);delete d.uiPickupHour;goView(scheduleNext(d));}break;}case 'month':{let [y,m]=b.dataset.month.split('-').map(Number);let dt=new Date(Date.UTC(y,m-1+Number(b.dataset.dir),1));calMonths[b.dataset.field]=dt.toISOString().slice(0,7);refresh();break}case 'edit-section':{const section=Number(b.dataset.section);if(modal?.kind==='section'&&modal.section===1&&section===1){editLocation=b.dataset.location||'origin';replaceEditor(false);break;}if(section===1)editLocation=b.dataset.location||'origin';openModal({kind:'section',section,buffer:D.clone(d)});break;}case 'compare-change':{let buf=D.clone(d);D.setMove(buf,id);openModal({kind:'section',section:0,buffer:buf});break}case 'modal-apply':if(modalIssues(modal,a).length){syncControls(di);break;}if(modal.kind==='item')applyItems();else if(modal.kind==='manual')applyManual();else if(modal.kind==='direct')applyDirect();else if(modal.kind==='section')applySection();break;case 'modal-cancel':cancelModal();break;case 'discard-modal':closeModal();break;case 'continue-modal':modal.cancelConfirm=false;replaceEditor(true);break;}}catch(err){if(modal)failModal(err.message);else toast(err.message);}});

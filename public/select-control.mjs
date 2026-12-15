@@ -131,4 +131,4 @@ document.addEventListener('scroll',e=>{if(active&&!active.menu.contains(e.target
 window.addEventListener('resize',schedulePosition);
 window.visualViewport?.addEventListener('resize',schedulePosition);
 window.visualViewport?.addEventListener('scroll',schedulePosition);
-window.addEventListener('popstate',()=>closeSelect(false),true);
+// The flow controller closes selection on genuine navigation; a delayed modal popstate must not close a new editor.
