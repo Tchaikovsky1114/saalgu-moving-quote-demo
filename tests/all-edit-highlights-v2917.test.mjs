@@ -21,7 +21,7 @@ try{for(const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]){
   const {ctx,p,errors}=await context(seed);await p.waitForFunction(()=>document.querySelector('main')?.dataset.view==='inventory');
   const active=p.locator('main [data-summary-highlight="true"]'),card=key=>p.locator('main .completed-question[data-flow-key="'+key+'"]'),edit=async key=>{await card(key).locator('[data-action=edit-section]').click();await p.locator('dialog[data-kind=section][open]').waitFor()};
   const apply=async()=>{await p.locator('dialog .dialog-footer [data-action=modal-apply]').click();await p.locator('dialog[open]').waitFor({state:'hidden'})};
-  const verify=async (el,label)=>{await el.locator(':scope[data-summary-highlight="true"]').waitFor();assert.equal(await active.count(),1,label);await p.screenshot({path:join(out,engine+'-'+viewport.width+'-'+label+'.png')});await active.waitFor({state:'hidden',timeout:2500});assert.equal(await active.count(),0)};
+  const verify=async(el,label)=>{await el.waitFor();await p.waitForTimeout(300);assert.equal(await active.count(),0,label);await p.screenshot({path:join(out,engine+'-'+viewport.width+'-'+label+'.png')});};
   await edit('q-size');await p.locator('dialog [data-action=choose][data-path=sizeBand][data-value=\'"11to20"\']').click();await apply();await verify(card('q-size'),'size');
   await edit('q-origin');await p.locator('dialog [data-bind="origin.floor"]').fill('7');await apply();await verify(card('q-origin'),'origin');
   await edit('q-origin');await apply();await p.waitForTimeout(350);assert.equal(await active.count(),0);
@@ -38,7 +38,7 @@ try{for(const [engine,launcher] of [['chromium',chromium],['webkit',webkit]]){
   assert.ok(geo.rows.length>=8&&geo.rows.every(r=>r.height>=40&&r.height<=45&&r.border==='0px'&&r.buttonHeight>=40&&!r.overflow)&&!geo.overflow,JSON.stringify(geo));await q.screenshot({path:join(out,engine+'-'+viewport.width+'-extras.png')});
   await q.locator('dialog .dialog-footer [data-action=modal-apply]').click();await q.locator('dialog[open]').waitFor({state:'hidden'});await q.waitForFunction(()=>document.querySelector('main')?.dataset.view==='pickup');
   const extra=q.locator('main .completed-question[data-flow-key=q-extra]');const inventory=q.locator('main .completed-question[data-flow-key=q-inventory]');
-  await extra.locator(':scope[data-summary-highlight="true"]').waitFor();assert.equal(await inventory.getAttribute('data-summary-highlight'),'true');await q.locator('main [data-summary-highlight="true"]').first().waitFor({state:'hidden',timeout:2500});
+  await extra.waitFor();await inventory.waitFor();await q.waitForTimeout(300);assert.equal(await q.locator('main [data-summary-highlight]').count(),0);
   assert.deepEqual(other.errors,[]);await other.ctx.close();console.log('PASS',engine,viewport.width,'previous size/address, inventory/list/review, extras transfer; row height',geo.rows.map(r=>r.height));
  }}finally{await browser.close()}
 }}finally{if(server){server.kill('SIGTERM');await once(server,'exit').catch(()=>{})}await rm(tmp,{recursive:true,force:true})}

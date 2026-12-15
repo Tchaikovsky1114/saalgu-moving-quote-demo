@@ -90,7 +90,7 @@ function routeHeader(host){
 function formatDistance(m){return (m/1000).toLocaleString('ko-KR',{minimumFractionDigits:m<100000?1:0,maximumFractionDigits:1});}
 function formatDuration(s){const m=Math.max(1,Math.round(s/60));return m<60?m+'분':Math.floor(m/60)+'시간 '+m%60+'분';}
 async function mountMap(host,spec,state){
- host.dataset.mapState='loading';host.dataset.mapPoints='0';status(host,'지도 불러오는 중…');
+ host.dataset.mapState='loading';host.dataset.mapPoints='0';delete host.dataset.routeState;delete host.dataset.routePoints;delete host.dataset.distanceMeters;status(host,'지도 불러오는 중…');
  try{
   const sdk=await loadMap();
   const results=await Promise.allSettled(spec.map(async point=>({...point,...await geocode(sdk,point.address)})));
@@ -141,7 +141,7 @@ async function mountMap(host,spec,state){
     const outline=new sdk.Polyline({path,strokeWeight:8,strokeColor:'#ffffff',strokeOpacity:.95,strokeStyle:'solid',zIndex:1});
     const line=new sdk.Polyline({path,strokeWeight:5,strokeColor:'#eb6139',strokeOpacity:1,strokeStyle:'solid',zIndex:2});
     outline.setMap(map);line.setMap(map);state.polylines=[outline,line];host.dataset.routePoints=String(path.length);
-    map.relayout();if(!userInteracted)centerOrBounds();distance.innerHTML='<strong>'+formatDistance(route.distanceMeters)+'</strong><span> km</span>';
+    map.relayout();userInteracted=false;centerOrBounds();distance.innerHTML='<strong>'+formatDistance(route.distanceMeters)+'</strong><span> km</span>';
     duration.textContent='예상 '+formatDuration(route.durationSeconds)+' · 자동차 추천 경로';
     host.dataset.routeState='ready';host.dataset.distanceMeters=String(route.distanceMeters);
    }catch(err){
@@ -176,7 +176,7 @@ export function syncMaps(root){
   const signature=host.dataset.mapSpec,old=mounted.get(host);
   if(old?.signature===signature)continue;
   disposeMap(host,old);const state={signature,started:false};mounted.set(host,state);activeMaps.add(host);
-  host.dataset.mapState='loading';host.dataset.mapPoints='0';status(host,'지도 불러오는 중…');
+  host.dataset.mapState='loading';host.dataset.mapPoints='0';delete host.dataset.routeState;delete host.dataset.routePoints;delete host.dataset.distanceMeters;status(host,'지도 불러오는 중…');
   if(host.closest('main[data-view=route-review]'))queueMap(host,state);else if(mapObserver)mapObserver.observe(host);else queueMap(host,state);
  }
 }

@@ -35,15 +35,15 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   assert.equal(await plus.evaluate(e=>getComputedStyle(e).outlineStyle),'none');
  }
  const purifier=page.locator('main [data-action=open-item][data-id=water_purifier]');await purifier.tap();await page.locator('dialog[open]').waitFor();assert.equal(await page.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle),'none');await page.locator('dialog .dialog-header [data-action=modal-cancel]').tap();
- assert.ok(await page.locator('.inventory-pending').isVisible());
- await page.locator('main [data-view=inventory][data-action=confirm-card]').tap();
- assert.equal(await page.locator('[data-action=tab][data-id=large_appliance]').getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('.inventory-pending,.catalog-heading,.quick-actions').count(),0);
+ assert.equal(await page.locator('[data-action=tab][data-id=small_appliance] .category-tab-check').count(),1);
+ await page.locator('main [data-action=tab][data-id=large_appliance]').tap();
+ assert.equal(await page.locator('.catalog-list > :last-child').getAttribute('data-action'),'category-none');
  await page.locator('main [data-action=category-none][data-id=large_appliance]').tap();
  await page.locator('main [data-view=inventory][data-action=confirm-card]').tap();
+ assert.equal(await page.locator('[data-action=tab][data-id=large_appliance] .category-tab-check').count(),1);
  assert.equal(await page.locator('[data-action=tab][data-id=furniture]').getAttribute('aria-pressed'),'true');
  await page.locator('main [data-action=category-none][data-id=furniture]').tap();
- assert.equal(await page.locator('.inventory-pending').count(),0);
- assert.match(await page.locator('main [data-view=inventory][data-action=confirm-card]').innerText(),/짐 입력 완료/);
  await page.locator('main [data-view=inventory][data-action=confirm-card]').tap();
  await page.waitForFunction(()=>!['inventory','review'].includes(document.querySelector('main').dataset.view));
  await page.screenshot({path:'artifacts/v2920/'+name+'-review.png'});
