@@ -26,7 +26,7 @@ export const methodGuides={
  sky:'굴절되는 붐과 작업대를 이용해 짐을 옮기는 방식이에요. 사다리차 접근이 어려운 곳에서도 가능할 수 있지만 현장 공간과 반입구 확인이 필요해요.',
  unknown:'운반 환경을 아직 모르는 경우 선택하세요. 상담에서 건물 조건을 확인한 뒤 운반 방식과 비용을 확정합니다.'
 };
-export const handlingLabels={move:'옮길 짐',origin_disposal:'출발지에서 버릴 짐',destination_move_in:'도착지에 있는 짐 옮기기',destination_disposal:'도착지에 있는 짐 버리기'};
+export const handlingLabels={move:'옮길 짐',origin_disposal:'출발지에서 버릴 짐',destination_move_in:'도착지에서 집 안으로 옮길 짐',destination_disposal:'도착지에서 버릴 짐'};
 export const operationLabels={disassemble:'분해',assemble:'조립',detach:'분리',install:'설치'};
 export const maxRows=120;
 export const uid=()=>globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;

@@ -81,7 +81,7 @@ try{
      if(type==='general'){
       await click(p,'main .compact-extra [data-action="edit-section"]');
       const id=(await draft(p)).items.find(i=>i.variantId==='chair_3').id;
-      await click(p,'dialog [data-action="dispose"][data-id="'+id+'"]');
+      await click(p,'dialog [data-action=extra-tab][data-id=origin_disposal]');await click(p,'dialog [data-action=extra-moving-toggle]');await click(p,'dialog [data-action="dispose"][data-id="'+id+'"]');
       await click(p,'dialog [data-action=extra-tab][data-id=destination_move_in]');await p.locator('dialog #extra-destination_move_in').fill('테스트 의자');await click(p,'dialog [data-action="extra-add"][data-kind="destination_move_in"]');await click(p,'dialog [data-action=extra-tab][data-id=note]');await bind(p,'note','테스트 특이사항','dialog');await click(p,'dialog [data-action="modal-apply"]');await p.locator('dialog[open]').waitFor({state:'hidden'});
       await step(p,6);const s=await draft(p);assert.equal(s.items.filter(i=>i.variantId==='chair_3').reduce((n,i)=>n+i.quantity,0),2);assert.ok(s.items.some(i=>i.handling==='origin_disposal'&&i.variantId==='chair_3'));assert.equal(s.note,'테스트 특이사항');
      }

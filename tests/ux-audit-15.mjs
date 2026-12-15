@@ -245,7 +245,7 @@ async function run(s){
   if(f.name!=='A'){
    await click('main .compact-extra [data-action=edit-section]','폐기·추가 운반 편집');
    await snap('extras-edit');
-   if(f.name==='B'){const first=p.locator('dialog [data-action=dispose]').first();if(await first.count())await act('click',first,null,'출발지 폐기 +1');}
+   if(f.name==='B'){await click('dialog [data-action=extra-tab][data-id=origin_disposal]','출발지 요청');const picker=p.locator('dialog [data-action=extra-moving-toggle]');if(await picker.count())await picker.click();const first=p.locator('dialog [data-action=dispose]').first();if(await first.count())await act('click',first,null,'출발지 폐기 +1');}
    if(await p.locator('dialog [data-action=extra-tab]').count())await click('dialog [data-action=extra-tab][data-id=destination_move_in]','도착지 추가 탭');
    await act('fill',p.locator('dialog #extra-destination_move_in'),'테스트 수납함','도착지 추가 물품');
    await click('dialog [data-action=extra-add][data-kind=destination_move_in]','추가 운반에 등록');if(await p.locator('dialog [data-action=extra-tab]').count())await click('dialog [data-action=extra-tab][data-id=note]','특이사항 탭');await fill('note','실제 UX 조사용 합성 신청 - '+id,'dialog');

@@ -75,7 +75,7 @@ try{
     await withPage(browser,v,x,async p=>{
       await view(p,'extras');await click(p,'main .compact-extra [data-action=edit-section]');await ready(p);
       const tab=k=>click(p,'dialog [data-action=extra-tab][data-id="'+k+'"]');
-      await click(p,'dialog [data-action=dispose]');await tab('destination_move_in');
+      assert.equal(await p.locator('dialog .extra-context-panel:visible').count(),0);await tab('origin_disposal');await click(p,'dialog [data-action=extra-moving-toggle]');await click(p,'dialog [data-action=dispose]');await tab('destination_move_in');
       await p.locator('#extra-destination_move_in').fill('수납함');await tab('note');
       assert.equal(await p.locator('dialog [data-action=modal-apply]').isEnabled(),false,'pending input cannot be lost');
       await p.locator('dialog [data-bind=note]').fill('주차 공간 확인');await tab('destination_move_in');
