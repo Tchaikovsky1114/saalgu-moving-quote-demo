@@ -229,9 +229,16 @@ function focusRowNext(root,path,obj){
   if(!(Number(r[field])>=1&&Number(r[field])<=2000))return false;
   const missing=['width','depth','height'].find(k=>!(Number(r[k])>=1&&Number(r[k])<=2000));return missing?focusBinding(root,prefix+'.'+missing):focusTarget(choiceFor(root,prefix+'.carryPeople'));
  }
- if(field==='variantId'){const spec=choiceFor(root,prefix+'.spec');if(spec&&!r.spec)return focusTarget(spec);return focusBinding(root,prefix+'.quantity');}
- if(['spec','carryPeople','unknown','duplicateMode'].includes(field))return focusBinding(root,prefix+'.quantity');
- if(field==='quantity')return focusApply(root);
+ // A prefilled, valid quantity is not an unanswered field. Never open the
+ // numeric keyboard just because the preceding type/spec choice is complete.
+ const finishRow=()=>{
+  if(!Number.isInteger(Number(r.quantity))||Number(r.quantity)<1||Number(r.quantity)>999)return focusBinding(root,prefix+'.quantity');
+  const duplicate=choiceFor(root,prefix+'.duplicateMode');
+  if(duplicate&&!r.duplicateMode)return focusTarget(duplicate);
+  return focusApply(root);
+ };
+ if(field==='variantId'){const spec=choiceFor(root,prefix+'.spec');if(spec&&!r.spec)return focusTarget(spec);return finishRow();}
+ if(['spec','carryPeople','unknown','duplicateMode','quantity'].includes(field))return finishRow();
  return false;
 }
 function focusCommitted(root,path,obj){
@@ -315,7 +322,7 @@ function recentRows(x){return [...D.movingItems(x)].reverse();}
 function catalogRow(b,rows=[]){
   const count=D.countItems(rows);
   const desc=rows.length?miniSummary(rows):b.variants.length===1&&!b.variants[0].specOptions.length?'수량 선택':b.variants.length===1?'규격 · 수량':b.variants.length+'개 유형 · 세부 규격';
-  return `<button type="button" class="catalog-row ${rows.length?'selected':''}" data-action="open-item" data-id="${b.id}" aria-label="${e(b.label+(rows.length?', '+count+'개 선택됨, 편집':', 추가'))}"><span class="row-icon">${icon(baseIcon[b.id])}</span><span class="row-main"><strong>${e(b.label)}</strong><small title="${e(desc)}">${e(desc)}</small></span><span class="row-action">${rows.length?`<span class="catalog-check">${icon('check')}</span><span class="catalog-count">${count>999?'999+':count}</span>`:icon('plus')}</span></button>`;
+  return `<button type="button" class="catalog-row ${rows.length?'selected':''}" data-action="open-item" data-id="${b.id}" aria-label="${e(b.label+(rows.length?', '+count+'개 선택됨, 편집':', 추가'))}"><span class="row-icon">${icon(baseIcon[b.id])}</span><span class="row-main"><strong>${e(b.label)}</strong><small title="${e(desc)}">${e(desc)}</small></span><span class="row-action ${rows.length?'catalog-selected-action':''}" aria-hidden="true">${rows.length?`<span class="catalog-selection-pill"><span class="catalog-check">${icon('check')}</span><span class="catalog-count-label"><span class="catalog-count">${count>999?'999+':count}</span>개</span></span>`:icon('plus')}</span></button>`;
 }
 function categoryItems(category=tab){return catalog.items.filter(b=>b.category===category);}
 function catalogResults(x,items=categoryItems()){
@@ -934,6 +941,8 @@ function listQuantity(id,delta){
   (controls.find(el=>Number(el.dataset.delta)===delta&&!el.disabled)||controls.find(el=>!el.disabled))?.focus({preventScroll:true});
 }
 document.addEventListener('click',ev=>{const el=ev.target.closest('.address-search-field input[readonly]');if(el)el.nextElementSibling?.click();});
+window.addEventListener('pointerdown',()=>{document.documentElement.dataset.inputModality='pointer'},{capture:true});
+window.addEventListener('keydown',ev=>{if(['Tab','Enter',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','Escape'].includes(ev.key))document.documentElement.dataset.inputModality='keyboard'},{capture:true});
 document.addEventListener('pointerdown',ev=>{if(!ev.target.closest('.method-info,.method-tooltip'))dismissMethodTooltips()},{capture:true});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.querySelector('.method-tooltip.is-open')){ev.preventDefault();ev.stopImmediatePropagation();dismissMethodTooltips()}},{capture:true});
 window.addEventListener('resize',positionMethodTooltip);

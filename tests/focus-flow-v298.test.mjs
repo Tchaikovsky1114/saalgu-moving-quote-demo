@@ -39,11 +39,11 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
     await field('row.name').fill('스쿼트랙');await field('row.name').press('Enter');await cp('row.unknown');
     await ip.locator('dialog [data-path="row.unknown"][data-value=false]').tap();await f('row.width');
     for(const [path,v,next] of [['width','120','depth'],['depth','110','height'],['height','210',null]]){await field('row.'+path).fill(v);await field('row.'+path).press('Enter');if(next)await f('row.'+next)}
-    await cp('row.carryPeople');await ip.locator('dialog [data-path="row.carryPeople"][data-value="2"]').tap();await f('row.quantity');await field('row.quantity').press('Enter');await ip.waitForFunction(()=>document.activeElement?.dataset.action==='modal-apply');
+    await cp('row.carryPeople');await ip.locator('dialog [data-path="row.carryPeople"][data-value="2"]').tap();await ip.waitForFunction(()=>document.activeElement?.dataset.action==='modal-apply');assert.equal(await field('row.quantity').inputValue(),'1');
     await ip.locator('dialog [data-action=modal-apply]').tap();await ip.locator('dialog[open]').waitFor({state:'hidden'});
     await ip.locator('main [data-action=tab][data-id=furniture]').tap();await ip.locator('main [data-action=open-item][data-id=bed]').tap();await ip.locator('dialog[open]').waitFor();
     await chooseSelect(ip.locator('dialog [data-bind="rows.0.variantId"]'),'standard_bed');await cp('rows.0.spec');
-    console.log('PASS',name,width,'manual dimensions, carry, quantity, catalog variant -> spec');
+    console.log('PASS',name,width,'manual dimensions, carry -> apply (default quantity), catalog variant -> spec');
     await ic.close();
    }catch(e){console.log('FAIL',name,width,String(e));console.log(await p.evaluate(()=>({view:location.hash,active:document.activeElement?.outerHTML?.slice(0,250)})).catch(()=>null));process.exitCode=1;}
    finally{await c.close().catch(()=>{});}
