@@ -935,3 +935,17 @@ dialog[data-motion="nested"]{pointer-events:auto;}
 }
 
 @media(prefers-reduced-motion:reduce){.method-tooltip,.method-tooltip.above,.method-tooltip.is-open{transition:none!important;}}
+
+/* Route review: one continuous outline enclosing destination, map and origin.
+   Keep all three keyed siblings mounted; no map recreation or layout jump. */
+main[data-view=route-review] > [data-flow-key=q-destination],
+main[data-view=route-review] > [data-flow-key=q-route],
+main[data-view=route-review] > [data-flow-key=q-origin]{
+ margin-bottom:0;box-shadow:none;border:1px solid var(--orange-dark);
+}
+main[data-view=route-review] > [data-flow-key=q-destination]{border-radius:16px 16px 0 0;border-bottom:1px solid var(--line);}
+main[data-view=route-review] > [data-flow-key=q-route]{border-radius:0;border-top:0;border-bottom:1px solid var(--line);}
+main[data-view=route-review] > [data-flow-key=q-origin]{border-radius:0 0 16px 16px;border-top:0;margin-bottom:10px;}
+main[data-view=route-review] .route-inline-action{padding:7px 12px 9px;border-top:0;}
+main[data-view=route-review] .route-inline-action>.route-confirm{border-radius:10px;background:var(--orange);color:#fff;min-height:44px;}
+main[data-view=route-review] .route-inline-action>.route-confirm:disabled{background:#e3e6e9;color:#68737d;}

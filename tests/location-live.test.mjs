@@ -21,6 +21,7 @@ async function actualAddress(k,query,expected){
  const search=frame.locator('#region_name');await search.waitFor({timeout:15000});await search.fill(query);await search.press('Enter');
  const result=frame.locator('button.link_post').filter({hasText:expected}).first();await result.waitFor({timeout:15000});await result.click();
  try{await page.locator('dialog[open]').waitFor({state:'hidden',timeout:15000});}catch(e){console.log('address modal diagnostic',await page.evaluate(()=>({kind:document.querySelector('dialog').dataset.kind,motion:document.querySelector('dialog').dataset.motion,hash:location.hash,historyState:history.state,origin:JSON.parse(localStorage.getItem('saalgu-demo-draft-v1')).origin.addressSource,destination:JSON.parse(localStorage.getItem('saalgu-demo-draft-v1')).destination.addressSource})));console.log('frame body',(await frame.locator('body').innerText().catch(()=>'' )).slice(0,1200));throw e}
+ await page.waitForFunction(k=>document.activeElement?.dataset.bind===k+'.detail',k,{timeout:5000});
  const field=page.locator('main [data-bind="'+k+'.label"]');
  assert.ok((await field.inputValue()).includes(expected));assert.ok(await field.evaluate(e=>e.readOnly));
  const meta=await page.evaluate(k=>{const a=JSON.parse(localStorage.getItem('saalgu-demo-draft-v1'))[k];return {roadAddress:a.roadAddress,zonecode:a.zonecode,addressSource:a.addressSource}},k);
