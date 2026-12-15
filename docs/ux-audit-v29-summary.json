@@ -1,0 +1,1560 @@
+{
+  "date": "2026-12-15 KST",
+  "version": "2.9.0",
+  "deployment": "127c9078-bb92-4909-be7b-cb2fd19eb83e",
+  "browser": "Chrome 158.0.8127.109 (headless)",
+  "aggregate": {
+    "total": 15,
+    "pass": 15,
+    "unique": 15,
+    "http201": 15,
+    "actions": 993,
+    "review": 10,
+    "addr": 30,
+    "covered": 0,
+    "timeGrid": 15,
+    "timeList": 0,
+    "offscreenPage": 56,
+    "offscreenDialog": 9,
+    "offscreenOptions": 0,
+    "errors": 0,
+    "network": 0,
+    "postcode": 30,
+    "mapReady": 30,
+    "longTasks": 10,
+    "maxLong": 100,
+    "slowActions": 6,
+    "maxAction": 617,
+    "timeMean": 1544,
+    "overflow": 0
+  },
+  "remainingPageActionsByStep": {
+    "origin": 12,
+    "destination": 4,
+    "inventory": 30,
+    "contact": 5,
+    "quote": 5
+  },
+  "cases": [
+    {
+      "id": 1,
+      "type": "general",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 36,
+        "clicks": 25,
+        "fills": 9,
+        "offscreenPage": 0,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1417
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1322
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 161,
+            "y": 786,
+            "w": 213,
+            "h": 48,
+            "bottom": 834
+          },
+          "footer": {
+            "x": 0,
+            "y": 753,
+            "w": 390,
+            "h": 91,
+            "bottom": 844
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 161,
+            "y": 786,
+            "w": 213,
+            "h": 48,
+            "bottom": 834
+          },
+          "footer": {
+            "x": 0,
+            "y": 753,
+            "w": 390,
+            "h": 91,
+            "bottom": 844
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 1,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 2,
+      "type": "general",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 80,
+        "clicks": 65,
+        "fills": 12,
+        "offscreenPage": 7,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1290
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1368
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 133,
+            "y": 510,
+            "w": 175,
+            "h": 48,
+            "bottom": 558
+          },
+          "footer": {
+            "x": 0,
+            "y": 477,
+            "w": 320,
+            "h": 91,
+            "bottom": 568
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 503
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 133,
+            "y": 510,
+            "w": 175,
+            "h": 48,
+            "bottom": 558
+          },
+          "footer": {
+            "x": 0,
+            "y": 477,
+            "w": 320,
+            "h": 91,
+            "bottom": 568
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 296
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 0,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 3,
+      "type": "general",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 84,
+        "clicks": 57,
+        "fills": 22,
+        "offscreenPage": 5,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1369
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1743
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 417,
+            "y": 742,
+            "w": 427,
+            "h": 48,
+            "bottom": 790
+          },
+          "footer": {
+            "x": 0,
+            "y": 709,
+            "w": 1280,
+            "h": 91,
+            "bottom": 800
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 417,
+            "y": 742,
+            "w": 427,
+            "h": 48,
+            "bottom": 790
+          },
+          "footer": {
+            "x": 0,
+            "y": 709,
+            "w": 1280,
+            "h": 91,
+            "bottom": 800
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 1,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        50
+      ]
+    },
+    {
+      "id": 4,
+      "type": "half_packing",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 35,
+        "clicks": 27,
+        "fills": 6,
+        "offscreenPage": 0,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1563
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1692
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 161,
+            "y": 786,
+            "w": 213,
+            "h": 48,
+            "bottom": 834
+          },
+          "footer": {
+            "x": 0,
+            "y": 753,
+            "w": 390,
+            "h": 91,
+            "bottom": 844
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 161,
+            "y": 786,
+            "w": 213,
+            "h": 48,
+            "bottom": 834
+          },
+          "footer": {
+            "x": 0,
+            "y": 753,
+            "w": 390,
+            "h": 91,
+            "bottom": 844
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 1,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        54
+      ]
+    },
+    {
+      "id": 5,
+      "type": "half_packing",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 80,
+        "clicks": 65,
+        "fills": 12,
+        "offscreenPage": 7,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 1,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1426
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1298
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 133,
+            "y": 510,
+            "w": 175,
+            "h": 48,
+            "bottom": 558
+          },
+          "footer": {
+            "x": 0,
+            "y": 477,
+            "w": 320,
+            "h": 91,
+            "bottom": 568
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 528
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 133,
+            "y": 510,
+            "w": 175,
+            "h": 48,
+            "bottom": 558
+          },
+          "footer": {
+            "x": 0,
+            "y": 477,
+            "w": 320,
+            "h": 91,
+            "bottom": 568
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 296
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 0,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        51
+      ]
+    },
+    {
+      "id": 6,
+      "type": "half_packing",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 84,
+        "clicks": 57,
+        "fills": 22,
+        "offscreenPage": 5,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1637
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1293
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 417,
+            "y": 742,
+            "w": 427,
+            "h": 48,
+            "bottom": 790
+          },
+          "footer": {
+            "x": 0,
+            "y": 709,
+            "w": 1280,
+            "h": 91,
+            "bottom": 800
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 417,
+            "y": 742,
+            "w": 427,
+            "h": 48,
+            "bottom": 790
+          },
+          "footer": {
+            "x": 0,
+            "y": 709,
+            "w": 1280,
+            "h": 91,
+            "bottom": 800
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 1,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 7,
+      "type": "packing",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 37,
+        "clicks": 29,
+        "fills": 6,
+        "offscreenPage": 0,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1497
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1641
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 161,
+            "y": 786,
+            "w": 213,
+            "h": 48,
+            "bottom": 834
+          },
+          "footer": {
+            "x": 0,
+            "y": 753,
+            "w": 390,
+            "h": 91,
+            "bottom": 844
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 161,
+            "y": 786,
+            "w": 213,
+            "h": 48,
+            "bottom": 834
+          },
+          "footer": {
+            "x": 0,
+            "y": 753,
+            "w": 390,
+            "h": 91,
+            "bottom": 844
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 1,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        100
+      ]
+    },
+    {
+      "id": 8,
+      "type": "packing",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 81,
+        "clicks": 66,
+        "fills": 12,
+        "offscreenPage": 7,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1686
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1924
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 133,
+            "y": 510,
+            "w": 175,
+            "h": 48,
+            "bottom": 558
+          },
+          "footer": {
+            "x": 0,
+            "y": 477,
+            "w": 320,
+            "h": 91,
+            "bottom": 568
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 503
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 133,
+            "y": 510,
+            "w": 175,
+            "h": 48,
+            "bottom": 558
+          },
+          "footer": {
+            "x": 0,
+            "y": 477,
+            "w": 320,
+            "h": 91,
+            "bottom": 568
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 296
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 0,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        59
+      ]
+    },
+    {
+      "id": 9,
+      "type": "packing",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 85,
+        "clicks": 58,
+        "fills": 22,
+        "offscreenPage": 5,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1395
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1390
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 417,
+            "y": 742,
+            "w": 427,
+            "h": 48,
+            "bottom": 790
+          },
+          "footer": {
+            "x": 0,
+            "y": 709,
+            "w": 1280,
+            "h": 91,
+            "bottom": 800
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 417,
+            "y": 742,
+            "w": 427,
+            "h": 48,
+            "bottom": 790
+          },
+          "footer": {
+            "x": 0,
+            "y": 709,
+            "w": 1280,
+            "h": 91,
+            "bottom": 800
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 1,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        52
+      ]
+    },
+    {
+      "id": 10,
+      "type": "transport",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 34,
+        "clicks": 24,
+        "fills": 8,
+        "offscreenPage": 0,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1400
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1305
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 161,
+            "y": 786,
+            "w": 213,
+            "h": 48,
+            "bottom": 834
+          },
+          "footer": {
+            "x": 0,
+            "y": 753,
+            "w": 390,
+            "h": 91,
+            "bottom": 844
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 161,
+            "y": 786,
+            "w": 213,
+            "h": 48,
+            "bottom": 834
+          },
+          "footer": {
+            "x": 0,
+            "y": 753,
+            "w": 390,
+            "h": 91,
+            "bottom": 844
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 1,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        54
+      ]
+    },
+    {
+      "id": 11,
+      "type": "transport",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 73,
+        "clicks": 59,
+        "fills": 12,
+        "offscreenPage": 3,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 1,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1665
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1770
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 133,
+            "y": 510,
+            "w": 175,
+            "h": 48,
+            "bottom": 558
+          },
+          "footer": {
+            "x": 0,
+            "y": 477,
+            "w": 320,
+            "h": 91,
+            "bottom": 568
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 133,
+            "y": 510,
+            "w": 175,
+            "h": 48,
+            "bottom": 558
+          },
+          "footer": {
+            "x": 0,
+            "y": 477,
+            "w": 320,
+            "h": 91,
+            "bottom": 568
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 0,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        58
+      ]
+    },
+    {
+      "id": 12,
+      "type": "transport",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 78,
+        "clicks": 54,
+        "fills": 20,
+        "offscreenPage": 5,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 1,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1625
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1570
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 417,
+            "y": 742,
+            "w": 427,
+            "h": 48,
+            "bottom": 790
+          },
+          "footer": {
+            "x": 0,
+            "y": 709,
+            "w": 1280,
+            "h": 91,
+            "bottom": 800
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 417,
+            "y": 742,
+            "w": 427,
+            "h": 48,
+            "bottom": 790
+          },
+          "footer": {
+            "x": 0,
+            "y": 709,
+            "w": 1280,
+            "h": 91,
+            "bottom": 800
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 1,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        60
+      ]
+    },
+    {
+      "id": 13,
+      "type": "storage",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 37,
+        "clicks": 29,
+        "fills": 6,
+        "offscreenPage": 0,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1475
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1380
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 161,
+            "y": 786,
+            "w": 213,
+            "h": 48,
+            "bottom": 834
+          },
+          "footer": {
+            "x": 0,
+            "y": 753,
+            "w": 390,
+            "h": 91,
+            "bottom": 844
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 844,
+          "cta": {
+            "x": 161,
+            "y": 786,
+            "w": 213,
+            "h": 48,
+            "bottom": 834
+          },
+          "footer": {
+            "x": 0,
+            "y": 753,
+            "w": 390,
+            "h": 91,
+            "bottom": 844
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 1,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    },
+    {
+      "id": 14,
+      "type": "storage",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 82,
+        "clicks": 67,
+        "fills": 12,
+        "offscreenPage": 7,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 2,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1813
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1892
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 133,
+            "y": 510,
+            "w": 175,
+            "h": 48,
+            "bottom": 558
+          },
+          "footer": {
+            "x": 0,
+            "y": 477,
+            "w": 320,
+            "h": 91,
+            "bottom": 568
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 532
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 568,
+          "cta": {
+            "x": 133,
+            "y": 510,
+            "w": 175,
+            "h": 48,
+            "bottom": 558
+          },
+          "footer": {
+            "x": 0,
+            "y": 477,
+            "w": 320,
+            "h": 91,
+            "bottom": 568
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 296
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 0,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": [
+        52
+      ]
+    },
+    {
+      "id": 15,
+      "type": "storage",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "httpStatus": 201,
+      "receiptReturned": true,
+      "metrics": {
+        "actions": 87,
+        "clicks": 60,
+        "fills": 22,
+        "offscreenPage": 5,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 1,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "addressLookups": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "ms": 1759
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "ms": 1717
+        }
+      ],
+      "mapStates": [
+        {
+          "k": "origin",
+          "state": "ready",
+          "markers": "1"
+        },
+        {
+          "k": "destination",
+          "state": "ready",
+          "markers": "2"
+        }
+      ],
+      "addressCTA": [
+        {
+          "name": "origin-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 417,
+            "y": 742,
+            "w": 427,
+            "h": 48,
+            "bottom": 790
+          },
+          "footer": {
+            "x": 0,
+            "y": 709,
+            "w": 1280,
+            "h": 91,
+            "bottom": 800
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        },
+        {
+          "name": "destination-complete",
+          "viewportHeight": 800,
+          "cta": {
+            "x": 417,
+            "y": 742,
+            "w": 427,
+            "h": 48,
+            "bottom": 790
+          },
+          "footer": {
+            "x": 0,
+            "y": 709,
+            "w": 1280,
+            "h": 91,
+            "bottom": 800
+          },
+          "ctaInFooter": true,
+          "ctaDisabled": false,
+          "scrollY": 0
+        }
+      ],
+      "timeGrid": {
+        "step": "schedule",
+        "name": "시·분 그리드",
+        "choices": 21,
+        "allVisible": true
+      },
+      "reviewActions": 1,
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "longTasks": []
+    }
+  ]
+}

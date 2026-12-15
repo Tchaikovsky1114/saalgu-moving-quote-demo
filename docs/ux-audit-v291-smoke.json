@@ -1,0 +1,148 @@
+{
+  "version": "2.9.1",
+  "deployment": "ddb79c3f-12c2-4ba0-aaf5-55d1287cba47",
+  "readOnly": true,
+  "browser": "Chrome 158.0.8127.109 (headless)",
+  "priorV29SameCases": {
+    "offscreenPage": 12,
+    "offscreenDialog": 1
+  },
+  "cases": [
+    {
+      "id": 1,
+      "type": "general",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pass": true,
+      "readOnly": true,
+      "receiptReturned": false,
+      "metrics": {
+        "actions": 35,
+        "clicks": 24,
+        "fills": 9,
+        "offscreenPage": 0,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "addressSources": [
+        "postcode",
+        "postcode"
+      ],
+      "mapStates": [
+        "ready",
+        "ready"
+      ],
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "remainingPageActions": []
+    },
+    {
+      "id": 2,
+      "type": "general",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "pass": true,
+      "readOnly": true,
+      "receiptReturned": false,
+      "metrics": {
+        "actions": 79,
+        "clicks": 64,
+        "fills": 12,
+        "offscreenPage": 6,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 2,
+        "actionsOver1000": 2,
+        "longTasks": 2
+      },
+      "addressSources": [
+        "postcode",
+        "postcode"
+      ],
+      "mapStates": [
+        "ready",
+        "ready"
+      ],
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "remainingPageActions": [
+        {
+          "step": "origin",
+          "label": "origin.floorHalf true"
+        },
+        {
+          "step": "origin",
+          "label": "도움 인원 펼치기"
+        },
+        {
+          "step": "origin",
+          "label": "도움 인원 1명 추가"
+        },
+        {
+          "step": "destination",
+          "label": "destination.method \"ladder\""
+        },
+        {
+          "step": "inventory",
+          "label": "washing_machine 상세 편집"
+        },
+        {
+          "step": "contact",
+          "label": "테스트 정보 보관 동의"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "general",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "pass": true,
+      "readOnly": true,
+      "receiptReturned": false,
+      "metrics": {
+        "actions": 83,
+        "clicks": 56,
+        "fills": 22,
+        "offscreenPage": 2,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 1,
+        "actionsOver1000": 0,
+        "longTasks": 2
+      },
+      "addressSources": [
+        "postcode",
+        "postcode"
+      ],
+      "mapStates": [
+        "ready",
+        "ready"
+      ],
+      "runtimeErrors": 0,
+      "networkErrors": 0,
+      "remainingPageActions": [
+        {
+          "step": "inventory",
+          "label": "drawer 상세 편집"
+        },
+        {
+          "step": "quote",
+          "label": "최종 추가조건 수정"
+        }
+      ]
+    }
+  ]
+}

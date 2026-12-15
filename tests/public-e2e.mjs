@@ -75,18 +75,18 @@ try{
      await add(p,'chair',[['chair_3','',2],['chair_1','',1]]);
      if(type==='general')await overflow(p);
      await next(p,4);stage='review';
-     for(let i=0;i<10;i++){const l=p.locator('main [data-action="review-none"], main [data-action="omit"]');if(!await l.count())break;await l.first().click();}
+     if(await p.locator('main [data-action=review-confirm-all]').count())await click(p,'main [data-action=review-confirm-all]');
      await top(p,'q-boxes');if(type==='general'){await click(p,'main [data-action="delta"][data-path="boxCount"][data-delta="1"]');await top(p,'q-boxes');await click(p,'main [data-action="delta"][data-path="boxCount"][data-delta="1"]');assert.equal((await draft(p)).boxCount,2);await bind(p,'boxCount',15);await next(p,4);assert.equal((await draft(p)).boxCount,15);}else await choose(p,'boxCount',type==='small_cargo'?5:15);
      if(await p.locator('main .q-jobs').count())await next(p,4);assert.ok(await p.locator('main .compact-extra').isVisible());assert.equal(await p.locator('main [data-bind="boxCount"]').count(),0);
      if(type==='general'){
       await click(p,'main .compact-extra [data-action="edit-section"]');
       const id=(await draft(p)).items.find(i=>i.variantId==='chair_3').id;
       await click(p,'dialog [data-action="dispose"][data-id="'+id+'"]');
-      await p.locator('dialog #extra-destination_move_in').fill('테스트 의자');await click(p,'dialog [data-action="extra-add"][data-kind="destination_move_in"]');await bind(p,'note','테스트 특이사항','dialog');await click(p,'dialog [data-action="modal-apply"]');await p.locator('dialog[open]').waitFor({state:'hidden'});
+      await click(p,'dialog [data-action=extra-tab][data-id=destination_move_in]');await p.locator('dialog #extra-destination_move_in').fill('테스트 의자');await click(p,'dialog [data-action="extra-add"][data-kind="destination_move_in"]');await click(p,'dialog [data-action=extra-tab][data-id=note]');await bind(p,'note','테스트 특이사항','dialog');await click(p,'dialog [data-action="modal-apply"]');await p.locator('dialog[open]').waitFor({state:'hidden'});
       await step(p,6);const s=await draft(p);assert.equal(s.items.filter(i=>i.variantId==='chair_3').reduce((n,i)=>n+i.quantity,0),2);assert.ok(s.items.some(i=>i.handling==='origin_disposal'&&i.variantId==='chair_3'));assert.equal(s.note,'테스트 특이사항');
      }
      if(type!=='general')await next(p,6);stage='schedule';await top(p,'q-pickup');
-     await click(p,'main [data-path="schedule.pickupDate"]:not([disabled])');await chooseSelect(p.locator('main [data-bind="schedule.pickupTime"]'),'09:30');
+     await click(p,'main [data-path="schedule.pickupDate"]:not([disabled])');await click(p,'main [data-action=open-time]');await click(p,'dialog [data-action=time-hour][data-id="09"]');await click(p,'dialog [data-action=time-minute][data-id="30"]');await p.locator('dialog[open]').waitFor({state:'hidden'});await p.waitForFunction(v=>location.hash==='#'+v,type==='storage'?'delivery':'ride');
      if(type==='storage'){await top(p,'q-delivery');assert.equal(await p.locator('main .q-pickup').count(),0);await click(p,'main [data-path="schedule.deliveryDate"]:not([disabled])');assert.ok((await draft(p)).schedule.deliveryDate>(await draft(p)).schedule.pickupDate);}
      await top(p,'q-ride');assert.equal(await p.locator('main .cal-grid').count(),0);await choose(p,'rideAlong',false);
      if(type==='storage')await p.screenshot({path:out+'/'+engine+'-schedule.png'});
@@ -99,7 +99,7 @@ try{
      if(type==='general'){await p.goBack();await p.waitForFunction(()=>location.hash==='#site'&&document.querySelector('main').dataset.view==='site');assert.equal(await p.locator('main [data-bind="siteContact.name"]').inputValue(),'테스트 담당자');await p.goForward();await p.waitForFunction(()=>location.hash==='#quote'&&document.querySelector('main').dataset.view==='quote');}
 
      if(type==='general'){
-      await overflow(p);await click(p,'main [data-action="edit-section"][data-section="5"]');await bind(p,'note','취소 테스트','dialog');await click(p,'dialog .dialog-header [data-action="modal-cancel"]');await click(p,'dialog [data-action="discard-modal"]');await p.locator('dialog[open]').waitFor({state:'hidden'});assert.equal((await draft(p)).note,'테스트 특이사항');
+      await overflow(p);await click(p,'main [data-action="edit-section"][data-section="5"]');await click(p,'dialog [data-action=extra-tab][data-id=note]');await bind(p,'note','취소 테스트','dialog');await click(p,'dialog .dialog-header [data-action="modal-cancel"]');await click(p,'dialog [data-action="discard-modal"]');await p.locator('dialog[open]').waitFor({state:'hidden'});assert.equal((await draft(p)).note,'테스트 특이사항');
      }
      let receipt=null;
      if(write){const response=p.waitForResponse(r=>r.url().endsWith('/api/applications')&&r.request().method()==='POST');await click(p,'#footer [data-action="submit-quote"]');const r=await response;const body=await r.json();assert.ok([200,201].includes(r.status()),JSON.stringify(body));await p.locator('.receipt-id').waitFor();assert.equal(await p.locator('.receipt-id').innerText(),body.id);receipt=body.id;}

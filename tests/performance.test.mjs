@@ -62,8 +62,10 @@ async function measure(url,view){
    return {typing,transition};
   }
   const schedule=await p.evaluate(async()=>{
-   const el=document.querySelector('[data-bind="schedule.pickupTime"]');window.__reset();const t=performance.now();el.value='09:30';el.dispatchEvent(new Event('change',{bubbles:true}));const syncMs=performance.now()-t;
-   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return {syncMs,toSecondFrameMs:performance.now()-t,counts:window.__counts(),view:document.querySelector('main').dataset.view};
+   window.__reset();const t=performance.now();const el=document.querySelector('[data-bind="schedule.pickupTime"]');if(el){el.value='09:30';el.dispatchEvent(new Event('change',{bubbles:true}));}else{document.querySelector('[data-action=open-time]').click();document.querySelector('[data-action=time-hour][data-id="09"]').click();document.querySelector('[data-action=time-minute][data-id="30"]').click();}const syncMs=performance.now()-t;
+   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const toSecondFrameMs=performance.now()-t;
+   while(document.querySelector('main').dataset.view!=='delivery'&&performance.now()-t<5000)await new Promise(r=>setTimeout(r,25));
+   return {syncMs,toSecondFrameMs,settledMs:performance.now()-t,counts:window.__counts(),view:document.querySelector('main').dataset.view};
   });
   // Existing delivery date means the storage delivery card remains the next explicit question.
   assert.equal(schedule.view,'delivery');assert.deepEqual(errors,[]);return {schedule};
@@ -78,6 +80,6 @@ try{
  const summary={};for(const v of Object.keys(samples)){const r=samples[v];summary[v]={typingHandlerMs:med(r.map(x=>x.typing.handlerMs)),typingWrites:med(r.map(x=>x.typing.settled.writes)),typingHTMLParses:med(r.map(x=>x.typing.immediate.html)),typingRectReads:med(r.map(x=>x.typing.immediate.rects)),transitionHandlerMs:med(r.map(x=>x.transition.syncMs)),transitionExternalCloneNodes:med(r.map(x=>x.transition.counts.externalCloneNodes)),scheduleHandlerMs:med(r.map(x=>x.schedule.syncMs))};}
  console.log('SUMMARY',JSON.stringify(summary));
  assert.equal(summary.current.typingWrites,1);assert.equal(summary.current.typingHTMLParses,0);assert.equal(summary.current.transitionExternalCloneNodes,0);
- assert.ok(summary.baseline.typingWrites>summary.current.typingWrites);assert.ok(summary.baseline.typingHTMLParses>0);assert.ok(summary.baseline.transitionExternalCloneNodes>=300);
- await mkdir('artifacts/v26-performance',{recursive:true});await writeFile('artifacts/v26-performance/results.json',JSON.stringify({baseline,conditions:{viewport:'390x844',cpuThrottle:4,items:80,runs:3,syntheticExternalNodes:300},samples,summary},null,2));
+ if(!process.env.BASELINE_REF){assert.ok(summary.baseline.typingWrites>summary.current.typingWrites);assert.ok(summary.baseline.typingHTMLParses>0);assert.ok(summary.baseline.transitionExternalCloneNodes>=300);}
+ await mkdir((process.env.PERF_OUT||'artifacts/v29-performance'),{recursive:true});await writeFile((process.env.PERF_OUT||'artifacts/v29-performance')+'/results.json',JSON.stringify({baseline,conditions:{viewport:'390x844',cpuThrottle:4,items:80,runs:3,syntheticExternalNodes:300},samples,summary},null,2));
 }finally{await browser.close();await Promise.all(servers.map(async p=>{p.kill('SIGTERM');await once(p,'exit').catch(()=>{})}));await rm(tmp,{recursive:true,force:true})}

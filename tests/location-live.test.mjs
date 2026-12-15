@@ -38,13 +38,13 @@ async function mapReady(count){
 try{
  await mkdir('artifacts/v25-location',{recursive:true});
  await page.goto(url);await view('size');await choose('sizeBand','under10');await view('move');await choose('moveType','general');await view('origin');
- assert.equal(await page.locator('main [data-action=confirm-card][data-view=origin]').isEnabled(),false);
+ assert.equal(await page.locator('#footer [data-action=confirm-card][data-view=origin]').isEnabled(),false);
  await actualAddress('origin','서울 중구 세종대로 110','서울 중구 세종대로 110');await mapReady(1);
- assert.equal(await page.locator('main [data-action=confirm-card][data-view=origin]').isEnabled(),false);
+ assert.equal(await page.locator('#footer [data-action=confirm-card][data-view=origin]').isEnabled(),false);
  await page.locator('main [data-bind="origin.detail"]').fill('101동 1203호');
  assert.equal(await page.locator('main [data-bind="origin.floor"]').inputValue(),'12');
- assert.equal(await page.locator('main [data-action=confirm-card][data-view=origin]').isEnabled(),false);
- await choose('origin.method','elevator');assert.equal(await page.locator('main [data-action=confirm-card][data-view=origin]').isEnabled(),true);
+ assert.equal(await page.locator('#footer [data-action=confirm-card][data-view=origin]').isEnabled(),false);
+ await choose('origin.method','elevator');assert.equal(await page.locator('#footer [data-action=confirm-card][data-view=origin]').isEnabled(),true);
  const info=page.locator('main [data-action=method-info][data-id=ladder]');
  const chip=page.locator('main [data-path="origin.method"]').filter({hasText:'사다리차'});
  const before=await chip.boundingBox();await info.click();await page.waitForTimeout(220);
@@ -54,7 +54,7 @@ try{
  assert.equal(await page.locator('main [data-path="origin.method"][aria-pressed=true]').innerText(),'엘리베이터');
  await page.screenshot({path:'artifacts/v25-location/tooltip.png'});
  await page.keyboard.press('Escape');assert.equal(await page.locator('main .method-tooltip.is-open').count(),0);
- await page.locator('main [data-action=confirm-card][data-view=origin]').click();await view('destination');
+ await page.locator('#footer [data-action=confirm-card][data-view=origin]').click();await view('destination');
  await actualAddress('destination','서울 송파구 올림픽로 326','서울 송파구 올림픽로 326');await mapReady(2);
  await page.screenshot({path:'artifacts/v25-location/two-real-pins.png',fullPage:true});
  await page.locator('main [data-bind="destination.detail"]').fill('지하 2층 B203호');assert.equal(await page.locator('main [data-bind="destination.floor"]').inputValue(),'2');

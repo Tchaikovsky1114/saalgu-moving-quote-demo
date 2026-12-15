@@ -1,0 +1,300 @@
+{
+  "baseline": "f330db37935d93e49f05f4d5db3e638075eb6a48",
+  "conditions": {
+    "viewport": "390x844",
+    "cpuThrottle": 4,
+    "items": 80,
+    "runs": 3,
+    "syntheticExternalNodes": 300
+  },
+  "samples": {
+    "baseline": [
+      {
+        "typing": {
+          "chars": 22,
+          "handlerMs": 118.1000000089407,
+          "maxHandlerMs": 17.400000005960464,
+          "immediate": {
+            "writes": 22,
+            "html": 66,
+            "rects": 220,
+            "externalCloneNodes": 0
+          },
+          "settled": {
+            "writes": 22,
+            "html": 66,
+            "rects": 220,
+            "externalCloneNodes": 0
+          },
+          "active": true,
+          "persisted": true
+        },
+        "transition": {
+          "syncMs": 25.700000002980232,
+          "toSecondFrameMs": 146.90000000596046,
+          "counts": {
+            "writes": 1,
+            "html": 3,
+            "rects": 10,
+            "externalCloneNodes": 303
+          },
+          "view": "destination"
+        },
+        "schedule": {
+          "syncMs": 32.599999994039536,
+          "toSecondFrameMs": 97.29999999701977,
+          "settledMs": 97.29999999701977,
+          "counts": {
+            "writes": 2,
+            "html": 3,
+            "rects": 26,
+            "externalCloneNodes": 0
+          },
+          "view": "delivery"
+        }
+      },
+      {
+        "typing": {
+          "chars": 22,
+          "handlerMs": 104.6000000089407,
+          "maxHandlerMs": 14,
+          "immediate": {
+            "writes": 22,
+            "html": 66,
+            "rects": 220,
+            "externalCloneNodes": 0
+          },
+          "settled": {
+            "writes": 22,
+            "html": 66,
+            "rects": 220,
+            "externalCloneNodes": 0
+          },
+          "active": true,
+          "persisted": true
+        },
+        "transition": {
+          "syncMs": 31.5,
+          "toSecondFrameMs": 154.29999999701977,
+          "counts": {
+            "writes": 1,
+            "html": 3,
+            "rects": 10,
+            "externalCloneNodes": 303
+          },
+          "view": "destination"
+        },
+        "schedule": {
+          "syncMs": 40.3999999910593,
+          "toSecondFrameMs": 144.69999998807907,
+          "settledMs": 144.69999998807907,
+          "counts": {
+            "writes": 2,
+            "html": 3,
+            "rects": 26,
+            "externalCloneNodes": 0
+          },
+          "view": "delivery"
+        }
+      },
+      {
+        "typing": {
+          "chars": 22,
+          "handlerMs": 134.00000002980232,
+          "maxHandlerMs": 16.100000008940697,
+          "immediate": {
+            "writes": 22,
+            "html": 66,
+            "rects": 220,
+            "externalCloneNodes": 0
+          },
+          "settled": {
+            "writes": 22,
+            "html": 66,
+            "rects": 220,
+            "externalCloneNodes": 0
+          },
+          "active": true,
+          "persisted": true
+        },
+        "transition": {
+          "syncMs": 29.400000005960464,
+          "toSecondFrameMs": 72.59999999403954,
+          "counts": {
+            "writes": 1,
+            "html": 3,
+            "rects": 10,
+            "externalCloneNodes": 303
+          },
+          "view": "destination"
+        },
+        "schedule": {
+          "syncMs": 38.099999994039536,
+          "toSecondFrameMs": 112.70000000298023,
+          "settledMs": 112.70000000298023,
+          "counts": {
+            "writes": 2,
+            "html": 3,
+            "rects": 26,
+            "externalCloneNodes": 0
+          },
+          "view": "delivery"
+        }
+      }
+    ],
+    "current": [
+      {
+        "typing": {
+          "chars": 22,
+          "handlerMs": 4,
+          "maxHandlerMs": 3.0999999940395355,
+          "immediate": {
+            "writes": 0,
+            "html": 0,
+            "rects": 0,
+            "externalCloneNodes": 0
+          },
+          "settled": {
+            "writes": 1,
+            "html": 0,
+            "rects": 0,
+            "externalCloneNodes": 0
+          },
+          "active": true,
+          "persisted": true
+        },
+        "transition": {
+          "syncMs": 21.100000008940697,
+          "toSecondFrameMs": 33.1000000089407,
+          "counts": {
+            "writes": 1,
+            "html": 2,
+            "rects": 11,
+            "externalCloneNodes": 0
+          },
+          "view": "destination"
+        },
+        "schedule": {
+          "syncMs": 26.69999998807907,
+          "toSecondFrameMs": 31.899999991059303,
+          "settledMs": 400.19999998807907,
+          "counts": {
+            "writes": 2,
+            "html": 4,
+            "rects": 32,
+            "externalCloneNodes": 0
+          },
+          "view": "delivery"
+        }
+      },
+      {
+        "typing": {
+          "chars": 22,
+          "handlerMs": 5.899999991059303,
+          "maxHandlerMs": 3.7999999970197678,
+          "immediate": {
+            "writes": 0,
+            "html": 0,
+            "rects": 0,
+            "externalCloneNodes": 0
+          },
+          "settled": {
+            "writes": 1,
+            "html": 0,
+            "rects": 0,
+            "externalCloneNodes": 0
+          },
+          "active": true,
+          "persisted": true
+        },
+        "transition": {
+          "syncMs": 18.399999991059303,
+          "toSecondFrameMs": 56.29999999701977,
+          "counts": {
+            "writes": 1,
+            "html": 2,
+            "rects": 11,
+            "externalCloneNodes": 0
+          },
+          "view": "destination"
+        },
+        "schedule": {
+          "syncMs": 23.799999997019768,
+          "toSecondFrameMs": 107.8999999910593,
+          "settledMs": 391.79999999701977,
+          "counts": {
+            "writes": 2,
+            "html": 4,
+            "rects": 18,
+            "externalCloneNodes": 0
+          },
+          "view": "delivery"
+        }
+      },
+      {
+        "typing": {
+          "chars": 22,
+          "handlerMs": 4.9000000059604645,
+          "maxHandlerMs": 3.5999999940395355,
+          "immediate": {
+            "writes": 0,
+            "html": 0,
+            "rects": 0,
+            "externalCloneNodes": 0
+          },
+          "settled": {
+            "writes": 1,
+            "html": 0,
+            "rects": 0,
+            "externalCloneNodes": 0
+          },
+          "active": true,
+          "persisted": true
+        },
+        "transition": {
+          "syncMs": 15.400000005960464,
+          "toSecondFrameMs": 149.1000000089407,
+          "counts": {
+            "writes": 1,
+            "html": 2,
+            "rects": 11,
+            "externalCloneNodes": 0
+          },
+          "view": "destination"
+        },
+        "schedule": {
+          "syncMs": 22.400000005960464,
+          "toSecondFrameMs": 55.80000001192093,
+          "settledMs": 364.20000000298023,
+          "counts": {
+            "writes": 2,
+            "html": 4,
+            "rects": 18,
+            "externalCloneNodes": 0
+          },
+          "view": "delivery"
+        }
+      }
+    ]
+  },
+  "summary": {
+    "baseline": {
+      "typingHandlerMs": 118.1000000089407,
+      "typingWrites": 22,
+      "typingHTMLParses": 66,
+      "typingRectReads": 220,
+      "transitionHandlerMs": 29.400000005960464,
+      "transitionExternalCloneNodes": 303,
+      "scheduleHandlerMs": 38.099999994039536
+    },
+    "current": {
+      "typingHandlerMs": 4.9000000059604645,
+      "typingWrites": 1,
+      "typingHTMLParses": 0,
+      "typingRectReads": 0,
+      "transitionHandlerMs": 18.399999991059303,
+      "transitionExternalCloneNodes": 0,
+      "scheduleHandlerMs": 23.799999997019768
+    }
+  }
+}

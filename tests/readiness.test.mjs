@@ -74,7 +74,7 @@ try{
     await view(p,'boxes');await ready(cta(p,'boxes'),false,'unanswered boxes');
     await field(p,'boxCount').fill('0');await ready(cta(p,'boxes'),false,'empty move');assert.equal(await p.locator('main [data-path=boxCount][data-action=choose][data-value="0"]').isEnabled(),false);
     await field(p,'boxCount').fill('2');await ready(cta(p,'boxes'),true,'box-only allowed');await cta(p,'boxes').click();await view(p,'extras');
-    await p.locator('main .compact-extra [data-action=edit-section]').click();const add=p.locator('dialog [data-action=extra-add][data-kind=destination_move_in]');await ready(add,false,'extra name missing');
+    await p.locator('main .compact-extra [data-action=edit-section]').click();await p.locator('dialog [data-action=extra-tab][data-id=destination_move_in]').click();const add=p.locator('dialog [data-action=extra-add][data-kind=destination_move_in]');await ready(add,false,'extra name missing');
     await p.locator('dialog #extra-destination_move_in').fill('테스트 물품');await ready(add,true,'extra ready');await ready(apply(p),false,'uncommitted field');
     await p.locator('dialog #extra-qty-destination_move_in').fill('0');await ready(add,false,'invalid extra quantity');
     await p.locator('dialog #extra-qty-destination_move_in').fill('2');await ready(add,true,'extra quantity fixed');

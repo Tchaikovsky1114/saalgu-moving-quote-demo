@@ -103,3 +103,9 @@ Cloudflare 계정이 있다면 별도 D1 DB를 생성하고 wrangler.example.jso
     npm run test:visual
 
 - [실제 공개 브라우저 견적 15건 사용성 조사 (V2.8)](docs/UX_AUDIT_15.md)
+
+## 실제 조사 기반 보강 (V2.9.1)
+
+[15건 전후 사용성 비교와 수정 명세](docs/UX_REMEDIATION_V29.md). 주소 저장 CTA 고정, 90개 시간 목록을 시·분 그리드로 변경, 미등록 짐 통합 확인, 폐기/추가 운반 문맥 편집, 압축 견적 요약 및 카탈로그/규격 추가 컨트롤 고정. V2.9 실제 공개 견적 15/15 저장, 최종 V2.9.1 대표 3경로 읽기 전용 재검증.
+
+    npm run test:ux-priority

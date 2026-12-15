@@ -34,7 +34,7 @@ try{
      await select('main','origin.method','ladder');await field('main','origin.detail').fill('지하 2층 B203호');await value('main','origin.floorKind','basement');await value('main','origin.floor','2');
      assert.equal(await page.locator('main [data-path="origin.method"]').count(),3);assert.equal(await page.locator('main [data-path="origin.method"][aria-pressed=true]').count(),0);
      await select('main','origin.floorHalf',true);await select('main','origin.method','stairs');
-     await page.locator('main [data-action=confirm-card][data-view=origin]').click();await view('destination');
+     await page.locator('#footer [data-action=confirm-card][data-view=origin]').click();await view('destination');
      const edit=page.locator('main [data-action=edit-section][data-location=origin]');await edit.scrollIntoViewIfNeeded();const before=await page.evaluate(()=>scrollY);
      await edit.click();await page.waitForFunction(()=>document.querySelector('dialog').open&&document.querySelector('dialog').dataset.motion==='opening');
      assert.ok(await page.locator('dialog').evaluate(e=>e.getAnimations().some(a=>a.playState==='running')));assert.ok(await page.locator('dialog').evaluate(e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return Math.abs(m.a-m.d)<0.005;}),'motion must not squash text');

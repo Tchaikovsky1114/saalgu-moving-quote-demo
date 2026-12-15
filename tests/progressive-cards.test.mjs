@@ -42,7 +42,7 @@ try{
      await page.locator('main [data-bind="origin.floor"]').fill('4');
      await choose('origin.method','elevator');
      assert.ok(await page.evaluate(()=>window.__origin===document.querySelector('[data-flow-key="q-origin"]')&&window.__floor===document.querySelector('[data-bind="origin.floor"]')),'address card or field was recreated');
-     await page.locator('main [data-action="confirm-card"][data-view="origin"]').click();await top('destination');
+     await page.locator('#footer [data-action="confirm-card"][data-view="origin"]').click();await top('destination');
      assert.ok(await page.evaluate(()=>window.__origin===document.querySelector('[data-flow-key="q-origin"]')&&window.__origin.classList.contains('completed-question')));
      assert.ok((await page.locator('main .completed-question').first().innerText()).includes('서울시청'));
      await page.goBack();await top('origin');assert.equal(await page.locator('main [data-bind="origin.floor"]').inputValue(),'4');await page.goForward();await top('destination');
@@ -50,7 +50,7 @@ try{
      await page.reload({waitUntil:'domcontentloaded'});await top('destination');
      await page.locator('main [data-action="example-addresses"]').click();
      assert.equal(await page.locator('main [data-path="destination.method"][aria-pressed="true"]').count(),1);await page.waitForTimeout(180);if(viewport.width===390)await page.screenshot({path:'artifacts/v23-motion/'+name+'-destination.png'});
-     await page.locator('main [data-action="confirm-card"][data-view="destination"]').click();await top('inventory');assert.equal(await page.locator('.step-count').innerText(),'02 / 04');
+     await page.locator('#footer [data-action="confirm-card"][data-view="destination"]').click();await top('inventory');assert.equal(await page.locator('.step-count').innerText(),'02 / 04');
      await page.locator('#flow-back').click();await top('destination');assert.ok((await page.locator('main [data-bind="destination.label"]').inputValue()).includes('송파구청'));
      assert.deepEqual(errors,[]);console.log('PASS',name,viewport.width,viewport.height,'fragment Back/Forward/reload/dialog; retained DOM identity; completion motion; no generic next');
     }finally{await ctx.close();}

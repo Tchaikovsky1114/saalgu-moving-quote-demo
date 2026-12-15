@@ -5,7 +5,8 @@ import {chromium} from 'playwright';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 const url=process.env.DEMO_URL;
 if(!url)throw Error('Set DEMO_URL explicitly to the independent demo or local test environment.');
-if(process.env.AUDIT_WRITE!=='15')throw Error('Set AUDIT_WRITE=15 to authorize synthetic demo receipts.');
+const readOnly=process.env.AUDIT_READ_ONLY==='1';
+if(!readOnly&&process.env.AUDIT_WRITE!=='15')throw Error('Set AUDIT_WRITE=15 to authorize synthetic demo receipts, or AUDIT_READ_ONLY=1 to block submission.');
 const out=process.env.AUDIT_DIR||'artifacts/ux-audit-v28';
 await mkdir(out,{recursive:true});
 const types=['general','half_packing','packing','transport','storage'];
@@ -30,7 +31,7 @@ async function run(s){
  if(submitted.has(s.id))return;
  const {id,type,profile:f}=s,dir=out+'/case-'+id;await mkdir(dir,{recursive:true});
  const ctx=await browser.newContext({viewport:f.viewport,deviceScaleFactor:1,isMobile:f.mobile,hasTouch:f.mobile});
- const p=await ctx.newPage();p.setDefaultTimeout(12000);
+ const p=await ctx.newPage();p.setDefaultTimeout(12000);if(readOnly)await p.route('**/api/applications',r=>r.abort());
  const started=performance.now();
  const a={id,type,profile:f.name,viewport:f.viewport,scenario:f.tag,actions:[],screens:[],observations:[],errors:[],network:[],addresses:[],maps:[],receipt:null};
  p.on('pageerror',e=>a.errors.push(e.message));p.on('requestfailed',r=>{const host=new URL(r.url()).hostname;if(r.failure()?.errorText!=='net::ERR_ABORTED')a.network.push({host,error:r.failure()?.errorText})});
@@ -90,12 +91,12 @@ async function run(s){
    const rect=e=>{const r=e?.getBoundingClientRect();return r?{x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),bottom:Math.round(r.bottom)}:null};
    const d=document.querySelector('dialog[open]'),root=d||document.querySelector('main'),header=document.querySelector('.topbar'),footer=d?d.querySelector('.dialog-footer'):document.querySelector('#footer:not([hidden])');
    const q=root.querySelector('.question-card,.editor-line,.quote-card,.receipt-id'),cta=root.querySelector('[data-action=confirm-card],[data-action=modal-apply]')||footer?.querySelector('[data-action=confirm-card],[data-action=submit-quote],[data-action=modal-apply]');
-   return {view:document.querySelector('main')?.dataset.view,fragment:location.hash,scrollY:Math.round(scrollY),height:innerHeight,header:rect(header),footer:rect(footer),question:rect(q),cta:rect(cta),ctaDisabled:cta?.disabled??null,overflow:document.documentElement.scrollWidth>innerWidth+1,questionHeight:q?.scrollHeight??null,modal:d?.dataset.kind||null};
+   return {view:document.querySelector('main')?.dataset.view,fragment:location.hash,scrollY:Math.round(scrollY),height:innerHeight,header:rect(header),footer:rect(footer),question:rect(q),cta:rect(cta),ctaInFooter:!!cta?.closest('#footer,.dialog-footer'),ctaDisabled:cta?.disabled??null,overflow:document.documentElement.scrollWidth>innerWidth+1,questionHeight:q?.scrollHeight??null,modal:d?.dataset.kind||null};
   });
   a.screens.push({name,file,...g});if(['origin-complete','destination-complete','review','calendar','quote','receipt','failure'].includes(name))console.log('MILESTONE',id,type,f.name,name);await p.screenshot({path:file,fullPage,animations:'disabled'}).catch(()=>{});
   if(g.overflow)observe('가로 넘침',{name});
   if(g.question&&!g.modal&&g.question.y<(g.header?.bottom||0)-3)observe('활성 카드 상단 가려짐',{name,y:g.question.y,header:g.header?.bottom,scroll:g.scrollY});
-  if(g.cta&&!g.modal&&g.cta.y>g.height)observe('확정 버튼 최초 화면 밖',{name,y:g.cta.y,height:g.height});
+  if(g.cta&&!g.modal&&(g.cta.y<0||g.cta.bottom>g.height||!g.ctaInFooter&&g.cta.bottom>(g.footer?.y??g.height)))observe('확정 버튼 최초 화면 밖',{name,y:g.cta.y,height:g.height});
  }
  async function confirm(v){await click('main [data-action=confirm-card][data-view="'+v+'"],#footer [data-action=confirm-card][data-view="'+v+'"]',v+' 확정')}
  async function address(k,idx){
@@ -128,7 +129,7 @@ async function run(s){
   step=k;
   // Synthetic detailed address: inference, basement half-floor and manual override.
   const detail=f.name==='A'?(k==='origin'?'101동 1203호':'103동 504호'):f.name==='B'?(k==='origin'?'지하 2층 B203호':'101동 703호'):(k==='origin'?'별관 2층':'103동 1502호');
-  const cta=p.locator('main [data-action=confirm-card][data-view="'+k+'"]');
+  const cta=p.locator('main [data-action=confirm-card][data-view="'+k+'"],#footer [data-action=confirm-card][data-view="'+k+'"]');
   if(type!=='transport')observe('주소만 입력 후 저장 상태',{k,enabled:await cta.isEnabled()});
   await fill(k+'.detail',detail);
   if(type!=='transport'){
@@ -222,7 +223,7 @@ async function run(s){
   }
   await confirm('inventory');await settle();step='review';await snap('review');
   for(let i=0;i<12;i++){
-   const l=p.locator('main [data-action=review-none],main [data-action=omit]');
+   const l=p.locator('main [data-action=review-confirm-all],main [data-action=review-none],main [data-action=omit]');
    if(!await l.count())break;
    await act('click',l.first(),null,'누락/범주 확인');
    await settle();
@@ -240,13 +241,20 @@ async function run(s){
    await click('main .compact-extra [data-action=edit-section]','폐기·추가 운반 편집');
    await snap('extras-edit');
    if(f.name==='B'){const first=p.locator('dialog [data-action=dispose]').first();if(await first.count())await act('click',first,null,'출발지 폐기 +1');}
+   if(await p.locator('dialog [data-action=extra-tab]').count())await click('dialog [data-action=extra-tab][data-id=destination_move_in]','도착지 추가 탭');
    await act('fill',p.locator('dialog #extra-destination_move_in'),'테스트 수납함','도착지 추가 물품');
-   await click('dialog [data-action=extra-add][data-kind=destination_move_in]','추가 운반에 등록');await fill('note','실제 UX 조사용 합성 신청 - '+id,'dialog');
+   await click('dialog [data-action=extra-add][data-kind=destination_move_in]','추가 운반에 등록');if(await p.locator('dialog [data-action=extra-tab]').count())await click('dialog [data-action=extra-tab][data-id=note]','특이사항 탭');await fill('note','실제 UX 조사용 합성 신청 - '+id,'dialog');
    await click('dialog [data-action=modal-apply]','추가 조건 적용');await p.locator('dialog[open]').waitFor({state:'hidden'});await settle('pickup');
   }else {await confirm('extras');await settle('pickup')}
   step='schedule';await snap('calendar');
   const days=p.locator('main [data-path="schedule.pickupDate"]:not([disabled])');const count=await days.count();await act('click',days.nth(Math.min(f.name==='A'?1:f.name==='B'?4:8,count-1)),null,'이사 날짜 선택');
-  await sel('schedule.pickupTime',f.time);
+  if(await p.locator('main [data-action=open-time]').count()){
+   await click('main [data-action=open-time]','시간 선택 열기');await p.waitForFunction(()=>!document.querySelector('dialog')?.getAnimations().some(a=>a.playState==='running'));
+   const [hour,minute]=f.time.split(':');
+   const g=await p.locator('dialog[data-kind=time]').evaluate(el=>{const sc=el.querySelector('.dialog-scroll'),r=sc.getBoundingClientRect();return {choices:el.querySelectorAll('.time-choice').length,allVisible:[...el.querySelectorAll('.time-choice')].every(n=>{const q=n.getBoundingClientRect();return q.top>=r.top-1&&q.bottom<=r.bottom+1&&q.left>=0&&q.right<=innerWidth})}});
+   observe('시·분 그리드',g);
+   await snap('time-picker');await click('dialog [data-action=time-hour][data-id="'+hour+'"]','시 선택');await click('dialog [data-action=time-minute][data-id="'+minute+'"]','분 선택');
+  }else await sel('schedule.pickupTime',f.time);
   if(type==='storage'){
    await settle('delivery');await snap('storage-delivery-calendar');
    const dd=p.locator('main [data-path="schedule.deliveryDate"]:not([disabled])');await act('click',dd.nth(Math.min(f.name==='A'?2:f.name==='B'?4:8,(await dd.count())-1)),null,'짐 받는 날짜 선택');
@@ -264,12 +272,13 @@ async function run(s){
    await click('dialog [data-action=modal-apply]','출발지 수정 적용');await p.locator('dialog[open]').waitFor({state:'hidden'});await settle('quote');
    observe('최종 수정 보존',{origin:(await draft()).origin.floor,view:await view()});
    b=p.locator('main [data-action=edit-section][data-section="5"]').first();await act('click',b,null,'최종 추가조건 수정');
-   const before=(await draft()).note;await fill('note','취소용 변경','dialog');await click('dialog .dialog-header [data-action=modal-cancel]','수정 취소');await snap('discard-confirm');
+   const before=(await draft()).note;if(await p.locator('dialog [data-action=extra-tab]').count())await click('dialog [data-action=extra-tab][data-id=note]','특이사항 탭');await fill('note','취소용 변경','dialog');await click('dialog .dialog-header [data-action=modal-cancel]','수정 취소');await snap('discard-confirm');
    await click('dialog [data-action=discard-modal]','변경 폐기');await p.locator('dialog[open]').waitFor({state:'hidden'});await settle('quote');observe('취소 계약',{originalPreserved:(await draft()).note===before});
   }
   const state=await draft();a.final={type:state.moveType,size:state.sizeBand,items:state.items.length,moving:state.items.filter(i=>i.handling==='move').length,boxes:state.boxCount,originMethod:state.origin.method,destinationMethod:state.destination.method,pickup:state.schedule.pickupDate,time:state.schedule.pickupTime,delivery:state.schedule.deliveryDate,ride:state.rideAlong};
   // Verify before submitting: same intended type, synthetic identity, one POST via button.
   assert.equal(state.moveType,type);assert.equal(state.applicant.phone,'010-0000-'+String(2900+id));assert.ok(await p.locator('#footer [data-action=submit-quote]').isEnabled());
+  if(readOnly){a.pass=true;a.readOnly=true;return;}
   step='submit';
   const response=p.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/applications'),{timeout:20000});
   await click('#footer [data-action=submit-quote]','견적 신청');
@@ -292,4 +301,4 @@ try{
  await Promise.all(profiles.map(async f=>{for(const s of scenarios.filter(s=>s.profile===f&&(!selected||selected.has(s.id)))){await run(s);await sleep(250)}}));
 }finally{await browser.close()}
 const report=[];for(const s of scenarios){try{report.push(JSON.parse(await readFile(out+'/case-'+s.id+'.json','utf8')))}catch{}}
-await writeFile(out+'/results.json',JSON.stringify(report,null,2));console.log('RESULT',JSON.stringify({total:report.length,pass:report.filter(r=>r.pass).length,receipts:report.filter(r=>r.receipt).length,fail:report.filter(r=>!r.pass).map(r=>({id:r.id,step:r.failedStep,failure:r.failure,receipt:r.receipt}))}));
+await writeFile(out+'/results.json',JSON.stringify(report,null,2));if(report.some(r=>!r.pass))process.exitCode=1;console.log('RESULT',JSON.stringify({total:report.length,pass:report.filter(r=>r.pass).length,receipts:report.filter(r=>r.receipt).length,fail:report.filter(r=>!r.pass).map(r=>({id:r.id,step:r.failedStep,failure:r.failure,receipt:r.receipt}))}));
