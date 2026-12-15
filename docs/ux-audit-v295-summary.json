@@ -1,0 +1,1843 @@
+{
+  "version": "2.9.5",
+  "date": "2026-12-15",
+  "environment": "Real Chrome via Playwright (390×844, 320×568, 1280×900); real address lookup and D1 synthetic submissions",
+  "cases": 15,
+  "pass": 15,
+  "receipts": 15,
+  "pageErrors": 0,
+  "networkFailures": 4,
+  "overflowScreens": 0,
+  "screens": 302,
+  "metrics": {
+    "actions": 1066,
+    "clicks": 859,
+    "fills": 159,
+    "offscreenPage": 76,
+    "offscreenDialog": 3,
+    "offscreenOptions": 0,
+    "actionsOver500": 12,
+    "actionsOver1000": 0,
+    "longTasks": 8
+  },
+  "scenarios": [
+    {
+      "type": "general",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "소형·기본 입력",
+      "pass": true,
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "19967"
+      },
+      "metrics": {
+        "actions": 41,
+        "clicks": 34,
+        "fills": 5,
+        "offscreenPage": 2,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울시청",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1554
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "송파구청",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1705
+        }
+      ]
+    },
+    {
+      "type": "half_packing",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "소형·기본 입력",
+      "pass": true,
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "19967"
+      },
+      "metrics": {
+        "actions": 41,
+        "clicks": 35,
+        "fills": 4,
+        "offscreenPage": 2,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울시청",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1634
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "송파구청",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1561
+        }
+      ]
+    },
+    {
+      "type": "packing",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "소형·기본 입력",
+      "pass": true,
+      "route": {
+        "state": "error",
+        "mapState": "ready",
+        "meters": null
+      },
+      "metrics": {
+        "actions": 42,
+        "clicks": 36,
+        "fills": 4,
+        "offscreenPage": 2,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울시청",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1580
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "송파구청",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1618
+        }
+      ]
+    },
+    {
+      "type": "transport",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "소형·기본 입력",
+      "pass": true,
+      "route": {
+        "state": "error",
+        "mapState": "ready",
+        "meters": null
+      },
+      "metrics": {
+        "actions": 39,
+        "clicks": 33,
+        "fills": 4,
+        "offscreenPage": 2,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울시청",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1648
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "송파구청",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1739
+        }
+      ]
+    },
+    {
+      "type": "storage",
+      "profile": "A",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "scenario": "소형·기본 입력",
+      "pass": true,
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "19967"
+      },
+      "metrics": {
+        "actions": 43,
+        "clicks": 37,
+        "fills": 4,
+        "offscreenPage": 2,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울시청",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1543
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "송파구청",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1418
+        }
+      ]
+    },
+    {
+      "type": "general",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "좁은 화면·다품목",
+      "pass": true,
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "16757"
+      },
+      "metrics": {
+        "actions": 83,
+        "clicks": 72,
+        "fills": 8,
+        "offscreenPage": 8,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울 송파구 올림픽로 326",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1491
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "서울 중구 세종대로 110",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1429
+        }
+      ]
+    },
+    {
+      "type": "half_packing",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "좁은 화면·다품목",
+      "pass": true,
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "16757"
+      },
+      "metrics": {
+        "actions": 83,
+        "clicks": 72,
+        "fills": 8,
+        "offscreenPage": 8,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울 송파구 올림픽로 326",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1432
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "서울 중구 세종대로 110",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1719
+        }
+      ]
+    },
+    {
+      "type": "packing",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "좁은 화면·다품목",
+      "pass": true,
+      "route": {
+        "state": "error",
+        "mapState": "ready",
+        "meters": null
+      },
+      "metrics": {
+        "actions": 84,
+        "clicks": 73,
+        "fills": 8,
+        "offscreenPage": 8,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울 송파구 올림픽로 326",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1375
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "서울 중구 세종대로 110",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1520
+        }
+      ]
+    },
+    {
+      "type": "transport",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "좁은 화면·다품목",
+      "pass": true,
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "16757"
+      },
+      "metrics": {
+        "actions": 76,
+        "clicks": 66,
+        "fills": 8,
+        "offscreenPage": 4,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 2,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울 송파구 올림픽로 326",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1359
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "서울 중구 세종대로 110",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1594
+        }
+      ]
+    },
+    {
+      "type": "storage",
+      "profile": "B",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "scenario": "좁은 화면·다품목",
+      "pass": true,
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "17641"
+      },
+      "metrics": {
+        "actions": 85,
+        "clicks": 74,
+        "fills": 8,
+        "offscreenPage": 8,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 4,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울 송파구 올림픽로 326",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1766
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "서울 중구 세종대로 110",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1455
+        }
+      ]
+    },
+    {
+      "type": "general",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "데스크톱·수정 및 특수품목",
+      "pass": true,
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "19967"
+      },
+      "metrics": {
+        "actions": 90,
+        "clicks": 65,
+        "fills": 20,
+        "offscreenPage": 6,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울 중구 세종대로 110",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1484
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "서울 송파구 올림픽로 326",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1355
+        }
+      ]
+    },
+    {
+      "type": "half_packing",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "데스크톱·수정 및 특수품목",
+      "pass": true,
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "19967"
+      },
+      "metrics": {
+        "actions": 90,
+        "clicks": 65,
+        "fills": 20,
+        "offscreenPage": 6,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 0,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울 중구 세종대로 110",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1459
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "서울 송파구 올림픽로 326",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1775
+        }
+      ]
+    },
+    {
+      "type": "packing",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "데스크톱·수정 및 특수품목",
+      "pass": true,
+      "route": {
+        "state": "error",
+        "mapState": "ready",
+        "meters": null
+      },
+      "metrics": {
+        "actions": 91,
+        "clicks": 66,
+        "fills": 20,
+        "offscreenPage": 6,
+        "offscreenDialog": 0,
+        "offscreenOptions": 0,
+        "actionsOver500": 2,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울 중구 세종대로 110",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1487
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "서울 송파구 올림픽로 326",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1447
+        }
+      ]
+    },
+    {
+      "type": "transport",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "데스크톱·수정 및 특수품목",
+      "pass": true,
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "19967"
+      },
+      "metrics": {
+        "actions": 85,
+        "clicks": 63,
+        "fills": 18,
+        "offscreenPage": 6,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 2,
+        "actionsOver1000": 0,
+        "longTasks": 0
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울 중구 세종대로 110",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1493
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "서울 송파구 올림픽로 326",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1797
+        }
+      ]
+    },
+    {
+      "type": "storage",
+      "profile": "C",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "scenario": "데스크톱·수정 및 특수품목",
+      "pass": true,
+      "route": {
+        "state": "ready",
+        "mapState": "ready",
+        "meters": "19967"
+      },
+      "metrics": {
+        "actions": 93,
+        "clicks": 68,
+        "fills": 20,
+        "offscreenPage": 6,
+        "offscreenDialog": 1,
+        "offscreenOptions": 0,
+        "actionsOver500": 2,
+        "actionsOver1000": 0,
+        "longTasks": 1
+      },
+      "httpStatus": 201,
+      "receiptSaved": true,
+      "addresses": [
+        {
+          "k": "origin",
+          "source": "postcode",
+          "query": "서울 중구 세종대로 110",
+          "road": "서울 중구 세종대로 110",
+          "zonecode": "04524",
+          "ms": 1761
+        },
+        {
+          "k": "destination",
+          "source": "postcode",
+          "query": "서울 송파구 올림픽로 326",
+          "road": "서울 송파구 올림픽로 326",
+          "zonecode": "05552",
+          "ms": 1887
+        }
+      ]
+    }
+  ],
+  "responsiveCases": [
+    {
+      "engine": "Chromium",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "route-review",
+      "geometry": {
+        "width": 320,
+        "height": 568,
+        "overflow": false,
+        "origin": {
+          "top": 422.453125,
+          "bottom": 490.640625,
+          "left": 12,
+          "right": 308,
+          "height": 68.1875,
+          "width": 296
+        },
+        "destination": {
+          "top": 106.5,
+          "bottom": 174.6875,
+          "left": 12,
+          "right": 308,
+          "height": 68.1875,
+          "width": 296
+        },
+        "map": {
+          "top": 258.1875,
+          "bottom": 377.453125,
+          "left": 13,
+          "right": 307,
+          "height": 119.265625,
+          "width": 294
+        },
+        "footer": {
+          "top": 502,
+          "bottom": 568,
+          "left": 0,
+          "right": 320,
+          "height": 66,
+          "width": 320
+        },
+        "review": null,
+        "list": null,
+        "activeButton": {
+          "top": 511,
+          "bottom": 560,
+          "left": 12,
+          "right": 308,
+          "height": 49,
+          "width": 296
+        },
+        "info": null,
+        "dialog": null,
+        "modalButton": null,
+        "header": {
+          "top": 0,
+          "bottom": 64,
+          "left": 0,
+          "right": 320,
+          "height": 64,
+          "width": 320
+        }
+      }
+    },
+    {
+      "engine": "Chromium",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "review",
+      "geometry": {
+        "width": 320,
+        "height": 568,
+        "overflow": false,
+        "origin": {
+          "top": 1804.8125,
+          "bottom": 1926.203125,
+          "left": 12,
+          "right": 308,
+          "height": 121.390625,
+          "width": 296
+        },
+        "destination": {
+          "top": 1407.421875,
+          "bottom": 1528.8125,
+          "left": 12,
+          "right": 308,
+          "height": 121.390625,
+          "width": 296
+        },
+        "map": null,
+        "footer": {
+          "top": 444,
+          "bottom": 568,
+          "left": 0,
+          "right": 320,
+          "height": 124,
+          "width": 320
+        },
+        "review": {
+          "top": 181.234375,
+          "bottom": 384.078125,
+          "left": 27,
+          "right": 293,
+          "height": 202.84375,
+          "width": 266
+        },
+        "list": {
+          "top": 502.921875,
+          "bottom": 1382.421875,
+          "left": 27,
+          "right": 293,
+          "height": 879.5,
+          "width": 266
+        },
+        "activeButton": {
+          "top": 509,
+          "bottom": 558,
+          "left": 12,
+          "right": 308,
+          "height": 49,
+          "width": 296
+        },
+        "info": null,
+        "dialog": null,
+        "modalButton": null,
+        "header": {
+          "top": 0,
+          "bottom": 64,
+          "left": 0,
+          "right": 320,
+          "height": 64,
+          "width": 320
+        }
+      }
+    },
+    {
+      "engine": "Chromium",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "manual",
+      "geometry": {
+        "width": 320,
+        "height": 568,
+        "overflow": false,
+        "origin": {
+          "top": 702.3125,
+          "bottom": 823.703125,
+          "left": 12,
+          "right": 308,
+          "height": 121.390625,
+          "width": 296
+        },
+        "destination": {
+          "top": 304.921875,
+          "bottom": 426.3125,
+          "left": 12,
+          "right": 308,
+          "height": 121.390625,
+          "width": 296
+        },
+        "map": null,
+        "footer": {
+          "top": 444,
+          "bottom": 568,
+          "left": 0,
+          "right": 320,
+          "height": 124,
+          "width": 320
+        },
+        "review": null,
+        "list": null,
+        "activeButton": {
+          "top": 509,
+          "bottom": 558,
+          "left": 12,
+          "right": 308,
+          "height": 49,
+          "width": 296
+        },
+        "info": null,
+        "dialog": {
+          "top": 181.40625,
+          "bottom": 568,
+          "left": 0,
+          "right": 320,
+          "height": 386.59375,
+          "width": 320
+        },
+        "modalButton": {
+          "top": 512,
+          "bottom": 560,
+          "left": 116.65625,
+          "right": 306,
+          "height": 48,
+          "width": 189.34375
+        },
+        "header": {
+          "top": 0,
+          "bottom": 64,
+          "left": 0,
+          "right": 320,
+          "height": 64,
+          "width": 320
+        }
+      }
+    },
+    {
+      "engine": "Chromium",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "route-review",
+      "geometry": {
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "origin": {
+          "top": 557.1875,
+          "bottom": 640.28125,
+          "left": 16,
+          "right": 374,
+          "height": 83.09375,
+          "width": 358
+        },
+        "destination": {
+          "top": 128.390625,
+          "bottom": 211.484375,
+          "left": 16,
+          "right": 374,
+          "height": 83.09375,
+          "width": 358
+        },
+        "map": {
+          "top": 312.078125,
+          "bottom": 506.1875,
+          "left": 17,
+          "right": 373,
+          "height": 194.109375,
+          "width": 356
+        },
+        "footer": {
+          "top": 774,
+          "bottom": 844,
+          "left": 0,
+          "right": 390,
+          "height": 70,
+          "width": 390
+        },
+        "review": null,
+        "list": null,
+        "activeButton": {
+          "top": 785,
+          "bottom": 834,
+          "left": 16,
+          "right": 374,
+          "height": 49,
+          "width": 358
+        },
+        "info": null,
+        "dialog": null,
+        "modalButton": null,
+        "header": {
+          "top": 0,
+          "bottom": 64,
+          "left": 0,
+          "right": 390,
+          "height": 64,
+          "width": 390
+        }
+      }
+    },
+    {
+      "engine": "Chromium",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "review",
+      "geometry": {
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "origin": {
+          "top": 1777.265625,
+          "bottom": 1860.359375,
+          "left": 16,
+          "right": 374,
+          "height": 83.09375,
+          "width": 358
+        },
+        "destination": {
+          "top": 1418.171875,
+          "bottom": 1501.265625,
+          "left": 16,
+          "right": 374,
+          "height": 83.09375,
+          "width": 358
+        },
+        "map": null,
+        "footer": {
+          "top": 674,
+          "bottom": 844,
+          "left": 0,
+          "right": 390,
+          "height": 170,
+          "width": 390
+        },
+        "review": {
+          "top": 187.984375,
+          "bottom": 390.828125,
+          "left": 35,
+          "right": 355,
+          "height": 202.84375,
+          "width": 320
+        },
+        "list": {
+          "top": 509.671875,
+          "bottom": 1389.171875,
+          "left": 35,
+          "right": 355,
+          "height": 879.5,
+          "width": 320
+        },
+        "activeButton": {
+          "top": 785,
+          "bottom": 834,
+          "left": 16,
+          "right": 374,
+          "height": 49,
+          "width": 358
+        },
+        "info": null,
+        "dialog": null,
+        "modalButton": null,
+        "header": {
+          "top": 0,
+          "bottom": 64,
+          "left": 0,
+          "right": 390,
+          "height": 64,
+          "width": 390
+        }
+      }
+    },
+    {
+      "engine": "Chromium",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "manual",
+      "geometry": {
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "origin": {
+          "top": 805.984375,
+          "bottom": 889.078125,
+          "left": 16,
+          "right": 374,
+          "height": 83.09375,
+          "width": 358
+        },
+        "destination": {
+          "top": 446.890625,
+          "bottom": 529.984375,
+          "left": 16,
+          "right": 374,
+          "height": 83.09375,
+          "width": 358
+        },
+        "map": null,
+        "footer": {
+          "top": 720,
+          "bottom": 844,
+          "left": 0,
+          "right": 390,
+          "height": 124,
+          "width": 390
+        },
+        "review": null,
+        "list": null,
+        "activeButton": {
+          "top": 785,
+          "bottom": 834,
+          "left": 16,
+          "right": 374,
+          "height": 49,
+          "width": 358
+        },
+        "info": null,
+        "dialog": {
+          "top": 457.40625,
+          "bottom": 844,
+          "left": 0,
+          "right": 390,
+          "height": 386.59375,
+          "width": 390
+        },
+        "modalButton": {
+          "top": 788,
+          "bottom": 836,
+          "left": 141.328125,
+          "right": 372,
+          "height": 48,
+          "width": 230.671875
+        },
+        "header": {
+          "top": 0,
+          "bottom": 64,
+          "left": 0,
+          "right": 390,
+          "height": 64,
+          "width": 390
+        }
+      }
+    },
+    {
+      "engine": "Chromium",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "route-review",
+      "geometry": {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "origin": {
+          "top": 579.78125,
+          "bottom": 662.875,
+          "left": 138,
+          "right": 844,
+          "height": 83.09375,
+          "width": 706
+        },
+        "destination": {
+          "top": 143.09375,
+          "bottom": 226.1875,
+          "left": 138,
+          "right": 844,
+          "height": 83.09375,
+          "width": 706
+        },
+        "map": {
+          "top": 326.78125,
+          "bottom": 528.78125,
+          "left": 139,
+          "right": 843,
+          "height": 202,
+          "width": 704
+        },
+        "footer": {
+          "top": 730,
+          "bottom": 800,
+          "left": 0,
+          "right": 1280,
+          "height": 70,
+          "width": 1280
+        },
+        "review": null,
+        "list": null,
+        "activeButton": {
+          "top": 741,
+          "bottom": 790,
+          "left": 138,
+          "right": 844,
+          "height": 49,
+          "width": 706
+        },
+        "info": null,
+        "dialog": null,
+        "modalButton": null,
+        "header": {
+          "top": 0,
+          "bottom": 68,
+          "left": 0,
+          "right": 1280,
+          "height": 68,
+          "width": 1280
+        }
+      }
+    },
+    {
+      "engine": "Chromium",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "review",
+      "geometry": {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "origin": {
+          "top": 1815.375,
+          "bottom": 1902.46875,
+          "left": 138,
+          "right": 844,
+          "height": 87.09375,
+          "width": 706
+        },
+        "destination": {
+          "top": 1452.28125,
+          "bottom": 1539.375,
+          "left": 138,
+          "right": 844,
+          "height": 87.09375,
+          "width": 706
+        },
+        "map": null,
+        "footer": {
+          "top": 623,
+          "bottom": 800,
+          "left": 0,
+          "right": 1280,
+          "height": 177,
+          "width": 1280
+        },
+        "review": {
+          "top": 214.09375,
+          "bottom": 416.9375,
+          "left": 163,
+          "right": 819,
+          "height": 202.84375,
+          "width": 656
+        },
+        "list": {
+          "top": 535.78125,
+          "bottom": 1415.28125,
+          "left": 163,
+          "right": 819,
+          "height": 879.5,
+          "width": 656
+        },
+        "activeButton": {
+          "top": 741,
+          "bottom": 790,
+          "left": 138,
+          "right": 844,
+          "height": 49,
+          "width": 706
+        },
+        "info": null,
+        "dialog": null,
+        "modalButton": null,
+        "header": {
+          "top": 0,
+          "bottom": 68,
+          "left": 0,
+          "right": 1280,
+          "height": 68,
+          "width": 1280
+        }
+      }
+    },
+    {
+      "engine": "WebKit",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "route-review",
+      "geometry": {
+        "width": 320,
+        "height": 568,
+        "overflow": false,
+        "origin": {
+          "top": 422.3125,
+          "bottom": 490.5,
+          "left": 12,
+          "right": 308,
+          "height": 68.1875,
+          "width": 296
+        },
+        "destination": {
+          "top": 106.359375,
+          "bottom": 174.546875,
+          "left": 12,
+          "right": 308,
+          "height": 68.1875,
+          "width": 296
+        },
+        "map": {
+          "top": 258.046875,
+          "bottom": 377.3125,
+          "left": 13,
+          "right": 307,
+          "height": 119.265625,
+          "width": 294
+        },
+        "footer": {
+          "top": 502,
+          "bottom": 568,
+          "left": 0,
+          "right": 320,
+          "height": 66,
+          "width": 320
+        },
+        "review": null,
+        "list": null,
+        "activeButton": {
+          "top": 511,
+          "bottom": 560,
+          "left": 12,
+          "right": 308,
+          "height": 49,
+          "width": 296
+        },
+        "info": null,
+        "dialog": null,
+        "modalButton": null,
+        "header": {
+          "top": 0,
+          "bottom": 64,
+          "left": 0,
+          "right": 320,
+          "height": 64,
+          "width": 320
+        }
+      }
+    },
+    {
+      "engine": "WebKit",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "review",
+      "geometry": {
+        "width": 320,
+        "height": 568,
+        "overflow": false,
+        "origin": {
+          "top": 1804.8125,
+          "bottom": 1926.203125,
+          "left": 12,
+          "right": 308,
+          "height": 121.390625,
+          "width": 296
+        },
+        "destination": {
+          "top": 1407.421875,
+          "bottom": 1528.8125,
+          "left": 12,
+          "right": 308,
+          "height": 121.390625,
+          "width": 296
+        },
+        "map": null,
+        "footer": {
+          "top": 444,
+          "bottom": 568,
+          "left": 0,
+          "right": 320,
+          "height": 124,
+          "width": 320
+        },
+        "review": {
+          "top": 181.234375,
+          "bottom": 384.078125,
+          "left": 27,
+          "right": 293,
+          "height": 202.84375,
+          "width": 266
+        },
+        "list": {
+          "top": 502.921875,
+          "bottom": 1382.421875,
+          "left": 27,
+          "right": 293,
+          "height": 879.5,
+          "width": 266
+        },
+        "activeButton": {
+          "top": 509,
+          "bottom": 558,
+          "left": 12,
+          "right": 308,
+          "height": 49,
+          "width": 296
+        },
+        "info": null,
+        "dialog": null,
+        "modalButton": null,
+        "header": {
+          "top": 0,
+          "bottom": 64,
+          "left": 0,
+          "right": 320,
+          "height": 64,
+          "width": 320
+        }
+      }
+    },
+    {
+      "engine": "WebKit",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "manual",
+      "geometry": {
+        "width": 320,
+        "height": 568,
+        "overflow": false,
+        "origin": {
+          "top": 702.3125,
+          "bottom": 823.703125,
+          "left": 12,
+          "right": 308,
+          "height": 121.390625,
+          "width": 296
+        },
+        "destination": {
+          "top": 304.921875,
+          "bottom": 426.3125,
+          "left": 12,
+          "right": 308,
+          "height": 121.390625,
+          "width": 296
+        },
+        "map": null,
+        "footer": {
+          "top": 444,
+          "bottom": 568,
+          "left": 0,
+          "right": 320,
+          "height": 124,
+          "width": 320
+        },
+        "review": null,
+        "list": null,
+        "activeButton": {
+          "top": 509,
+          "bottom": 558,
+          "left": 12,
+          "right": 308,
+          "height": 49,
+          "width": 296
+        },
+        "info": null,
+        "dialog": {
+          "top": 181.40625,
+          "bottom": 568,
+          "left": 0,
+          "right": 320,
+          "height": 386.59375,
+          "width": 320
+        },
+        "modalButton": {
+          "top": 512,
+          "bottom": 560,
+          "left": 116.65625,
+          "right": 306,
+          "height": 48,
+          "width": 189.34375
+        },
+        "header": {
+          "top": 0,
+          "bottom": 64,
+          "left": 0,
+          "right": 320,
+          "height": 64,
+          "width": 320
+        }
+      }
+    },
+    {
+      "engine": "WebKit",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "route-review",
+      "geometry": {
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "origin": {
+          "top": 557.1875,
+          "bottom": 640.28125,
+          "left": 16,
+          "right": 374,
+          "height": 83.09375,
+          "width": 358
+        },
+        "destination": {
+          "top": 128.390625,
+          "bottom": 211.484375,
+          "left": 16,
+          "right": 374,
+          "height": 83.09375,
+          "width": 358
+        },
+        "map": {
+          "top": 312.078125,
+          "bottom": 506.1875,
+          "left": 17,
+          "right": 373,
+          "height": 194.109375,
+          "width": 356
+        },
+        "footer": {
+          "top": 774,
+          "bottom": 844,
+          "left": 0,
+          "right": 390,
+          "height": 70,
+          "width": 390
+        },
+        "review": null,
+        "list": null,
+        "activeButton": {
+          "top": 785,
+          "bottom": 834,
+          "left": 16,
+          "right": 374,
+          "height": 49,
+          "width": 358
+        },
+        "info": null,
+        "dialog": null,
+        "modalButton": null,
+        "header": {
+          "top": 0,
+          "bottom": 64,
+          "left": 0,
+          "right": 390,
+          "height": 64,
+          "width": 390
+        }
+      }
+    },
+    {
+      "engine": "WebKit",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "review",
+      "geometry": {
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "origin": {
+          "top": 1777.265625,
+          "bottom": 1860.359375,
+          "left": 16,
+          "right": 374,
+          "height": 83.09375,
+          "width": 358
+        },
+        "destination": {
+          "top": 1418.171875,
+          "bottom": 1501.265625,
+          "left": 16,
+          "right": 374,
+          "height": 83.09375,
+          "width": 358
+        },
+        "map": null,
+        "footer": {
+          "top": 674,
+          "bottom": 844,
+          "left": 0,
+          "right": 390,
+          "height": 170,
+          "width": 390
+        },
+        "review": {
+          "top": 187.984375,
+          "bottom": 390.828125,
+          "left": 35,
+          "right": 355,
+          "height": 202.84375,
+          "width": 320
+        },
+        "list": {
+          "top": 509.671875,
+          "bottom": 1389.171875,
+          "left": 35,
+          "right": 355,
+          "height": 879.5,
+          "width": 320
+        },
+        "activeButton": {
+          "top": 785,
+          "bottom": 834,
+          "left": 16,
+          "right": 374,
+          "height": 49,
+          "width": 358
+        },
+        "info": null,
+        "dialog": null,
+        "modalButton": null,
+        "header": {
+          "top": 0,
+          "bottom": 64,
+          "left": 0,
+          "right": 390,
+          "height": 64,
+          "width": 390
+        }
+      }
+    },
+    {
+      "engine": "WebKit",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "manual",
+      "geometry": {
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "origin": {
+          "top": 1095.984375,
+          "bottom": 1179.078125,
+          "left": 16,
+          "right": 374,
+          "height": 83.09375,
+          "width": 358
+        },
+        "destination": {
+          "top": 736.890625,
+          "bottom": 819.984375,
+          "left": 16,
+          "right": 374,
+          "height": 83.09375,
+          "width": 358
+        },
+        "map": null,
+        "footer": {
+          "top": 720,
+          "bottom": 844,
+          "left": 0,
+          "right": 390,
+          "height": 124,
+          "width": 390
+        },
+        "review": null,
+        "list": null,
+        "activeButton": {
+          "top": 785,
+          "bottom": 834,
+          "left": 16,
+          "right": 374,
+          "height": 49,
+          "width": 358
+        },
+        "info": null,
+        "dialog": {
+          "top": 457.40625,
+          "bottom": 844,
+          "left": 0,
+          "right": 390,
+          "height": 386.59375,
+          "width": 390
+        },
+        "modalButton": {
+          "top": 788,
+          "bottom": 836,
+          "left": 141.328125,
+          "right": 372,
+          "height": 48,
+          "width": 230.671875
+        },
+        "header": {
+          "top": 0,
+          "bottom": 64,
+          "left": 0,
+          "right": 390,
+          "height": 64,
+          "width": 390
+        }
+      }
+    },
+    {
+      "engine": "WebKit",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "route-review",
+      "geometry": {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "origin": {
+          "top": 579.78125,
+          "bottom": 662.875,
+          "left": 138,
+          "right": 844,
+          "height": 83.09375,
+          "width": 706
+        },
+        "destination": {
+          "top": 143.09375,
+          "bottom": 226.1875,
+          "left": 138,
+          "right": 844,
+          "height": 83.09375,
+          "width": 706
+        },
+        "map": {
+          "top": 326.78125,
+          "bottom": 528.78125,
+          "left": 139,
+          "right": 843,
+          "height": 202,
+          "width": 704
+        },
+        "footer": {
+          "top": 730,
+          "bottom": 800,
+          "left": 0,
+          "right": 1280,
+          "height": 70,
+          "width": 1280
+        },
+        "review": null,
+        "list": null,
+        "activeButton": {
+          "top": 741,
+          "bottom": 790,
+          "left": 138,
+          "right": 844,
+          "height": 49,
+          "width": 706
+        },
+        "info": null,
+        "dialog": null,
+        "modalButton": null,
+        "header": {
+          "top": 0,
+          "bottom": 68,
+          "left": 0,
+          "right": 1280,
+          "height": 68,
+          "width": 1280
+        }
+      }
+    },
+    {
+      "engine": "WebKit",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "review",
+      "geometry": {
+        "width": 1280,
+        "height": 800,
+        "overflow": false,
+        "origin": {
+          "top": 1815.375,
+          "bottom": 1902.46875,
+          "left": 138,
+          "right": 844,
+          "height": 87.09375,
+          "width": 706
+        },
+        "destination": {
+          "top": 1452.28125,
+          "bottom": 1539.375,
+          "left": 138,
+          "right": 844,
+          "height": 87.09375,
+          "width": 706
+        },
+        "map": null,
+        "footer": {
+          "top": 623,
+          "bottom": 800,
+          "left": 0,
+          "right": 1280,
+          "height": 177,
+          "width": 1280
+        },
+        "review": {
+          "top": 214.09375,
+          "bottom": 416.9375,
+          "left": 163,
+          "right": 819,
+          "height": 202.84375,
+          "width": 656
+        },
+        "list": {
+          "top": 535.78125,
+          "bottom": 1415.28125,
+          "left": 163,
+          "right": 819,
+          "height": 879.5,
+          "width": 656
+        },
+        "activeButton": {
+          "top": 741,
+          "bottom": 790,
+          "left": 138,
+          "right": 844,
+          "height": 49,
+          "width": 706
+        },
+        "info": null,
+        "dialog": null,
+        "modalButton": null,
+        "header": {
+          "top": 0,
+          "bottom": 68,
+          "left": 0,
+          "right": 1280,
+          "height": 68,
+          "width": 1280
+        }
+      }
+    }
+  ]
+}

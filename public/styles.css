@@ -773,3 +773,106 @@ dialog[data-motion]{will-change:transform,opacity;transform-origin:center center
 .dialog-scroll .field-title{margin-top:10px;margin-bottom:6px}
 .dialog-scroll .checkbox-line{margin-block:8px}
 .dialog-scroll .chips{gap:6px}
+
+/* V2.9.5: final visual and interaction density, using the existing surfaces and palette. */
+:root{--surface:#fff;--control-compact:44px;}
+.flow-heading .step-count{font-variant-numeric:tabular-nums;color:#727c85;font-weight:600;}
+main[tabindex="-1"]:focus,.completed-question[tabindex="-1"]:focus{outline:none;}
+.card h2{margin-top:0;}
+.card .section-head:last-child{margin-bottom:0;}
+/* Route review is a single compact visual group, not a second address form. */
+main[data-view=route-review] .flow-heading{margin-bottom:12px;}
+main[data-view=route-review] .completed-question[data-flow-key=q-origin],
+main[data-view=route-review] .completed-question[data-flow-key=q-destination]{padding:10px 13px;column-gap:10px;min-height:66px;}
+main[data-view=route-review] .route-card{margin-bottom:8px;}
+main[data-view=route-review] .route-host{min-height:0;}
+main[data-view=route-review] .route-header{padding:10px 15px;min-height:72px;}
+main[data-view=route-review] .route-distance{margin:1px 0 2px;}
+main[data-view=route-review] .route-distance strong{font-size:28px;}
+main[data-view=route-review] .route-attribution{min-height:36px;padding:3px 13px;}
+main[data-view=route-review] .route-attribution a{display:inline-flex;min-height:36px;align-items:center;}
+main[data-view=route-review] .route-host>.location-status{min-height:254px;}
+.footer[data-view=route-review] .gate-hint.empty,.footer[data-view=quote] .gate-hint.empty,.footer[data-view=review] .gate-hint.empty{display:none;}
+/* Read actionable confirmations before the registered list. Fixed order prevents reflow as answers change. */
+.q-missing .review-compact{gap:12px;margin-top:12px;}
+.q-missing .review-unlisted,.q-missing .review-common{border:1px solid var(--line);border-radius:12px;padding:9px 12px 0;}
+.q-missing .review-unlisted h3,.q-missing .review-common h3{font-size:13px;letter-spacing:-.01em;color:var(--ink);font-weight:650;margin:2px 0 3px;}
+.q-missing .review-confirmation{min-height:56px;padding:5px 0;}
+.review-confirmation .review-actions{gap:6px;}
+.review-confirmation .review-actions>.btn,.review-confirmation .review-actions>.absence-check{min-height:44px;min-width:48px;}
+.review-confirmation .review-actions>.absence-check{min-width:74px;}
+.review-confirmation.needs-answer small{color:#9b482d;font-weight:600;}
+.review-confirmation.answered small{color:var(--green);}
+.q-missing .review-item-list{border-top:1px solid var(--line);padding-top:14px;margin-top:16px;}
+.q-missing .review-selected{border-radius:10px;padding:10px 12px;}
+.q-missing .review-item-list .item-line{padding:9px 0;gap:8px;align-items:center;}
+.q-missing .review-item-list .item-line>.row-main{min-width:0;}
+.q-missing .review-back{margin:10px 0 0;}
+.q-missing .review-back .btn{width:100%;min-height:44px;}
+/* Keep the expanded item controls reachable without a dense, oversized sheet. */
+.dialog-header{min-height:62px;padding-block:9px;}
+.dialog-header h2{font-size:19px;line-height:1.35;}
+.dialog-scroll{padding-block:14px;}
+.dialog-scroll .editor-line,.dialog-scroll .direct-candidate{padding:12px;margin-bottom:10px;}
+.dialog-scroll .editor-line .line-label{margin-bottom:5px;}
+.dialog-scroll .editor-line .field{margin-bottom:10px;}
+.dialog-scroll .editor-line .field>span{margin-bottom:5px;}
+.dialog-scroll .editor-add{top:-14px;margin-bottom:8px;padding-block:4px 6px;}
+.dialog-scroll .selected-row{padding-block:10px;}
+.dialog-scroll .selected-actions{margin-top:5px;}
+.dialog-footer{padding-block:8px calc(8px + env(safe-area-inset-bottom));row-gap:4px;}
+.method-info{min-width:44px;min-height:44px;right:2px;top:50%;transform:translateY(-50%);}
+.method-pair .chip{padding-right:46px;}
+.catalog-controls .tabs{margin-top:0;}
+.catalog-list .catalog-row{scroll-margin-top:143px;}
+.inventory-catalog .catalog-heading{margin-bottom:8px;}
+.catalog-row .row-main strong{font-weight:680;}
+.catalog-row .row-action{border-radius:10px;}
+/* On large screens the sidebar already exposes the quote; do not duplicate a price-only fixed bar. */
+@media(min-width:761px){
+
+ body:has(main[data-view=origin],main[data-view=destination],main[data-view=inventory],main[data-view=review],main[data-view=quote]) .aside-divider,
+ body:has(main[data-view=origin],main[data-view=destination],main[data-view=inventory],main[data-view=review],main[data-view=quote]) .aside-card>.caption,
+ body:has(main[data-view=origin],main[data-view=destination],main[data-view=inventory],main[data-view=review],main[data-view=quote]) .aside-price{display:none;}
+ body:has(main[data-receipt=true]) .layout{display:flex;justify-content:center;max-width:720px;}
+ body:has(main[data-receipt=true]) .main{max-width:560px;width:100%;}
+ body:has(main[data-receipt=true]) .aside{display:none;}
+}
+@media(max-width:760px){
+ main[data-view=route-review] .route-host .map-surface{height:clamp(122px,23vh,198px);}
+ main[data-view=route-review] .route-host>.location-status{min-height:clamp(230px,40vh,290px);}
+ .dialog-header{padding-block:8px;min-height:58px;}
+ .dialog-scroll{padding-block:12px;}
+ .dialog-scroll .editor-add{top:-12px;}
+ .dialog-footer .gate-hint{height:16px;min-height:16px;max-height:16px;line-height:16px;}
+}
+@media(max-width:350px), (max-width:450px) and (max-height:680px){
+ body:has(main[data-view=route-review]) .layout{padding-top:8px;}
+ main[data-view=route-review] .flow-heading{margin-bottom:9px;}
+ main[data-view=route-review] .flow-heading h1{font-size:21px;line-height:1.2;}
+ main[data-view=route-review] .completed-question[data-flow-key=q-origin],
+ main[data-view=route-review] .completed-question[data-flow-key=q-destination]{grid-template-columns:23px minmax(0,1fr) auto;column-gap:7px;min-height:64px;padding:7px 10px;margin-bottom:6px;}
+ main[data-view=route-review] .completed-check{width:24px;height:24px;}
+ main[data-view=route-review] .completed-value{gap:2px;}
+ main[data-view=route-review] .completed-value strong{font-size:13px;line-height:1.35;}
+ main[data-view=route-review] .completed-value .completed-meta{font-size:11px;line-height:1.35;margin-top:1px;}
+ main[data-view=route-review] .completed-edit{padding:6px 8px;min-width:44px;}
+ main[data-view=route-review] .route-header{padding:5px 12px;min-height:61px;gap:7px;}
+ main[data-view=route-review] .route-eyebrow{font-size:11px;}
+ main[data-view=route-review] .route-duration{font-size:11px;}
+ main[data-view=route-review] .route-distance strong{font-size:25px;}
+ main[data-view=route-review] .route-symbol{gap:3px;}
+ main[data-view=route-review] .route-symbol>i{width:8px;}
+ main[data-view=route-review] .route-host .map-surface{height:clamp(110px,21vh,146px);}
+ main[data-view=route-review] .route-attribution{min-height:33px;padding:0 10px;}
+ main[data-view=route-review] .route-host>.location-status{min-height:210px;}
+ .footer[data-view=route-review]{padding-block:8px calc(8px + env(safe-area-inset-bottom));}
+ .q-missing .review-unlisted,.q-missing .review-common{padding-inline:9px;}
+ .review-confirmation .review-actions>.absence-check{min-width:66px;padding-inline:7px;}
+ .method-pair .chip{padding-right:44px;font-size:13px;}
+ .method-info{right:0;width:42px;min-width:42px;}
+ .dialog-scroll .editor-line,.dialog-scroll .direct-candidate{padding:10px;}
+ .dialog-scroll .editor-line .field{margin-bottom:8px;}
+ .dialog-scroll .editor-line .chips{gap:5px;}
+ .dialog-scroll .editor-line .chip{padding-inline:9px;}
+}

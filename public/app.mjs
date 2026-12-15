@@ -142,7 +142,7 @@ function initFlow(){
   }
 }
 function errBlock(a=errors){return a.length?`<div class="notice error error-list" role="alert"><strong>확인이 필요한 항목이 있어요.</strong><ul>${a.map(x=>`<li>${e(x)}</li>`).join('')}</ul></div>`:'';}
-function head(step){const phase=phaseOf(step);return '<div class="stephead flow-heading" data-flow-key="heading"><h1>'+phases[phase]+'</h1><span class="step-count">'+String(phase+1).padStart(2,'0')+' / 04</span></div>';}
+function head(step){const phase=phaseOf(step);return '<div class="stephead flow-heading" data-flow-key="heading"><h1>'+(flowView==='route-review'?'이동 경로 확인':phases[phase])+'</h1><span class="step-count">'+String(phase+1).padStart(2,'0')+' / 04</span></div>';}
 const question=(key,body)=>({key,html:card(body,'question-card '+key)});
 function basicQuestions(x){
   const questions=[question('q-size',`<div class="section-head"><h2>현재 집은 몇 평인가요?</h2></div><div class="choice-grid">${D.sizeBands.map(s=>choice(s.label,s.sub,'sizeBand',s.id,x.sizeBand===s.id,s.id==='small_cargo'?'wide':'')).join('')}</div>`)];
@@ -379,7 +379,10 @@ function maskPhone(p){let s=String(p).replace(/\D/g,'');return s.length>=10?`${s
 const sectionBody=(s,x)=>[basic,addresses,contact,inventory,review,extras,schedule,final][s](x);
 let footerHeight=-1;
 function setFooterHeight(h){h=Math.ceil(h);if(h!==footerHeight){footerHeight=h;document.documentElement.style.setProperty('--actual-footer',h+'px');}}
+const desktopFooterMedia=matchMedia('(min-width:761px)');
+function syncFooterVisibility(){const onlyPrice=!!footer.querySelector('.footer-context')&&!footer.querySelector('button');footer.hidden=!footer.firstElementChild||desktopFooterMedia.matches&&onlyPrice;}
 function syncFooter(){setFooterHeight(footer.offsetHeight);}
+desktopFooterMedia.addEventListener?.('change',()=>{syncFooterVisibility();syncFooter();});
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(entries=>{const size=entries[0]?.borderBoxSize?.[0]?.blockSize;setFooterHeight(size??footer.offsetHeight)}).observe(footer);
 const flowCard=(html,view)=>html.replace('<section class="card ', '<section data-flow-key="'+flowKeys[view]+'" class="card ');
 function addCardAction(html,view,label,action='confirm-card'){
@@ -419,12 +422,12 @@ function contactQuestion(x,v){
 function reviewMissingMarkup(x){
  const moves=D.movingItems(x);
  const common=[['washing_machine','세탁기','large_appliance'],['bed','침대','furniture']].filter(([id,_,c])=>!moves.some(i=>i.baseId===id)&&x.categoryAnswers[c]==='selected');
- return `<div class="review-compact"><div class="review-unlisted"><h3>분류별 입력 확인</h3><div class="review-confirmations">${D.categories.map(c=>{const n=moves.filter(i=>i.category===c).length,status=x.categoryAnswers[c];return `<div class="review-confirmation" data-category="${c}"><div><strong>${D.categoryLabels[c]}</strong><small class="${status==='unanswered'?'unanswered':''}">${n?n+'종 등록':status==='none'?'없음으로 확인':'미확인'}</small></div><div class="review-actions">${btn(n?'수정':'추가','review-category-add','small outline',`data-id="${c}"`)}${n?'':absenceButton(x,c,'review-none')}</div></div>`}).join('')}</div></div>${common.length?`<div class="review-common"><h3>등록되지 않은 주요 짐</h3>${common.map(([id,label])=>`<div class="review-confirmation"><div><strong>${label}</strong><small class="${x.omissions[id]?'':'unanswered'}">${x.omissions[id]?'없음으로 확인':'미확인'}</small></div><div class="review-actions">${btn('추가','open-item','small outline',`data-id="${id}"`)}<button type="button" role="checkbox" aria-checked="${!!x.omissions[id]}" aria-label="${label} 없음" class="absence-check ${x.omissions[id]?'checked':''}" data-action="omit" data-id="${id}"><span class="absence-box">${x.omissions[id]?icon('check'):''}</span>없음</button></div></div>`).join('')}</div>`:''}</div>`;
+ return `<div class="review-compact"><div class="review-unlisted"><h3>분류별 입력 확인</h3><div class="review-confirmations">${D.categories.map(c=>{const n=moves.filter(i=>i.category===c).length,status=x.categoryAnswers[c];return `<div class="review-confirmation ${status==='unanswered'?'needs-answer':'answered'}" data-category="${c}"><div><strong>${D.categoryLabels[c]}</strong><small class="${status==='unanswered'?'unanswered':''}">${n?n+'종 등록':status==='none'?'없음으로 확인':'미확인'}</small></div><div class="review-actions">${btn(n?'수정':'추가','review-category-add','small outline',`data-id="${c}"`)}${n?'':absenceButton(x,c,'review-none')}</div></div>`}).join('')}</div></div>${common.length?`<div class="review-common"><h3>등록되지 않은 주요 짐</h3>${common.map(([id,label])=>`<div class="review-confirmation ${x.omissions[id]?'answered':'needs-answer'}"><div><strong>${label}</strong><small class="${x.omissions[id]?'':'unanswered'}">${x.omissions[id]?'없음으로 확인':'미확인'}</small></div><div class="review-actions">${btn('추가','open-item','small outline',`data-id="${id}"`)}<button type="button" role="checkbox" aria-checked="${!!x.omissions[id]}" aria-label="${label} 없음" class="absence-check ${x.omissions[id]?'checked':''}" data-action="omit" data-id="${id}"><span class="absence-box">${x.omissions[id]?icon('check'):''}</span>없음</button></div></div>`).join('')}</div>`:''}</div>`;
 }
 function reviewChecklist(x,parts){
  const moves=recentRows(x);
  const list=`<div class="review-item-list"><div class="review-selected"><strong>등록한 짐</strong><span>${moves.length}종 · ${D.countItems(moves)}개</span></div>${moves.length?moves.map(i=>line(i,true)).join(''):'<p class="review-empty">등록된 짐이 없어요.</p>'}<div class="review-back">${btn('짐 추가·수정','back-inventory','small outline')}</div></div>`;
- return card('<h2>옮길 짐 확인</h2>'+list+reviewMissingMarkup(x),'question-card q-missing');
+ return card('<h2>옮길 짐 확인</h2>'+reviewMissingMarkup(x)+list,'question-card q-missing');
 }
 function flowBody(v,x){
   let html='',parts;
@@ -464,7 +467,7 @@ function cardIssues(x,view){
  case 'route-review':{const issues=[...addressIssues(x,'origin'),...addressIssues(x,'destination'),...[D.addressPairIssue(x)].filter(Boolean)];if(issues.length)return issues;const h=main.querySelector('.route-host');return h&&(!h.dataset.mapState||h.dataset.mapState==='loading'||h.dataset.mapState==='ready'&&(!h.dataset.routeState||h.dataset.routeState==='loading'))?['이동 경로를 불러오는 중이에요.']:[];}
 
  case 'inventory':return sectionErrors(x,3);
- case 'review':{const p=reviewFlags(x);return p.conflict||p.packer||p.missing?['짐 분류와 운반 조건을 확인해 주세요.']:[]}
+ case 'review':{const p=reviewFlags(x);if(p.conflict)return ['이사 방식과 운반 조건을 확인해 주세요.'];if(p.packer)return ['포장 전담 인력 여부를 선택해 주세요.'];if(!p.missing)return [];const moves=D.movingItems(x),pending=D.categories.filter(c=>!['none','selected'].includes(x.categoryAnswers[c])||(x.categoryAnswers[c]==='selected')!==moves.some(i=>i.category===c));if(pending.length)return [D.categoryLabels[pending[0]]+' 분류를 확인해 주세요.'];const common=[['washing_machine','세탁기','large_appliance'],['bed','침대','furniture']].find(([id,_,c])=>!moves.some(i=>i.baseId===id)&&x.categoryAnswers[c]!=='none'&&!x.omissions[id]);return [common?common[1]+' 운반 여부를 확인해 주세요.':'짐 분류를 확인해 주세요.'];}
  case 'boxes':return boxIssues(x);
  case 'jobs':case 'extras':return view==='jobs'?sectionErrors(x,4):[...sectionErrors(x,4),...sectionErrors(x,5)];
  case 'pickup':return !D.isDate(x.schedule.pickupDate)||x.schedule.pickupDate<D.localDate()||!/^([01]\d|2[0-3]):[0-5]0$/.test(x.schedule.pickupTime)||Number(x.schedule.pickupTime.slice(0,2))<6||Number(x.schedule.pickupTime.slice(0,2))>20?['날짜와 시작 시간을 선택해 주세요.']:[];
@@ -585,7 +588,7 @@ function navigatePrev(){
 }
 function flowFooter(price){
  const context=price?`<div class="footer-context"><span>예시 견적</span><strong>${D.money(price)}</strong></div>`:'';
- if(flowView==='inventory')return `<div class="footer-inner single">${inventoryDock(d,false,price)}${btn('선택한 짐 확인','confirm-card','primary','data-view="inventory"')}</div>`;
+ if(flowView==='inventory')return `<div class="footer-inner single">${inventoryDock(d,false,price)}${btn('짐 목록 검토','confirm-card','primary','data-view="inventory"')}</div>`;
  if(flowView==='review')return `<div class="footer-inner single">${inventoryDock(d,false,price)}<div class="gate-hint" data-gate-hint role="status"></div>${btn('짐 목록 확정','confirm-card','primary','data-view="review"')}</div>`;
  if(flowView==='quote')return `<div class="footer-inner single"><div class="gate-hint" data-gate-hint role="status"></div>${btn(busy?'저장 중…':'견적 신청하기','submit-quote','primary',busy?'disabled':'')}</div>`;
  if(flowView==='route-review')return `<div class="footer-inner single route-review-footer"><div class="gate-hint" data-gate-hint role="status"></div>${btn('확인했어요','confirm-card','primary','data-view="route-review"')}</div>`;
@@ -601,7 +604,7 @@ window.visualViewport?.addEventListener('resize',syncKeyboard,{passive:true});
 window.visualViewport?.addEventListener('scroll',syncKeyboard,{passive:true});
 function render(preserve=true){closeSelect(false);
  const y=window.scrollY,s=d.currentStep,phase=phaseOf(s);
- main.dataset.stage=String(s);main.dataset.phase=String(phase);main.dataset.view=flowView;
+ main.dataset.stage=String(s);main.dataset.phase=String(phase);main.dataset.view=flowView;main.dataset.receipt=String(!!receipt);footer.dataset.view=receipt?'receipt':flowView;
  $('#progress').style.width=`${receipt?100:(phase+1)*25}%`;
  $('#progress').setAttribute('aria-valuenow',String(receipt?100:(phase+1)*25));
  $('#flow-back').hidden=!!receipt||flowView==='size';
@@ -613,8 +616,8 @@ function render(preserve=true){closeSelect(false);
   body=head(s)+errBlock()+flowBody(flowView,d);
   foot=flowFooter(price);
  }
- patchMarkup(main,body);patchMarkup(footer,foot);footer.hidden=!foot;
- patchMarkup(aside,`<div class="aside-card"><div class="aside-title">견적 진행 현황</div><div class="aside-steps">${phases.map((st,i)=>`<div class="aside-step ${i===phase&&!receipt?'current':i<phase||receipt?'complete':''}"><span class="stepdot">${i<phase||receipt?'✓':i+1}</span>${st}</div>`).join('')}</div><div class="aside-divider"></div><span class="caption">예시 견적</span><div class="aside-price">${price?D.money(price):'—'}</div></div>`);
+ patchMarkup(main,body);patchMarkup(footer,foot);syncFooterVisibility();
+ patchMarkup(aside,receipt?'':`<div class="aside-card"><div class="aside-title">견적 진행 현황</div><div class="aside-steps">${phases.map((st,i)=>`<div class="aside-step ${i===phase&&!receipt?'current':i<phase||receipt?'complete':''}"><span class="stepdot">${i<phase||receipt?'✓':i+1}</span>${st}</div>`).join('')}</div><div class="aside-divider"></div><span class="caption">예시 견적</span><div class="aside-price">${price?D.money(price):'—'}</div></div>`);
  syncControls(main);syncMaps(main);if(typeof ResizeObserver==='undefined'||footerHeight<0)syncFooter();if(preserve&&Math.abs(window.scrollY-y)>1)window.scrollTo({top:y,behavior:'instant'});
 }
 function initialRow(b,i=null){return {id:i?.id||D.uid(),baseId:b.id,variantId:i?.variantId||(b.variants.length===1?b.variants[0].id:''),spec:i?.specification?.state==='unknown'?'unknown':i?.specification?.value||'',quantity:i?.quantity||1,operations:i?.operations||[],source:i?.source||'catalog',originalText:i?.originalText||'',duplicateMode:'',skip:false};}

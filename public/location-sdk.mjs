@@ -109,7 +109,7 @@ async function mountMap(host,spec,state){
    new sdk.CustomOverlay({position:pos,content:pin,yAnchor:1,zIndex:p.key==='origin'?3:4,map});
   }
   let width=surface.clientWidth,height=surface.clientHeight,resizeFrame=0;
-  const centerOrBounds=()=>{if(points.length>1&&!(points[0].lat===points[1].lat&&points[0].lng===points[1].lng))map.setBounds(bounds,32,32,30,32);else map.setCenter(center)};
+  const centerOrBounds=()=>{if(points.length>1&&!(points[0].lat===points[1].lat&&points[0].lng===points[1].lng))map.setBounds(bounds,Math.min(36,Math.round(surface.clientHeight*.29)),24,Math.min(26,Math.round(surface.clientHeight*.16)),24);else map.setCenter(center)};
   centerOrBounds();
   if(typeof ResizeObserver!=='undefined'){
    state.resize?.disconnect();
