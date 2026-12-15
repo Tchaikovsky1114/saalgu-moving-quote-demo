@@ -3,7 +3,7 @@ import {
   photoThumbnail,
   showPhotos,
   savePhoto,
-  attachPhotos,
+  prepareSubmission,
   cleanupPhotos,
 } from './photo-input.mjs';
 import { selectMarkup, closeSelect } from './select-control.mjs';
@@ -20,7 +20,6 @@ import {
 } from './flow-motion.mjs';
 const $ = (s) => document.querySelector(s),
   main = $('#main'),
-  footer = $('#footer'),
   dialog = $('#dialog'),
   di = $('#dialog-inner'),
   aside = $('#aside');
@@ -51,17 +50,16 @@ let tab = 'large_appliance',
   toastTimer,
   scrollBefore = 0,
   focusBefore = null,
-  suppressClose = false,
   historyModal = false;
-const steps = [
-  ['이사 조건', '어떤 이사를 준비하시나요?'],
-  ['출발·도착지', '어디에서 어디로 가시나요?'],
-  ['연락 정보', '연락받을 분을 알려주세요'],
-  ['짐 목록', '옮길 짐을 알려주세요'],
-  ['짐 검토', '짐 목록을 확인해 주세요'],
-  ['추가 조건', '버리거나 따로 옮길 짐이 있나요?'],
-  ['날짜·시간', '이사 일정을 선택해 주세요'],
-  ['최종 확인', '신청 내용을 확인해 주세요'],
+const sectionTitles = [
+  '이사 조건',
+  '출발·도착지',
+  '연락 정보',
+  '짐 목록',
+  '짐 검토',
+  '추가 요청',
+  '날짜·시간',
+  '최종 확인',
 ];
 const phases = ['이사 정보', '짐 정보', '이사 일정', '견적 신청'];
 const phaseOf = (s) => (s === 0 || s === 1 ? 0 : s === 3 || s === 4 || s === 5 ? 1 : s === 6 ? 2 : 3);
@@ -744,12 +742,7 @@ function positionMethodTooltip() {
     tip.classList.remove('above');
     const r = tip.getBoundingClientRect(),
       scroll = tip.closest('.dialog-scroll');
-    const bottom = scroll
-      ? Math.min(innerHeight, scroll.getBoundingClientRect().bottom)
-      : Math.min(
-          innerHeight,
-          document.querySelector('#footer:not([hidden])')?.getBoundingClientRect().top || innerHeight,
-        );
+    const bottom = scroll ? Math.min(innerHeight, scroll.getBoundingClientRect().bottom) : innerHeight;
     const above = r.bottom > bottom - 8;
     tip.classList.toggle('above', above);
     const b = tip.closest('.method-pair')?.querySelector('.method-info'),
@@ -1120,11 +1113,6 @@ function absenceButton(x, c, action = 'category-none') {
   if (action === 'category-none')
     return `<button type="button" class="catalog-row catalog-none ${checked ? 'selected' : ''}" role="checkbox" aria-checked="${checked}" aria-label="${e(D.categoryLabels[c] + ' 없음')}" data-action="${action}" data-id="${c}"><span class="row-icon">${icon('none')}</span><span class="row-main none-label"><strong>없음</strong><small>없으면 꼭 체크해주세요</small></span><span class="row-action"><span class="absence-box">${checked ? icon('check') : ''}</span></span></button>`;
   return `<button class="absence-check ${checked ? 'checked' : ''}" type="button" role="checkbox" aria-checked="${checked}" aria-label="${e(D.categoryLabels[c] + ' 없음')}" data-action="${action}" data-id="${c}"><span class="absence-box" aria-hidden="true">${checked ? icon('check') : ''}</span>없음</button>`;
-}
-function categoryActions(x) {
-  const count = D.movingItems(x).filter((i) => i.category === tab).length,
-    status = x.categoryAnswers[tab];
-  return `<div class="category-status" data-category="${tab}"><span>${count ? count + '종 선택' : status === 'none' ? '없음으로 확인' : ''}</span></div>`;
 }
 function manualInventory(x) {
   return recentRows(x)
@@ -1851,31 +1839,6 @@ function scopedSectionBody(m) {
   return sectionBody(m.section, x);
 }
 
-let footerHeight = -1;
-function setFooterHeight(h) {
-  h = Math.ceil(h);
-  if (h !== footerHeight) {
-    footerHeight = h;
-    document.documentElement.style.setProperty('--actual-footer', h + 'px');
-  }
-}
-const desktopFooterMedia = matchMedia('(min-width:761px)');
-function syncFooterVisibility() {
-  const onlyPrice = !!footer.querySelector('.footer-context') && !footer.querySelector('button');
-  footer.hidden = !footer.firstElementChild || (desktopFooterMedia.matches && onlyPrice);
-}
-function syncFooter() {
-  setFooterHeight(footer.offsetHeight);
-}
-desktopFooterMedia.addEventListener?.('change', () => {
-  syncFooterVisibility();
-  syncFooter();
-});
-if (typeof ResizeObserver !== 'undefined')
-  new ResizeObserver((entries) => {
-    const size = entries[0]?.borderBoxSize?.[0]?.blockSize;
-    setFooterHeight(size ?? footer.offsetHeight);
-  }).observe(footer);
 const flowCard = (html, view) =>
   html.replace('<section class="card ', '<section data-flow-key="' + flowKeys[view] + '" class="card ');
 function actionMarkup(view, label, action = 'confirm-card', price = 0) {
@@ -2027,7 +1990,7 @@ function reviewMissingMarkup(x) {
     .join('');
   return `<div class="review-compact">${cat ? `<div class="review-unlisted"><h3>미확인 분류</h3><div class="review-confirmations">${cat}</div></div>` : ''}${main ? `<div class="review-common"><h3>빠뜨리기 쉬운 짐</h3>${main}</div>` : ''}</div>`;
 }
-function reviewChecklist(x, parts) {
+function reviewChecklist(x) {
   const moves = reviewGroups(recentRows(x)),
     pending = reviewFlags(x).missing;
   const list = `<details class="review-registered"><summary><span>등록한 짐 <b>${moves.length}종 · ${D.countItems(moves)}개</b></span><span class="review-disclosure">${icon('chevron')}</span></summary><div class="review-item-list"><div class="review-selected sr-only"><strong>등록한 짐</strong><span>${moves.length}종 · ${D.countItems(moves)}개</span></div>${moves.length ? moves.map((i) => line(i, true)).join('') : '<p class="review-empty">등록된 짐이 없어요.</p>'}</div></details><div class="review-back">${btn(icon('plus') + ' 짐 더 추가하기', 'back-inventory', 'review-add-link')}</div>`;
@@ -2070,7 +2033,7 @@ function flowBody(v, x) {
           'review',
           '짐 확인 완료',
         )
-      : reviewChecklist(x, parts);
+      : reviewChecklist(x);
   } else if (v === 'boxes') {
     parts = reviewParts(x);
     html = addCardAction(asQuestion(parts.boxes, 'q-boxes'), v, '박스 수량 확정');
@@ -2128,11 +2091,6 @@ function flowBody(v, x) {
     return '<div data-flow-key="q-quote" class="quote-review">' + finalFull(x) + '</div>';
   if (!html) return previousCards(v, x);
   return flowCard(html, v) + previousCards(v, x);
-}
-function showErrors(issues) {
-  errors = [...new Set(issues)];
-  render(false);
-  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 function afterBoxes() {
   if (d.boxCount == null) d.boxCount = 0;
@@ -2484,7 +2442,7 @@ function advanceChoice(path) {
     return true;
   }
   if (v === 'review' && ['moveType', 'dedicatedPacker'].includes(path)) {
-    settleReview();
+    render();
     return true;
   }
   if (v === 'boxes' && path === 'boxCount') return false;
@@ -2512,9 +2470,6 @@ function advanceChoice(path) {
   }
   return false;
 }
-function settleReview() {
-  render();
-}
 function navigatePrev() {
   if (historyIndex > 0 && history.state?.saalguFlow) {
     history.back();
@@ -2523,9 +2478,6 @@ function navigatePrev() {
   const order = flowOrder(d),
     i = order.indexOf(flowView);
   if (i > 0) goView(order[i - 1], { replace: true });
-}
-function flowFooter() {
-  return '';
 }
 let keyboardFrame = 0;
 function syncKeyboard() {
@@ -2551,7 +2503,6 @@ function render(preserve = true) {
   main.dataset.phase = String(phase);
   main.dataset.view = flowView;
   main.dataset.receipt = String(!!receipt);
-  footer.dataset.view = receipt ? 'receipt' : flowView;
   $('#progress').style.width = `${receipt ? 100 : (phase + 1) * 25}%`;
   $('#progress').setAttribute('aria-valuenow', String(receipt ? 100 : (phase + 1) * 25));
   $('#flow-back').hidden = !!receipt || flowView === 'size';
@@ -2562,23 +2513,18 @@ function render(preserve = true) {
     : flowView === 'route-review'
       ? '이동 경로 확인'
       : phases[phase];
-  let body, foot;
+  let body;
   const price = D.basePrice(d);
   if (receipt) {
     body = card(
       `<div class="result-mark">${icon('check')}</div><h1>신청 내용을 저장했어요.</h1><span class="caption">접수번호</span><div class="receipt-id">${e(receipt.id)}</div><p class="caption">저장 시간: ${e(new Date(receipt.savedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }))}</p><a class="archive-link receipt-link" href="/archive">접수 보관함 보기 ›</a><div class="card-action">${btn('새 견적 작성', 'reset', 'primary block')}</div>`,
       'result-card',
     );
-    foot = '';
   } else {
     body = head(s) + errBlock() + flowBody(flowView, d);
-    foot = flowFooter(price);
   }
   patchMarkup(main, body);
   showPhotos(main);
-  patchMarkup(footer, foot);
-  syncFooterVisibility();
-  syncFooter();
   patchMarkup(
     aside,
     receipt
@@ -2587,7 +2533,6 @@ function render(preserve = true) {
   );
   syncControls(main);
   syncMaps(main);
-  if (typeof ResizeObserver === 'undefined' || footerHeight < 0) syncFooter();
   if (preserve && Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
 }
 function initialRow(b, i = null) {
@@ -2928,9 +2873,7 @@ function exposeItem(row, root) {
   const bottom =
     root === di
       ? (di.querySelector('.dialog-footer')?.getBoundingClientRect().top ?? innerHeight)
-      : footer.hidden
-        ? innerHeight
-        : footer.getBoundingClientRect().top;
+      : innerHeight;
   if (r.top < top + 6 || r.bottom > bottom - 6)
     scroll.scrollBy({ top: r.top - top - 6, behavior: 'instant' });
 }
@@ -3039,7 +2982,7 @@ function unwindModalHistory(epoch) {
     finishModalHistory();
   }, 3200);
 }
-function closeModal(commit = false, { routeRecheck = false } = {}) {
+function closeModal({ routeRecheck = false } = {}) {
   closeSelect(false);
   if (!modal || modalClosing) return;
   if (modal.parent) {
@@ -3048,12 +2991,11 @@ function closeModal(commit = false, { routeRecheck = false } = {}) {
   }
   modalClosing = true;
   clearNestedMotion();
-  // Render the committed row, counts and footer under the still-open dialog so the return target is final.
+  // Render the committed row and counts under the still-open dialog so the return target is final.
   const child = modal;
   if (!routeRecheck) {
     queueEditChanges(child.highlightBefore, editSnapshot(d));
     render();
-    syncFooter();
     window.scrollTo({ top: scrollBefore, behavior: 'instant' });
   }
   const row = newItemTarget(main, child.returnItemId);
@@ -3070,9 +3012,7 @@ function closeModal(commit = false, { routeRecheck = false } = {}) {
   modalAnimation?.cancel();
   modalAnimation = null;
   modal = null;
-  suppressClose = true;
   dialog.close();
-  suppressClose = false;
   delete dialog.dataset.kind;
   delete dialog.dataset.motion;
   delete dialog.dataset.backdrop;
@@ -3224,7 +3164,7 @@ function renderModal(preserve = true) {
       break;
     }
     case 'section':
-      title = m.section === 5 ? '추가 요청' : steps[m.section][0] + ' 수정';
+      title = sectionTitles[m.section] + (m.section === 5 ? '' : ' 수정');
       if (m.editView && editViewTitles[m.editView])
         title =
           m.editView === 'pickup' && m.buffer.moveType === 'storage'
@@ -3356,7 +3296,7 @@ function openManual(i = null) {
 }
 function finishChild() {
   if (modal.parent) restoreParent();
-  else closeModal(true);
+  else closeModal();
 }
 function failModal(msg) {
   modal.errors = Array.isArray(msg) ? msg : [msg];
@@ -3461,7 +3401,7 @@ async function submit() {
     render();
     const payload = applicationPayload(d),
       headers = { 'Content-Type': 'application/json', 'Idempotency-Key': d.id + '-' + d.revision };
-    await attachPhotos(payload, headers);
+    await prepareSubmission(payload, headers);
     const r = await fetch('/api/applications', { method: 'POST', headers, body: JSON.stringify(payload) });
     let data = await r.json();
     if (!r.ok) throw Error(data.errors?.join(' · ') || data.error || '저장에 실패했어요.');
@@ -3548,7 +3488,7 @@ function applySection() {
   d = buf;
   d.revision++;
   persist();
-  closeModal(true, { routeRecheck: recheck });
+  closeModal({ routeRecheck: recheck });
   if (recheck) return;
 
   afterModalClosed(() => {
@@ -3692,7 +3632,6 @@ function refreshAddress(k) {
   );
   if (!modal) {
     const price = D.basePrice(d);
-    patchMarkup(footer, flowFooter(price));
     const ap = aside.querySelector('.aside-price');
     if (ap) ap.textContent = price ? D.money(price) : '—';
   }
@@ -3786,7 +3725,6 @@ document.addEventListener('keydown', (ev) => {
     return;
   if (nextInput(el)) ev.preventDefault();
 });
-let lastInput = '';
 document.addEventListener('input', (ev) => {
   let el = ev.target;
   if (el.hasAttribute('data-unbound-input')) {
@@ -3843,11 +3781,7 @@ function exposeHelperDetails(details, endHeight) {
   if (!details.classList.contains('helper-details') || !details.isConnected) return;
   const r = details.getBoundingClientRect(),
     sc = details.closest('.dialog-scroll');
-  const floor = sc
-    ? sc.getBoundingClientRect().bottom
-    : footer.hidden
-      ? innerHeight
-      : footer.getBoundingClientRect().top;
+  const floor = sc ? sc.getBoundingClientRect().bottom : innerHeight;
   const top = sc
     ? sc.getBoundingClientRect().top
     : document.querySelector('.topbar').getBoundingClientRect().bottom;
@@ -3917,7 +3851,6 @@ document.addEventListener('click', async (ev) => {
           renderModal();
           focusCommitted(di, path, o);
         } else {
-          const previous = topQuestion();
           if (!modal) {
             for (const el of (b.closest('.question-card') || main).querySelectorAll('[data-action="choose"]'))
               if (el.dataset.path === path) {
@@ -3945,8 +3878,7 @@ document.addEventListener('click', async (ev) => {
             modal.hour = o.schedule[modal.timeField]?.slice(0, 2) || '';
             replaceEditor(false);
             focusTarget(di.querySelector('[data-action=time-minute],[data-action=time-hour]'));
-          } else if (!modal && advanceChoice(path)) {
-          } else {
+          } else if (modal || !advanceChoice(path)) {
             if (o === d) flushDraft();
             refresh();
             focusCommitted(modal ? di : main, path, o);

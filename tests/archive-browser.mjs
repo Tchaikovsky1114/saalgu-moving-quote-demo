@@ -36,6 +36,19 @@ try {
           uiFlowView: 'quote',
           uiRouteReviewPending: false,
         };
+        const manualName = '접이식 건조대';
+        const hasManualItem = width !== 320;
+        if (hasManualItem)
+          draft.items.push({
+            id: 'manual-no-photo',
+            source: 'manual',
+            category: 'other',
+            displayName: manualName,
+            quantity: 1,
+            operations: [],
+            handling: 'move',
+            specification: { state: 'unknown' },
+          });
         await page.evaluate((x) => localStorage.setItem('saalgu-demo-draft-v1', JSON.stringify(x)), draft);
         await page.goto(base + '/#quote');
         const saved = page.waitForResponse((response) => response.url() === base + '/api/applications');
@@ -45,6 +58,14 @@ try {
         const suffix = id.slice(-4);
         await page.locator('.receipt-link').tap();
         await page.locator('summary').filter({ hasText: suffix }).first().waitFor();
+        const own = page.locator('details').filter({ hasText: id }).first();
+        await own.locator('summary').waitFor();
+        if (!(await own.evaluate((el) => el.open))) await own.locator('summary').tap();
+        assert.equal(
+          (await own.innerText()).includes(manualName),
+          hasManualItem,
+          'No-photo item must retain its name on the submitting browser',
+        );
         await page.close();
 
         // A fresh context must see the saved DB entry without the first browser's storage.
@@ -60,7 +81,7 @@ try {
         await row.locator('summary').tap();
         await archive.locator('details[open]').first().waitFor();
         const text = await archive.locator('body').innerText();
-        assert.ok(!text.includes(id) && !text.includes(draft.origin.label));
+        assert.ok(!text.includes(id) && !text.includes(draft.origin.label) && !text.includes(manualName));
         await fit(archive);
         await archive.locator('#access').tap();
         await archive.locator('#login').waitFor();
@@ -79,7 +100,10 @@ try {
         await archive.locator('#review').check();
         assert.equal((await filtered).status(), 200);
         await archive.locator('#count b').waitFor();
-        assert.equal(await archive.locator('details').count(), 0);
+        await archive.waitForFunction(
+          (count) => document.querySelectorAll('details').length === count,
+          hasManualItem ? 1 : 0,
+        );
         assert.deepEqual(errors, []);
         await archive.close();
         console.log(engine.name(), width, 'archive OK');

@@ -7,17 +7,18 @@ const hex = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) => v.toString(16).padStart(2, '0')).join('');
 const references = (items) => [...new Set(items.map((i) => i.photoId).filter(Boolean))];
 
-function accessKey() {
+function accessKey(required = true) {
   try {
     let key = localStorage.getItem(keyName);
-    if (!key) {
+    if (!/^[a-f0-9]{64}$/.test(key || '')) {
       key = hex();
       localStorage.setItem(keyName, key);
       key = localStorage.getItem(keyName);
     }
     if (/^[a-f0-9]{64}$/.test(key)) return key;
   } catch {}
-  throw Error(accessError);
+  if (required) throw Error(accessError);
+  return null;
 }
 
 let database;
@@ -140,10 +141,11 @@ async function readPhoto(id) {
   });
 }
 
-export async function attachPhotos(payload, headers) {
+export async function prepareSubmission(payload, headers) {
   const ids = references(payload.items);
+  const key = accessKey(ids.length > 0);
+  if (key) headers.Authorization = 'Receipt ' + key;
   if (!ids.length) return;
-  headers.Authorization = 'Receipt ' + accessKey();
   payload.photos = await Promise.all(ids.map(async (id) => ({ id, data: await readPhoto(id) })));
 }
 

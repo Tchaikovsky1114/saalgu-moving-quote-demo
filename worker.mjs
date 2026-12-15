@@ -184,7 +184,7 @@ export default {
           status: 'ok',
           storage: env.LOCAL_SQLITE ? 'sqlite' : 'd1',
           mode: 'demo',
-          version: '2.11.1',
+          version: '2.11.2',
         });
       }
       if (url.pathname === '/api/applications' && request.method === 'POST')
