@@ -1365,3 +1365,15 @@ main[data-view=route-review] .route-host>.location-status{min-height:calc(88px +
 .catalog-list .catalog-row .inline-quantity button{height:38px;min-height:38px;}
 .catalog-list .catalog-check-row .catalog-item-none{min-height:46px;}
 .catalog-none .none-label small{margin:0;}
+
+/* Auto floor feedback floats in the gap under the floor input; it never changes the grid height. */
+.address-floor-grid{position:relative;}
+.location-card .address-floor-grid .floor-hint{
+ position:absolute;top:calc(100% + 1px);right:0;z-index:2;
+ display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;
+ min-height:0;height:16px;margin:0;padding:0 3px;border-radius:4px;
+ background:#fff;color:var(--green);font-size:10px;line-height:14px;
+ white-space:nowrap;animation:none;pointer-events:none;
+}
+.location-card .address-floor-grid .floor-hint-suggestion{color:var(--muted);}
+.address-floor-grid .floor-hint .text-btn{pointer-events:auto;font-size:10px;min-height:16px;padding:0 2px;line-height:14px;}
