@@ -384,6 +384,7 @@ const sameInventory = (a, b) =>
   JSON.stringify([
     a.baseId ?? null,
     a.variantId ?? null,
+    a.photoId ?? null,
     a.displayName,
     a.specification,
     a.dimension ?? null,
@@ -393,6 +394,7 @@ const sameInventory = (a, b) =>
   JSON.stringify([
     b.baseId ?? null,
     b.variantId ?? null,
+    b.photoId ?? null,
     b.displayName,
     b.specification,
     b.dimension ?? null,

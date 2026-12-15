@@ -20,6 +20,18 @@ if (
 ) {
   db.exec(await sql('0002_archive.sql'));
 }
+db.exec(await sql('0003_photos.sql'));
+function batch(queries) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const results = queries.map((q) => q.run());
+    db.exec('COMMIT');
+    return results;
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+}
 function prepare(query) {
   const statement = db.prepare(query);
   function bind(...params) {
@@ -40,7 +52,7 @@ const types = {
 };
 const env = {
   LOCAL_SQLITE: true,
-  DB: { prepare, batch: (queries) => queries.map((q) => q.run()) },
+  DB: { prepare, batch },
   ARCHIVE_ADMIN_KEY: process.env.ARCHIVE_ADMIN_KEY,
   KAKAO_MAP_JS_KEY: process.env.KAKAO_MAP_JS_KEY,
   KAKAO_ROUTE_REST_KEY: process.env.KAKAO_ROUTE_REST_KEY,

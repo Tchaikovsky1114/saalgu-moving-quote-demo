@@ -1,3 +1,11 @@
+import {
+  photoField,
+  photoThumbnail,
+  showPhotos,
+  savePhoto,
+  attachPhotos,
+  cleanupPhotos,
+} from './photo-input.mjs';
 import { selectMarkup, closeSelect } from './select-control.mjs';
 import * as D from './domain.mjs';
 import * as I from './inventory-state.mjs';
@@ -34,6 +42,7 @@ else {
 D.upgradeContactDraft(d);
 d.schedule.deliveryTime ??= '';
 I.reconcileInventory(d);
+cleanupPhotos(d.items);
 let tab = 'large_appliance',
   modal = null,
   errors = [],
@@ -1122,7 +1131,7 @@ function manualInventory(x) {
     .filter((i) => !i.baseId)
     .map(
       (i) =>
-        `<button type="button" class="catalog-row manual-item-row selected" data-action="edit-item" data-id="${e(i.id)}" data-item-id="${e(i.id)}" aria-label="${e(i.displayName)} 상세 수정"><span class="row-icon">${icon('box')}</span><span class="row-main"><strong>${e(i.displayName)}</strong><small>${i.dimension ? e(i.dimension.width + '×' + i.dimension.depth + '×' + i.dimension.height + 'cm') : '크기 미확정'} · ${i.quantity}개</small></span><span class="row-action">${icon('chevron')}</span></button>`,
+        `<button type="button" class="catalog-row manual-item-row selected" data-action="edit-item" data-id="${e(i.id)}" data-item-id="${e(i.id)}" aria-label="${e(i.displayName)} 상세 수정"><span class="row-icon">${photoThumbnail(i.photoId) || icon('box')}</span><span class="row-main"><strong>${e(i.displayName)}</strong><small>${i.dimension ? e(i.dimension.width + '×' + i.dimension.depth + '×' + i.dimension.height + 'cm') : '크기 미확정'} · ${i.quantity}개</small></span><span class="row-action">${icon('chevron')}</span></button>`,
     )
     .join('');
 }
@@ -1166,7 +1175,7 @@ function selectedRow(i) {
   const detail = i.dimension
     ? `<small class="selected-detail">${i.dimension.width}×${i.dimension.depth}×${i.dimension.height}cm · ${i.carryPeople === '3plus' ? '3명 이상' : i.carryPeople + '명'} 운반</small>`
     : '';
-  return `<div class="selected-row" data-item-id="${id}"><${fixed ? 'div class="selected-edit quantity-only-name"' : 'button class="selected-edit" type="button" data-action="edit-item" data-id="' + id + '" aria-label="' + name + ' 규격·종류 수정"'}><span class="selected-icon">${icon(baseIcon[i.baseId] || 'box')}</span><span class="selected-main"><span class="selected-name"><strong>${name}</strong></span>${detail}${pending ? '<span class="selected-pending">확인 필요</span>' : ''}</span>${fixed ? '' : `<span class="selected-edit-chevron" aria-hidden="true">${icon('chevron')}</span>`}</${fixed ? 'div' : 'button'}><div class="selected-actions"><div class="summary-stepper" role="group" aria-label="${name} 수량"><button type="button" data-action="summary-qty" data-id="${id}" data-delta="-1" aria-label="${name} 수량 줄이기" ${i.quantity <= 0 ? 'disabled' : ''}>−</button><output class="mono">${i.quantity}개</output><button type="button" data-action="summary-qty" data-id="${id}" data-delta="1" aria-label="${name} 수량 늘리기" ${i.quantity >= 999 ? 'disabled' : ''}>+</button></div><button class="selected-delete" type="button" data-action="summary-delete" data-id="${id}" aria-label="${name} 삭제">${icon('close')}</button></div></div>`;
+  return `<div class="selected-row" data-item-id="${id}"><${fixed ? 'div class="selected-edit quantity-only-name"' : 'button class="selected-edit" type="button" data-action="edit-item" data-id="' + id + '" aria-label="' + name + ' 규격·종류 수정"'}><span class="selected-icon">${photoThumbnail(i.photoId) || icon(baseIcon[i.baseId] || 'box')}</span><span class="selected-main"><span class="selected-name"><strong>${name}</strong></span>${detail}${pending ? '<span class="selected-pending">확인 필요</span>' : ''}</span>${fixed ? '' : `<span class="selected-edit-chevron" aria-hidden="true">${icon('chevron')}</span>`}</${fixed ? 'div' : 'button'}><div class="selected-actions"><div class="summary-stepper" role="group" aria-label="${name} 수량"><button type="button" data-action="summary-qty" data-id="${id}" data-delta="-1" aria-label="${name} 수량 줄이기" ${i.quantity <= 0 ? 'disabled' : ''}>−</button><output class="mono">${i.quantity}개</output><button type="button" data-action="summary-qty" data-id="${id}" data-delta="1" aria-label="${name} 수량 늘리기" ${i.quantity >= 999 ? 'disabled' : ''}>+</button></div><button class="selected-delete" type="button" data-action="summary-delete" data-id="${id}" aria-label="${name} 삭제">${icon('close')}</button></div></div>`;
 }
 function selectedList(x, ids = null) {
   const rows = recentRows(x).filter((i) => !ids || ids.includes(i.id));
@@ -1512,6 +1521,7 @@ function summarySnapshot(x) {
   const item = (i) => [
     i.baseId ?? null,
     i.variantId ?? null,
+    i.photoId ?? null,
     i.displayName,
     i.specification?.state ?? null,
     i.specification?.value ?? null,
@@ -1563,6 +1573,7 @@ function editSnapshot(x) {
   const rowShape = (i) => [
     i.baseId ?? null,
     i.variantId ?? null,
+    i.photoId ?? null,
     i.displayName,
     i.specification?.state ?? null,
     i.specification?.value ?? null,
@@ -2369,6 +2380,7 @@ function modalIssues(m, action) {
   if (m.kind === 'item') return itemPlan(m).issues;
   if (m.kind === 'direct') return m.candidates ? itemPlan(m, true).issues : ['옮길 짐을 입력해 주세요.'];
   if (m.kind === 'manual') {
+    if (m.photoBusy) return ['사진을 준비하고 있어요.'];
     const err = manualError(m.row);
     return err
       ? [err]
@@ -2563,6 +2575,7 @@ function render(preserve = true) {
     foot = flowFooter(price);
   }
   patchMarkup(main, body);
+  showPhotos(main);
   patchMarkup(footer, foot);
   syncFooterVisibility();
   syncFooter();
@@ -2593,6 +2606,7 @@ function initialRow(b, i = null) {
 }
 function manualRow(i = null, name = '') {
   return {
+    photoId: i?.photoId,
     id: i?.id || D.uid(),
     name: i?.displayName || name,
     quantity: i?.quantity || 1,
@@ -2638,6 +2652,7 @@ function rowToItem(r, b) {
 function manualToItem(r, kind = 'move') {
   return {
     id: r.id,
+    ...(r.photoId ? { photoId: r.photoId } : {}),
     source: r.originalText ? 'text' : 'manual',
     category: 'other',
     displayName: r.name.trim(),
@@ -2712,7 +2727,7 @@ function editorRow(b, r, path, index, total) {
   return `<section class="editor-line"><div class="line-label"><span>${b.label} ${index + 1}</span>${total > 1 ? `<button class="delete-line" data-action="remove-editor-row" data-index="${index}">행 삭제</button>` : ''}</div>${b.variants.length > 1 ? select('종류', path + '.variantId', r.variantId, [{ value: '', label: '종류 선택' }, ...b.variants.map((v) => ({ value: v.id, label: v.label })), { value: 'unknown', label: '잘 모르겠어요' }]) : `<div class="field-title">${e(b.variants[0].label)}</div>`}${specs.length ? `<span class="field-title">규격</span><div class="chips">${specs.map((s) => chip(s, path + '.spec', s, r.spec === s)).join('')}${chip('잘 모르겠어요', path + '.spec', 'unknown', r.spec === 'unknown')}</div>` : ''}${r.variantId === 'unknown' || r.spec === 'unknown' ? `<div style="margin-top:10px">${note('규격 미확정 · 견적 제외', 'warning')}</div>` : ''}<div class="editor-qty"><span class="field-title">수량</span>${stepper(path + '.quantity', r.quantity, 1, 999)}</div>${r.variantId && !rowError({ ...r, quantity: 1 }, b) ? duplicateUi(path, rowToItem(r, b), modal.target, modal.excluded || []) : ''}</section>`;
 }
 function manualEditor(r, path) {
-  return `${input('물품명', path + '.name', r.name, '예: 스쿼트랙', 'text', 'maxlength="100"')}${r.originalText ? `<div class="caption" style="margin-bottom:8px">원문: ${e(r.originalText)}</div>` : ''}<div class="field-title">크기를 알고 계신가요?</div><div class="chips">${chip('크기 입력', path + '.unknown', false, r.unknown === false)}${chip('크기를 몰라요', path + '.unknown', true, r.unknown === true)}</div>${r.unknown === false ? `<div class="grid3" style="margin-top:12px">${input('가로 (cm)', path + '.width', r.width, '120', 'number', 'min="1" max="2000" inputmode="decimal"')}${input('세로 (cm)', path + '.depth', r.depth, '110', 'number', 'min="1" max="2000" inputmode="decimal"')}${input('높이 (cm)', path + '.height', r.height, '210', 'number', 'min="1" max="2000" inputmode="decimal"')}</div><label class="checkbox-line"><input type="checkbox" data-bind="${path}.approximate" ${r.approximate ? 'checked' : ''}>대략적인 크기입니다.</label><span class="field-title">몇 명이 들 수 있나요?</span><div class="chips">${chip('혼자', path + '.carryPeople', 1, r.carryPeople === 1)}${chip('두 명', path + '.carryPeople', 2, r.carryPeople === 2)}${chip('3명 이상', path + '.carryPeople', '3plus', r.carryPeople === '3plus')}</div>` : r.unknown === true ? `<div style="margin-top:10px">${note('크기 미확정 · 견적 제외', 'warning')}</div>` : ''}<div class="editor-qty"><span class="field-title">수량</span>${stepper(path + '.quantity', r.quantity, 1, 999)}</div>`;
+  return `${input('물품명', path + '.name', r.name, '예: 스쿼트랙', 'text', 'maxlength="100"')}${r.originalText ? `<div class="caption" style="margin-bottom:8px">원문: ${e(r.originalText)}</div>` : ''}${path === 'row' ? photoField(modal) : ''}<div class="field-title">크기를 알고 계신가요?</div><div class="chips">${chip('크기 입력', path + '.unknown', false, r.unknown === false)}${chip('크기를 몰라요', path + '.unknown', true, r.unknown === true)}</div>${r.unknown === false ? `<div class="grid3" style="margin-top:12px">${input('가로 (cm)', path + '.width', r.width, '120', 'number', 'min="1" max="2000" inputmode="decimal"')}${input('세로 (cm)', path + '.depth', r.depth, '110', 'number', 'min="1" max="2000" inputmode="decimal"')}${input('높이 (cm)', path + '.height', r.height, '210', 'number', 'min="1" max="2000" inputmode="decimal"')}</div><label class="checkbox-line"><input type="checkbox" data-bind="${path}.approximate" ${r.approximate ? 'checked' : ''}>대략적인 크기입니다.</label><span class="field-title">몇 명이 들 수 있나요?</span><div class="chips">${chip('혼자', path + '.carryPeople', 1, r.carryPeople === 1)}${chip('두 명', path + '.carryPeople', 2, r.carryPeople === 2)}${chip('3명 이상', path + '.carryPeople', '3plus', r.carryPeople === '3plus')}</div>` : r.unknown === true ? `<div style="margin-top:10px">${note('크기 미확정 · 견적 제외', 'warning')}</div>` : ''}<div class="editor-qty"><span class="field-title">수량</span>${stepper(path + '.quantity', r.quantity, 1, 999)}</div>`;
 }
 const motionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function sourceSurface(el) {
@@ -3256,6 +3271,7 @@ function renderModal(preserve = true) {
     di,
     `<div class="dialog-header"><div><h2 id="dialog-title">${e(title)}</h2>${sub ? `<p class="caption" style="margin-top:3px">${e(sub)}</p>` : ''}</div><button class="icon-btn" type="button" data-action="modal-cancel" aria-label="닫기">${icon('close')}</button></div><div class="dialog-scroll">${errBlock(m.errors || [])}${body}</div>${m.kind === 'time' || quick ? '' : `<div class="dialog-footer ${singleFooter ? 'single' : ''}">${singleFooter ? '' : btn(m.cancelConfirm ? '계속 수정' : '취소', m.cancelConfirm ? 'continue-modal' : 'modal-cancel', 'soft')}${['modal-apply', 'parse-direct'].includes(apply) ? '<div class="gate-hint" data-gate-hint role="status"></div>' : ''}${btn(label, apply, 'primary')}</div>`}`,
   );
+  showPhotos(di);
   const scroll = di.querySelector('.dialog-scroll');
   if (Math.abs(scroll.scrollTop - y) > 1) scroll.scrollTop = y;
   syncControls(di);
@@ -3364,6 +3380,7 @@ function applyItems() {
     finishChild();
 }
 function applyManual() {
+  if (modal.photoBusy) return;
   const m = modal,
     r = m.row,
     err = manualError(r);
@@ -3440,18 +3457,17 @@ async function submit() {
     return;
   }
   busy = true;
-  render();
-  const payload = applicationPayload(d);
   try {
-    const r = await fetch('/api/applications', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': d.id + '-' + d.revision },
-      body: JSON.stringify(payload),
-    });
+    render();
+    const payload = applicationPayload(d),
+      headers = { 'Content-Type': 'application/json', 'Idempotency-Key': d.id + '-' + d.revision };
+    await attachPhotos(payload, headers);
+    const r = await fetch('/api/applications', { method: 'POST', headers, body: JSON.stringify(payload) });
     let data = await r.json();
     if (!r.ok) throw Error(data.errors?.join(' · ') || data.error || '저장에 실패했어요.');
     if (!data.id || !data.savedAt) throw Error('저장 결과를 확인할 수 없어요. 다시 시도해 주세요.');
     receipt = data;
+    cleanupPhotos(payload.items, true);
     try {
       localStorage.removeItem(STORAGE);
     } catch {}
@@ -3481,6 +3497,7 @@ function startNewQuote() {
     addressSide = 'origin';
     tab = 'large_appliance';
     errors = [];
+    cleanupPhotos(d.items, true);
     d = D.blank();
     persist();
     historyIndex = 0;
@@ -3777,6 +3794,35 @@ document.addEventListener('input', (ev) => {
     return;
   }
   if (el.dataset.bind && el.tagName !== 'SELECT' && el.type !== 'checkbox') fieldChange(el, false);
+});
+di.addEventListener('change', async (ev) => {
+  const input = ev.target,
+    m = modal;
+  if (m?.kind !== 'manual' || m.photoBusy || !input.matches('#photo-camera,#photo-library')) return;
+  const file = input.files?.[0];
+  if (!file) return;
+  input.value = '';
+  m.photoBusy = true;
+  renderModal();
+  let error = '';
+  try {
+    const id = await savePhoto(file, m.target.items, m.editId);
+    if (modal === m) m.row.photoId = id;
+  } catch (err) {
+    error = err.message || '사진을 저장하지 못했어요.';
+  } finally {
+    m.photoBusy = false;
+    if (modal === m) {
+      renderModal();
+      if (error) di.querySelector('#photo-error').textContent = error;
+    }
+  }
+});
+di.addEventListener('click', (ev) => {
+  if (ev.target.closest('#photo-remove') && modal?.kind === 'manual' && !modal.photoBusy) {
+    delete modal.row.photoId;
+    renderModal();
+  }
 });
 document.addEventListener('change', (ev) => {
   let el = ev.target;

@@ -1,25 +1,14 @@
 import * as D from './public/domain.mjs';
 
-export const retention = 14 * 86400;
+import catalog from './public/catalog.json' with { type: 'json' };
+const labels = new Map(catalog.items.map((i) => [i.id, i.label]));
 const pageSize = 15;
 export async function digest(value) {
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  const bytes = await crypto.subtle.digest(
+    'SHA-256',
+    typeof value === 'string' ? new TextEncoder().encode(value) : value,
+  );
   return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function browserKey(request) {
-  return request.headers.get('Cookie')?.match(/(?:^|;\s*)sg_archive=([a-f0-9]{64})(?:;|$)/)?.[1];
-}
-
-export async function owner(request) {
-  const key =
-    browserKey(request) ||
-    Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, '0')).join('');
-  const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
-  return {
-    hash: await digest(key),
-    cookie: 'sg_archive=' + key + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + retention + secure,
-  };
 }
 
 async function authorized(header, secret) {
@@ -31,66 +20,114 @@ async function authorized(header, secret) {
   return mismatch === 0;
 }
 
-// Do not expose the raw submission, contact details, coordinates or private keys.
-function receipt(row) {
+export async function receiptHash(request) {
+  const match = /^Receipt ([a-f0-9]{64})$/.exec(request.headers.get('Authorization') || '');
+  return match ? digest('receipt:' + match[1]) : null;
+}
+async function access(request, env) {
+  const header = request.headers.get('Authorization') || '';
+  const owner = await receiptHash(request);
+  const admin = await authorized(header, env.ARCHIVE_ADMIN_KEY);
+  if (header && !owner && !admin) throw Object.assign(Error('관리자 키를 확인해 주세요.'), { status: 401 });
+  return { owner, admin };
+}
+function receipt(row, auth) {
   const p = JSON.parse(row.payload);
+  const privateView = auth.admin || Boolean(auth.owner && row.owner_hash === auth.owner);
   const address = (a) => [a.label, D.floorLabel(a), D.methodLabels[a.method]].filter(Boolean).join(' · ');
-  return {
-    id: row.id,
+  const result = {
+    id: privateView ? row.id : 'SG-••••••••-' + row.id.slice(-4),
     savedAt: row.saved_at,
     move: D.moveLabel(p.moveType),
     size: D.sizeLabel(p.sizeBand),
-    origin: address(p.origin),
-    destination: address(p.destination),
-    pickup: [p.schedule.pickupDate, p.schedule.pickupTime].join(' '),
-    delivery: p.moveType === 'storage' ? [p.schedule.deliveryDate, p.schedule.deliveryTime].join(' ') : null,
     boxes: p.boxCount,
     amount: p.quote.amount,
-    contactSame: p.contactSame,
+    quantity: p.items.reduce((n, i) => n + (i.handling === 'move' ? i.quantity : 0), 0),
+    pending: p.quote.pendingItems?.length || 0,
+    photoCount: new Set(p.items.map((i) => i.photoId).filter(Boolean)).size,
     items: p.items.map((i) => ({
-      name: i.displayName,
+      name: privateView ? i.displayName : labels.get(i.baseId) || '목록에 없는 짐',
       quantity: i.quantity,
       group: D.handlingLabels[i.handling],
-      actions: i.operations.map((op) => D.operationLabels[op]).filter(Boolean),
+      actions: (i.operations || []).map((op) => D.operationLabels[op]).filter(Boolean),
       review: D.reviewReasons(i),
+      ...(privateView && i.photoId ? { photoId: i.photoId } : {}),
     })),
   };
+  if (privateView)
+    Object.assign(result, {
+      origin: address(p.origin),
+      destination: address(p.destination),
+      contactSame: p.contactSame,
+      pickup: [p.schedule.pickupDate, p.schedule.pickupTime].join(' '),
+      delivery:
+        p.moveType === 'storage' ? [p.schedule.deliveryDate, p.schedule.deliveryTime].join(' ') : null,
+    });
+  return result;
 }
-
 export async function archive(request, env, json) {
-  const token = request.headers.get('Authorization');
-  const key = browserKey(request);
-  if (token && !(await authorized(token, env.ARCHIVE_ADMIN_KEY)))
-    return json({ error: '관리자 키를 확인해 주세요.' }, 401);
-  if (!token && !key) return json({ entries: [], next: null });
-  const clauses = ['saved_at >= ?'],
-    params = [new Date(Date.now() - retention * 1000).toISOString()];
-  if (!token) {
-    clauses.push('owner_hash = ?');
-    params.push(await digest(key));
+  const auth = await access(request, env);
+  const url = new URL(request.url),
+    search = url.searchParams.get('search')?.trim().toUpperCase();
+  const clauses = ['1=1'],
+    params = [];
+  if (search) {
+    const term = /^SG-[0-9A-F]{8}-/.test(search) ? search.slice(-4) : search;
+    if (!/^[A-F0-9]{1,4}$/.test(term)) return json({ entries: [], total: 0, next: null, admin: auth.admin });
+    clauses.push('substr(id,-4) LIKE ?');
+    params.push('%' + term + '%');
   }
-  const cursor = new URL(request.url).searchParams.get('before');
+  if (url.searchParams.get('review') === '1')
+    clauses.push("json_array_length(payload,'$.quote.pendingItems')>0");
+  const cursor = url.searchParams.get('before');
+  const count = env.DB.prepare('SELECT COUNT(*) AS n FROM applications WHERE ' + clauses.join(' AND ')).bind(
+    ...params,
+  );
   if (cursor !== null) {
-    const [date, id, ...rest] = cursor.split('|');
+    const [date, index, ...rest] = cursor.split('|');
     if (
       rest.length ||
-      !/^SG-[A-F0-9]{8}-[A-F0-9]{4}$/.test(id) ||
+      !/^\d{1,15}$/.test(index) ||
       !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(date)
     )
       return json({ error: '목록 위치를 확인해 주세요.' }, 400);
-    clauses.push('(saved_at,id) < (?,?)');
-    params.push(date, id);
+    clauses.push('(saved_at,rowid) < (?,?)');
+    params.push(date, Number(index));
   }
   const query =
-    'SELECT id,saved_at,payload FROM applications WHERE ' +
+    'SELECT rowid AS idx,id,saved_at,owner_hash,payload FROM applications WHERE ' +
     clauses.join(' AND ') +
-    ' ORDER BY saved_at DESC,id DESC LIMIT ?';
-  const { results } = await env.DB.prepare(query)
-    .bind(...params, pageSize + 1)
-    .all();
+    ' ORDER BY saved_at DESC,rowid DESC LIMIT ?';
+  const [{ n }, { results }] = await Promise.all([
+    count.first(),
+    env.DB.prepare(query)
+      .bind(...params, pageSize + 1)
+      .all(),
+  ]);
   const last = results[pageSize - 1];
   return json({
-    entries: results.slice(0, pageSize).map(receipt),
-    next: results.length > pageSize ? last.saved_at + '|' + last.id : null,
+    total: n,
+    admin: auth.admin,
+    entries: results.slice(0, pageSize).map((row) => receipt(row, auth)),
+    next: results.length > pageSize ? last.saved_at + '|' + last.idx : null,
+  });
+}
+export async function viewPhoto(request, env, match, headers, json) {
+  const { owner, admin } = await access(request, env);
+  const missing = () => json({ error: '사진을 찾을 수 없습니다.' }, 404);
+  if (!admin && !owner) return missing();
+  const row = await env.DB.prepare(
+    'SELECT p.jpeg FROM application_photos p JOIN applications a ON a.id=p.application_id WHERE p.application_id=? AND p.photo_id=? AND (?=1 OR a.owner_hash=?)',
+  )
+    .bind(match[1], match[2], admin ? 1 : 0, owner)
+    .first();
+  if (!row) return missing();
+  return new Response(new Uint8Array(row.jpeg), {
+    headers: {
+      ...headers,
+      'Content-Type': 'image/jpeg',
+      'Cache-Control': 'private, no-store',
+      'Cross-Origin-Resource-Policy': 'same-origin',
+    },
   });
 }

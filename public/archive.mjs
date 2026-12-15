@@ -1,130 +1,264 @@
-const select = (s) => document.querySelector(s);
-const list = select('section'),
-  form = select('form'),
-  more = select('#more'),
-  notice = select('#notice'),
-  access = select('#access');
-const when = new Intl.DateTimeFormat('ko-KR', {
+const $ = (selector) => document.querySelector(selector);
+const list = $('section'),
+  login = $('#login'),
+  access = $('#access'),
+  notice = $('#notice'),
+  more = $('#more'),
+  search = $('#search'),
+  review = $('#review'),
+  count = $('#count');
+const date = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul',
-  dateStyle: 'medium',
-  timeStyle: 'short',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
 });
-let cursor, secret, active;
-function node(tag, value, ...children) {
-  const element = document.createElement(tag);
-  if (value != null) element.textContent = value;
-  element.append(...children);
-  return element;
+let secret = '',
+  cursor,
+  active,
+  timer;
+function node(tag, text, ...children) {
+  const el = document.createElement(tag);
+  if (text != null) el.textContent = text;
+  el.append(...children);
+  return el;
 }
+const receiptKey = 'saalgu-receipt-access-v1';
+const viewer = $('#photo-view'),
+  full = $('#photo-full'),
+  caption = $('#photo-title');
+let ignoreReceipt = false;
+function credentials() {
+  if (secret) return { Authorization: 'Bearer ' + secret };
+  if (!ignoreReceipt) {
+    try {
+      const key = localStorage.getItem(receiptKey);
+      if (key) return { Authorization: 'Receipt ' + key };
+    } catch {}
+  }
+  return {};
+}
+function closePhoto() {
+  viewer.close();
+  full.removeAttribute('src');
+  full.alt = '';
+  caption.textContent = '';
+}
+$('#photo-close').onclick = closePhoto;
+viewer.oncancel = (event) => {
+  event.preventDefault();
+  closePhoto();
+};
+viewer.onclick = (event) => {
+  if (event.target === viewer) closePhoto();
+};
+
+const releases = new Set();
+function attachPhoto(details, target, id, item) {
+  const label = item.name + ' ' + item.quantity + '개';
+  const slot = node('div');
+  target.append(slot);
+  let request, blobUrl;
+  function release() {
+    request?.abort();
+    if (blobUrl) {
+      if (full.getAttribute('src') === blobUrl) closePhoto();
+      URL.revokeObjectURL(blobUrl);
+      blobUrl = null;
+    }
+    slot.replaceChildren();
+    releases.delete(release);
+  }
+  details.addEventListener('toggle', async () => {
+    release();
+    const headers = credentials();
+    if (!details.open || !details.isConnected || !headers.Authorization) return;
+    const controller = (request = new AbortController());
+    releases.add(release);
+    const status = node('p', '사진 불러오는 중');
+    status.className = 'photo-status';
+    slot.append(status);
+    try {
+      const url = '/api/archive/' + encodeURIComponent(id) + '/photos/' + encodeURIComponent(item.photoId);
+      const response = await fetch(url, { cache: 'no-store', signal: controller.signal, headers });
+      if (!response.ok || !response.headers.get('content-type')?.startsWith('image/jpeg')) throw Error();
+      const blob = await response.blob();
+      if (controller.signal.aborted || !details.open || !details.isConnected) return;
+      blobUrl = URL.createObjectURL(blob);
+      const image = node('img');
+      image.alt = label;
+      image.src = blobUrl;
+      const button = node('button', null, image);
+      button.type = 'button';
+      button.className = 'archive-photo';
+      button.setAttribute('aria-label', label + ' 사진 확대');
+      button.onclick = () => {
+        if (!blobUrl || !details.open) return;
+        full.src = blobUrl;
+        full.alt = label;
+        caption.textContent = label;
+        viewer.showModal();
+      };
+      slot.replaceChildren(button);
+    } catch {
+      if (!controller.signal.aborted) status.textContent = '사진을 불러오지 못했습니다.';
+    }
+  });
+}
+
 function receipt(entry) {
-  const toggle = node('span', '상세');
+  const time = node('time', date.format(new Date(entry.savedAt)));
+  time.dateTime = entry.savedAt;
+  const ref = node('span', entry.id, time);
+  ref.className = 'ref';
+  const flag = node('span', entry.pending ? '확인 필요 ' + entry.pending + '건' : '추가 확인 없음');
+  flag.className = entry.pending ? 'flag pending' : 'flag';
   const summary = node(
     'summary',
     null,
-    node('div', null, node('strong', entry.move), node('time', when.format(new Date(entry.savedAt)))),
-    node('div', null, node('small', entry.id), toggle),
+    ref,
+    node('strong', entry.move, node('small', [entry.size, '짐 ' + entry.quantity + '개'].join(' · '))),
+    flag,
+    node('b', entry.amount.toLocaleString('ko-KR') + '원'),
   );
-  const details = node('details', null, summary);
-  details.ontoggle = () => (toggle.textContent = details.open ? '접기' : '상세');
   const info = node('dl');
+  const details = node('details', null, summary, info);
   function row(label, text, extra) {
+    if (!text) return;
     const value = node('dd', text);
     if (extra) value.append(node('small', extra));
     info.append(node('dt', label), value);
+    return value;
   }
-  row('이사 조건', entry.size);
   row('출발지', entry.origin);
   row('도착지', entry.destination);
   row(entry.delivery ? '출발 일시' : '이사 일시', entry.pickup);
-  if (entry.delivery) row('도착 일시', entry.delivery);
-  row('당일 연락', entry.contactSame ? '신청자' : '별도 연락처');
-  for (const item of entry.items)
-    row(
-      item.group,
-      [item.name + ' ' + item.quantity + '개', ...item.actions].join(' · '),
-      item.review.join(' · '),
+  row('도착 일시', entry.delivery);
+  if (typeof entry.contactSame === 'boolean') row('당일 연락', entry.contactSame ? '신청자' : '별도 연락처');
+  for (const item of entry.items ?? []) {
+    const value = row(
+      item.group || '이삿짐',
+      [item.name + ' ' + item.quantity + '개', ...(item.actions ?? [])].join(' · '),
+      item.review?.join(' · '),
     );
+    if (item.photoId && credentials().Authorization) attachPhoto(details, value, entry.id, item);
+  }
   row('잔짐 박스', entry.boxes + '개');
   row('예시 견적', entry.amount.toLocaleString('ko-KR') + '원');
-  details.append(info);
+  if (entry.photoCount) row('첨부 사진', entry.photoCount + '장');
   return details;
 }
-async function load() {
+function message(text) {
+  notice.textContent = text;
+  notice.hidden = !text;
+}
+function clear() {
+  clearTimeout(timer);
+  closePhoto();
+  for (const release of releases) release();
   active?.abort();
+  cursor = null;
+  list.replaceChildren();
+  more.hidden = true;
+  count.replaceChildren();
+  message('');
+}
+function setLogin(open) {
+  login.hidden = !open;
+  login.reset();
+  $('#error').textContent = '';
+  access.setAttribute('aria-expanded', String(open));
+  access.textContent = open ? '닫기' : secret ? '관리자 종료' : '관리자 조회';
+  if (open) $('#token').focus();
+}
+async function load(append = false) {
+  if (!append) clear();
   const request = (active = new AbortController());
   more.disabled = true;
-  notice.textContent = '내역을 불러오는 중입니다.';
+  const url = new URL('/api/archive', location.origin);
+  const term = search.value.trim().toUpperCase();
+  if (term) url.searchParams.set('search', term);
+  if (review.checked) url.searchParams.set('review', '1');
+  if (cursor) url.searchParams.set('before', cursor);
+  message('접수 내역을 불러오는 중입니다.');
   try {
-    const url = new URL('/api/archive', location.origin);
-    if (cursor) url.searchParams.set('before', cursor);
-    const response = await fetch(url, {
-      cache: 'no-store',
-      signal: request.signal,
-      headers: secret ? { Authorization: 'Bearer ' + secret } : {},
-    });
+    const response = await fetch(url, { cache: 'no-store', signal: request.signal, headers: credentials() });
     if (request.signal.aborted) return;
-    if (response.status === 401) {
-      reset();
-      notice.textContent = '관리자 키를 확인해 주세요.';
-      return;
+    if (!secret && [401, 403].includes(response.status) && !ignoreReceipt) {
+      ignoreReceipt = true;
+      return load();
+    }
+    if (response.status === 401 && secret) {
+      secret = '';
+      setLogin(true);
+      $('#error').textContent = '관리자 키를 확인해 주세요.';
+      return load();
     }
     if (!response.ok) throw Error();
     const data = await response.json();
     if (request.signal.aborted) return;
+    count.replaceChildren(
+      term || review.checked ? '결과 ' : '전체 ',
+      node('b', data.total.toLocaleString('ko-KR') + '건'),
+    );
     list.append(...data.entries.map(receipt));
     cursor = data.next;
     more.hidden = !cursor;
     more.textContent = '더 보기';
-    notice.textContent = list.childElementCount ? '' : '아직 접수한 견적이 없습니다.';
-    if (secret) form.hidden = true;
+    message(
+      list.childElementCount
+        ? ''
+        : term || review.checked
+          ? '조건에 맞는 견적이 없습니다.'
+          : '아직 접수한 견적이 없습니다.',
+    );
   } catch {
     if (request.signal.aborted) return;
-    notice.textContent = '내역을 불러오지 못했습니다.';
+    message('접수 내역을 불러오지 못했습니다.');
     more.hidden = false;
     more.textContent = '다시 시도';
   } finally {
     if (active === request) more.disabled = false;
   }
 }
-function reset() {
-  active?.abort();
-  cursor = null;
-  secret = '';
-  list.replaceChildren();
-  form.reset();
-  more.hidden = true;
-  notice.textContent = '';
-  const admin = location.hash === '#admin';
-  form.hidden = !admin;
-  select('#scope').textContent = admin
-    ? '최근 14일 동안 접수된 전체 내역입니다.'
-    : '이 브라우저에서 접수한 최근 14일 내역입니다.';
-  access.href = admin ? '#mine' : '#admin';
-  access.textContent = admin ? '내 보관함으로 돌아가기' : '관리자 조회';
-  if (!admin) load();
-}
-form.onsubmit = (event) => {
+login.onsubmit = (event) => {
   event.preventDefault();
-  const value = select('#token').value.trim();
-  if (!value) return;
-  reset();
-  secret = value;
+  secret = $('#token').value.trim();
+  setLogin(false);
   load();
 };
-more.onclick = load;
-window.addEventListener('hashchange', reset);
+access.onclick = () => {
+  if (secret) {
+    secret = '';
+    setLogin(false);
+    load();
+  } else setLogin(login.hidden);
+};
+search.oninput = () => {
+  clear();
+  timer = setTimeout(() => load(), 220);
+};
+search.onkeydown = (event) => {
+  if (event.key === 'Enter') load();
+};
+review.onchange = () => load();
+$('#refresh').onclick = () => load();
+more.onclick = () => load(!!cursor);
+window.addEventListener('storage', (event) => {
+  if (!secret && (event.key === receiptKey || event.key === null)) {
+    ignoreReceipt = false;
+    load();
+  }
+});
 window.addEventListener('pagehide', () => {
-  active?.abort();
+  clear();
   secret = '';
-  list.replaceChildren();
-  form.reset();
+  setLogin(false);
 });
 window.addEventListener('pageshow', (event) => {
-  if (event.persisted) reset();
+  if (event.persisted) load();
 });
-reset();
-access.onclick = (event) => {
-  event.preventDefault();
-  history.replaceState(null, '', access.href);
-  reset();
-};
+load();

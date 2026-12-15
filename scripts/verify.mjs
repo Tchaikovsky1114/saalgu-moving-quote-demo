@@ -22,6 +22,7 @@ if (process.argv.includes('--syntax')) {
   try {
     for (const name of [
       'archive-browser.mjs',
+      'photo-browser.mjs',
       'inventory-guidance-v2942.test.mjs',
       'inventory-zero-touch-v2942.test.mjs',
       'storage-schedule-v2941.test.mjs',

@@ -1,6 +1,7 @@
 import { drivingRoute, validKoreanPoint } from './route.mjs';
 import catalog from './public/catalog.json' with { type: 'json' };
-import { archive, digest, owner, retention } from './archive.mjs';
+import { photoInsert, takePhotos } from './photos.mjs';
+import { archive, digest, receiptHash, viewPhoto } from './archive.mjs';
 import * as D from './public/domain.mjs';
 
 const security = {
@@ -8,7 +9,7 @@ const security = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Robots-Tag': 'noindex, nofollow',
   'X-Frame-Options': 'DENY',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Permissions-Policy': 'camera=(self), microphone=(), geolocation=()',
   'Content-Security-Policy':
     "default-src 'self'; script-src 'self' https://t1.kakaocdn.net https://dapi.kakao.com https://*.kakaocdn.net https://*.daumcdn.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.kakaocdn.net https://*.daumcdn.net https://*.kakao.com; connect-src 'self' https://*.kakao.com https://*.kakaocdn.net https://*.daumcdn.net; frame-src https://*.kakao.com https://*.daum.net https://*.kakaocdn.net; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
 };
@@ -27,8 +28,7 @@ function stable(v) {
     '}'
   );
 }
-async function boundedBody(request) {
-  const max = 262144;
+async function boundedBody(request, max = 262144) {
   if (Number(request.headers.get('Content-Length')) > max)
     throw Object.assign(new Error('요청 데이터가 너무 커요.'), { status: 413 });
   const reader = request.body?.getReader();
@@ -64,7 +64,7 @@ async function submit(request, env, url) {
     return json({ error: 'JSON 요청이 필요해요.' }, 415);
   const key = request.headers.get('Idempotency-Key');
   if (!key || !/^[-\w]{8,160}$/.test(key)) return json({ error: '신청 식별자가 올바르지 않아요.' }, 400);
-  const payload = await boundedBody(request);
+  const payload = await boundedBody(request, 3100000);
   let errors;
   try {
     if (Array.isArray(payload?.items)) D.migrateCatalogRows(payload);
@@ -83,7 +83,13 @@ async function submit(request, env, url) {
     delete payload.schedule.deliveryTime;
   }
   // Validate and normalize before the hash; retries with the same contents replay.
-  const hash = await digest(stable(payload));
+  const owner = await receiptHash(request);
+  const photos = takePhotos(payload, owner);
+  const normalized = stable(payload);
+  if (new TextEncoder().encode(normalized).byteLength > 262144)
+    return json({ error: '신청 내용이 너무 깁니다.' }, 413);
+  const hashes = await Promise.all(photos.map(async (p) => [p.id, await digest(p.bytes)]));
+  const hash = await digest(photos.length ? normalized + stable(hashes.sort()) + owner : normalized);
   const previous = await env.DB.prepare(
     'SELECT id,payload_hash,saved_at FROM applications WHERE idempotency_key=?',
   )
@@ -112,12 +118,10 @@ async function submit(request, env, url) {
       '-' +
       crypto.randomUUID().slice(0, 4).toUpperCase(),
     savedAt = now.toISOString();
-  const browser = await owner(request);
-  const result = await env.DB.prepare(
+  const insert = env.DB.prepare(
     'INSERT OR IGNORE INTO applications(id,idempotency_key,payload_hash,payload,saved_at,owner_hash) VALUES(?,?,?,?,?,?)',
-  )
-    .bind(id, key, hash, JSON.stringify(D.safeStoredContact(payload)), savedAt, browser.hash)
-    .run();
+  ).bind(id, key, hash, JSON.stringify(D.safeStoredContact(payload)), savedAt, owner);
+  const [result] = await env.DB.batch([insert, ...photos.map((p) => photoInsert(env.DB, id, p))]);
   const saved = await env.DB.prepare(
     'SELECT id,payload_hash,saved_at FROM applications WHERE idempotency_key=?',
   )
@@ -127,7 +131,7 @@ async function submit(request, env, url) {
   if (saved.payload_hash !== hash) return json({ error: '같은 신청 번호에 다른 정보가 있어요.' }, 409);
   const replayed = result.meta.changes !== 1;
   const response = json({ id: saved.id, savedAt: saved.saved_at, replayed }, replayed ? 200 : 201);
-  if (!replayed) response.headers.set('Set-Cookie', browser.cookie);
+
   return response;
 }
 export default {
@@ -142,7 +146,7 @@ export default {
           return json({ error: 'JSON 요청이 필요해요.' }, 415);
         if (Number(request.headers.get('Content-Length')) > 1024)
           return json({ error: '요청이 너무 커요.' }, 413);
-        const payload = await boundedBody(request);
+        const payload = await boundedBody(request, 1024);
         if (!validKoreanPoint(payload?.origin) || !validKoreanPoint(payload?.destination))
           return json({ error: '주소 위치를 확인해 주세요.' }, 400);
         const now = Date.now(),
@@ -168,6 +172,10 @@ export default {
         const routed = await drivingRoute(payload, env.KAKAO_ROUTE_REST_KEY);
         return json(routed.data, routed.status);
       }
+      const photo = /^\/api\/archive\/(SG-[0-9A-F]{8}-[0-9A-F]{4})\/photos\/([0-9a-f-]{36})$/i.exec(
+        url.pathname,
+      );
+      if (request.method === 'GET' && photo) return await viewPhoto(request, env, photo, security, json);
       if (request.method === 'GET' && url.pathname === '/api/archive')
         return await archive(request, env, json);
       if (request.method === 'GET' && url.pathname === '/api/map-config')
@@ -178,7 +186,7 @@ export default {
           status: 'ok',
           storage: env.LOCAL_SQLITE ? 'sqlite' : 'd1',
           mode: 'demo',
-          version: '2.10.0',
+          version: '2.11.0',
         });
       }
       if (url.pathname === '/api/applications' && request.method === 'POST')
@@ -187,6 +195,7 @@ export default {
         !['GET', 'HEAD'].includes(request.method) ||
         url.pathname.startsWith('/api/') ||
         ![
+          '/photo-input.mjs',
           '/archive',
           '/archive.css',
           '/archive.mjs',
@@ -222,10 +231,6 @@ export default {
   },
   async scheduled(controller, env) {
     const now = new Date().toISOString();
-    const cutoff = new Date(Date.now() - retention * 1000).toISOString();
-    await env.DB.batch([
-      env.DB.prepare('DELETE FROM rate_windows WHERE expires_at < ?').bind(now),
-      env.DB.prepare('DELETE FROM applications WHERE saved_at < ?').bind(cutoff),
-    ]);
+    await env.DB.prepare('DELETE FROM rate_windows WHERE expires_at < ?').bind(now).run();
   },
 };
