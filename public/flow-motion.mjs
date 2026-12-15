@@ -15,6 +15,7 @@ const key=n=>{
 const same=(a,b)=>a.nodeType===b.nodeType&&(a.nodeType!==1||(a.tagName===b.tagName&&(!key(a)&&!key(b)||key(a)===key(b))));
 function patch(a,b){
  if(a.nodeType===3||a.nodeType===8){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return;}
+ if(b.hasAttribute('data-external')){for(const attr of [...b.attributes])if(a.getAttribute(attr.name)!==attr.value)a.setAttribute(attr.name,attr.value);return;}
  const preserveOpen=a.tagName==='DETAILS'&&a.open;
  for(const attr of [...a.attributes])if(!b.hasAttribute(attr.name)&&!(attr.name==='open'&&preserveOpen))a.removeAttribute(attr.name);
  for(const attr of [...b.attributes])if(a.getAttribute(attr.name)!==attr.value)a.setAttribute(attr.name,attr.value);
@@ -56,7 +57,7 @@ export function captureFlow(root){
  const entries=new Map();
  for(const node of root.querySelectorAll(':scope > [data-flow-key]')){
   const rect=node.getBoundingClientRect();
-  entries.set(node.dataset.flowKey,{rect,active:node.classList.contains('question-card'),html:node.cloneNode(true)});
+  const html=node.cloneNode(true);for(const el of html.querySelectorAll('[data-external]'))el.replaceChildren();entries.set(node.dataset.flowKey,{rect,active:node.classList.contains('question-card'),html});
  }
  return entries;
 }

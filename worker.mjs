@@ -3,11 +3,11 @@ import * as D from './public/domain.mjs';
 
 const security = {
   'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'no-referrer',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Robots-Tag': 'noindex, nofollow',
   'X-Frame-Options': 'DENY',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' https://t1.kakaocdn.net https://dapi.kakao.com https://*.kakaocdn.net https://*.daumcdn.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.kakaocdn.net https://*.daumcdn.net https://*.kakao.com; connect-src 'self' https://*.kakao.com https://*.kakaocdn.net https://*.daumcdn.net; frame-src https://*.kakao.com https://*.daum.net https://*.kakaocdn.net; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
 };
 const json = (data, status=200) => Response.json(data,{status,headers:{...security,'Cache-Control':'no-store'}});
 function stable(v) {
@@ -70,12 +70,13 @@ export default {
   async fetch(request,env) {
     const url=new URL(request.url);
     try {
+      if(request.method==='GET'&&url.pathname==='/api/map-config')return json({provider:'kakao',appKey:env.KAKAO_MAP_JS_KEY||null});
       if(request.method==='GET'&&url.pathname==='/health'){
         await env.DB.prepare('SELECT 1 FROM applications LIMIT 1').first();
-        return json({status:'ok',storage:'d1',mode:'demo',version:'2.4.0'});
+        return json({status:'ok',storage:'d1',mode:'demo',version:'2.5.0'});
       }
       if(url.pathname==='/api/applications'&&request.method==='POST')return await submit(request,env,url);
-      if(!['GET','HEAD'].includes(request.method)||url.pathname.startsWith('/api/')||!['/','/index.html','/styles.css','/app.mjs','/domain.mjs','/flow-motion.mjs','/catalog.json','/favicon.svg'].includes(url.pathname))return json({error:'요청한 페이지가 없어요.'},404);
+      if(!['GET','HEAD'].includes(request.method)||url.pathname.startsWith('/api/')||!['/','/index.html','/styles.css','/app.mjs','/domain.mjs','/flow-motion.mjs','/location-sdk.mjs','/catalog.json','/favicon.svg'].includes(url.pathname))return json({error:'요청한 페이지가 없어요.'},404);
       const res=await env.ASSETS.fetch(request);const headers=new Headers(res.headers);
       for(const [k,v] of Object.entries(security))headers.set(k,v);
       headers.set('Cache-Control','no-cache');
