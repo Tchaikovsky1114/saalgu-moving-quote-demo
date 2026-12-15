@@ -19,10 +19,14 @@
 
 | 기능 | 구현 | 확인할 동작 |
 |---|---|---|
-| 질문 진행과 편집 | [app.mjs](public/app.mjs), [flow-motion.mjs](public/flow-motion.mjs) | 수정 취소, 주소 검색 후 뒤로가기, 원래 단계 복귀 |
-| 짐과 일정 | [inventory-state.mjs](public/inventory-state.mjs), [domain.mjs](public/domain.mjs) | 수량 0, 미응답과 없음, 보관 일정 순서 |
-| 임시 저장과 접수 | [application.mjs](public/application.mjs), [worker.mjs](worker.mjs) | 이전 초안 복원, 응답 지연 후 재시도, 중복 저장 방지 |
+| 질문 진행 | [app.mjs](public/app.mjs), [steps.mjs](public/quote/steps.mjs), [navigation.mjs](public/quote/navigation.mjs) | 이사 유형별 질문 분기와 이전 단계 복귀 |
+| 입력과 편집 | [inputs.mjs](public/quote/inputs.mjs), [actions](public/quote/actions), [focus.mjs](public/quote/focus.mjs) | 선택 직후 포커스 이동, 수정 취소, 주소 검색 후 복귀 |
+| 짐과 수량 | [inventory-editor.mjs](public/quote/inventory-editor.mjs), [inventory-state.mjs](public/inventory-state.mjs) | 수량 0, 미응답과 없음, 폐기 후 복원 |
+| 일정과 금액 | [calendar.mjs](public/quote/calendar.mjs), [domain.mjs](public/domain.mjs) | 보관 기간과 출발일별 예시 견적 |
+| 초안과 접수 | [draft.mjs](public/quote/draft.mjs), [application.mjs](public/application.mjs), [worker.mjs](worker.mjs) | 다른 탭의 초안 보호, 응답 지연 후 재시도, 중복 저장 방지 |
 | 보관함과 사진 | [archive.mjs](archive.mjs), [photos.mjs](photos.mjs) | 조회 권한별 표시 범위, 첨부 파일 검증 |
+
+[session.mjs](public/quote/session.mjs)는 현재 질문과 편집 상태를 관리합니다. 항목을 수정할 때는 사본에 입력하고 적용 시 원본을 갱신합니다. [flow.mjs](public/quote/flow.mjs)가 화면을 구성하고 [validation.mjs](public/quote/validation.mjs)가 각 단계에서 진행할 수 있는지 검사합니다. [스타일시트](public/styles)는 [index.html](public/index.html)에 선언된 순서대로 적용됩니다.
 
 브라우저와 서버가 같은 검증 규칙을 사용합니다. 접수 시 서버에서 금액과 상담 확인 항목을 다시 계산합니다. 응답을 받지 못해 같은 내용을 재전송하면 신청 ID와 수정 횟수로 기존 접수 건을 찾습니다. 같은 키에 다른 내용이 들어오면 409를 반환합니다.
 
@@ -59,9 +63,12 @@ npm start
 npm test
 npx playwright install chromium webkit
 npm run verify
+npm run test:smoke
 ```
 
 Chrome이 설치된 환경에서 실행합니다. verify는 구문 검사와 단위·API 검증 후, 임시 SQLite에서 Chrome과 WebKit으로 주소 입력, 자동 포커스, 층수 수정, 품목 목록 로딩 실패 후 재시도, 사진 첨부·복원·다른 브라우저에서 조회, 보관함, 분류 누락, 수량 삭제, 가구 선택, 보관 일정, 주소 수정 복귀를 확인합니다. 접수 테스트는 로컬에서만 진행합니다. 과거 버전별 탐색 스크립트는 기본 검사에서 제외합니다.
+
+기본 환경에서 `npm run test:smoke`는 임시 서버를 시작해 일반·반포장·포장·단순운송·용달·보관이사를 두 브라우저에서 진행합니다. 각 신청의 접수 응답과 화면의 접수번호를 대조합니다. `DEMO_URL`을 지정한 경우 신청 요청을 차단하고 최종 견적 화면까지만 확인합니다. `npm run test:extras`는 폐기·복원과 별도 반입, 메모를 검사합니다.
 
 실제 주소 검색과 지도는 공개 데모에서 별도로 확인합니다. 아래 검사는 공공시설 두 곳을 사용하며 접수 요청은 차단합니다.
 

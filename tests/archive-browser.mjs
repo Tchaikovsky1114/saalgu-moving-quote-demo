@@ -58,6 +58,7 @@ try {
         if (width === 320) {
           await page.getByRole('button', { name: '다시 시도' }).tap();
         }
+        await page.locator('main [data-action=submit-quote]').waitFor();
         // Another tab can start a new draft or revise this one before the receipt arrives.
         const other = width === 320 ? null : await page.context().newPage();
         if (other) {

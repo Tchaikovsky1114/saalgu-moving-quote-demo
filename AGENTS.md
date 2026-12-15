@@ -18,7 +18,7 @@
 
 | 변경 | 기준 파일 | 확인할 실패 |
 |---|---|---|
-| 질문 순서와 복귀 | public/app.mjs, public/flow-motion.mjs | 이전 입력 손실, 수정 후 잘린 첫 질문 |
+| 질문 순서와 복귀 | public/quote/steps.mjs, public/quote/navigation.mjs, public/app.mjs | 이전 입력 손실, 수정 후 잘린 첫 질문 |
 | 짐과 수량 | public/catalog.json, public/inventory-state.mjs, public/domain.mjs | 1→0, 미응답과 없음 혼동 |
 | 접수·조회 | worker.mjs, archive.mjs, migrations/ | 중복 저장, 다른 브라우저에 노출 |
 | 로컬 실행 | server.mjs | 배포판과 다른 검증·저장 규칙 |
@@ -33,6 +33,6 @@
 ## 검증과 인수인계
 
 1. 먼저 재현할 입력과 기대 결과를 적고 가장 좁은 테스트부터 추가한다.
-2. npm ci 후 npm run verify로 구문, 도메인, 접수·보관함, 모바일 회귀를 확인한다. 환경은 [README](README.md) 참조.
+2. npm ci 후 npm run verify와 npm run test:smoke로 구문, 도메인, 접수·보관함, 모바일 회귀를 확인한다. 환경은 [README](README.md) 참조.
 3. git diff --check와 변경 목록을 확인한다. 실패한 검증과 미확인 환경을 구분한다.
 4. 다음 작업에 필요한 결정만 메모에 남긴다. 화면 관찰, 설계 선택, 검증 결과, 운영 지표를 섞지 않는다.

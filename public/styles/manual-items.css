@@ -1,0 +1,325 @@
+/* 직접 입력한 짐 */
+.other-inventory {
+  display: grid;
+  min-width: 0;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.catalog-none .none-label {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.catalog-none .none-label small {
+  white-space: normal;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+.inventory-catalog {
+  scroll-margin-top: calc(56px + env(safe-area-inset-top));
+}
+.catalog-list,
+.other-inventory {
+  gap: 4px;
+}
+.catalog-list > .catalog-row,
+.catalog-check-row > .catalog-row,
+.other-inventory > .catalog-row {
+  height: 46px;
+  min-height: 46px;
+  padding: 2px 8px;
+  gap: 8px;
+  border-radius: 9px;
+  box-sizing: border-box;
+}
+.catalog-list .catalog-row .row-icon,
+.other-inventory .catalog-row .row-icon {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  flex: 0 0 28px;
+  border-radius: 7px;
+}
+.catalog-list .catalog-row .row-icon svg,
+.other-inventory .catalog-row .row-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.catalog-list .catalog-row .row-action,
+.other-inventory .catalog-row .row-action {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 8px;
+}
+.catalog-list > .catalog-row.selected:not(.catalog-none) .catalog-selected-action,
+.catalog-check-row > .catalog-row.selected .catalog-selected-action {
+  width: auto;
+  min-width: 38px;
+  height: 38px;
+  background: transparent;
+}
+.catalog-list .catalog-row .row-main strong,
+.other-inventory .catalog-row .row-main strong {
+  line-height: 1.2;
+}
+.catalog-list .catalog-row .row-main small,
+.other-inventory .catalog-row .row-main small {
+  line-height: 1.2;
+  margin-top: 1px;
+}
+.catalog-list .catalog-row .inline-quantity button {
+  height: 38px;
+  min-height: 38px;
+}
+.catalog-list .catalog-check-row .catalog-item-none {
+  min-height: 46px;
+}
+.catalog-none .none-label small {
+  margin: 0;
+}
+.address-floor-grid {
+  position: relative;
+}
+.location-card .address-floor-grid .floor-hint {
+  position: absolute;
+  top: calc(100% + 1px);
+  right: 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 0;
+  height: 16px;
+  margin: 0;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--green);
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+  animation: none;
+  pointer-events: none;
+}
+.location-card .address-floor-grid .floor-hint-suggestion {
+  color: var(--muted);
+}
+.address-floor-grid .floor-hint .text-btn {
+  pointer-events: auto;
+  font-size: 10px;
+  min-height: 16px;
+  padding: 0 2px;
+  line-height: 14px;
+}
+dialog[data-kind='section'] .dialog-scroll {
+  padding-block: 12px;
+}
+dialog[data-kind='section'] .dialog-scroll > .card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+}
+dialog[data-kind='section'] .dialog-scroll > .card + .card {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+dialog[data-kind='section'] .dialog-scroll > .scoped-edit-primary > h2,
+dialog[data-kind='section'] .dialog-scroll > .scoped-edit-primary > .section-head > h2,
+dialog[data-kind='section'] .dialog-scroll > .scoped-edit-primary > .schedule-role > h2 {
+  display: none;
+}
+dialog[data-kind='section'] .scoped-edit-primary > .section-head:not(:has(> :not(h2))) {
+  display: none;
+}
+dialog[data-kind='section'] .scoped-edit-primary > .section-head {
+  margin-bottom: 8px;
+}
+dialog[data-kind='section'] .scoped-edit-primary > .group:first-of-type {
+  margin-top: 0;
+}
+dialog[data-kind='section'] .scoped-edit-primary > .group:last-child {
+  margin-bottom: 0;
+}
+dialog[data-kind='section'] .q-storage .chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+dialog[data-kind='section'] .q-storage .chip {
+  min-height: 44px;
+  padding: 6px 4px;
+  justify-content: center;
+}
+dialog[data-kind='section'] .dialog-footer > .gate-hint:empty {
+  display: none;
+}
+dialog[data-quick-edit='true'] .dialog-scroll {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+dialog[data-kind='section'][data-section='5'] {
+  --request-inset: 16px;
+}
+dialog[data-kind='section'][data-section='5'] .dialog-header,
+dialog[data-kind='section'][data-section='5'] .dialog-scroll,
+dialog[data-kind='section'][data-section='5'] .dialog-footer {
+  padding-inline: var(--request-inset);
+}
+dialog[data-kind='section'][data-section='5'] .dialog-header {
+  min-height: 60px;
+  padding-block: 8px;
+}
+dialog[data-kind='section'][data-section='5'] .dialog-header h2 {
+  font-size: 19px;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+dialog[data-kind='section'][data-section='5'] .dialog-scroll {
+  padding-block: 10px;
+}
+dialog[data-kind='section'][data-section='5'] .dialog-footer {
+  padding-top: 10px;
+}
+.extra-editor {
+  display: grid;
+  gap: 8px;
+  letter-spacing: -0.015em;
+}
+.extra-location {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+}
+.extra-location h3 {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 2px;
+}
+.extra-location + .extra-location {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.extra-location-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+}
+.extra-location-options {
+  gap: 0;
+}
+.extra-option,
+.extra-option.expanded,
+.extra-note .extra-option {
+  border: 0;
+}
+.extra-location-options > .extra-option + .extra-option {
+  border-top: 1px solid var(--line);
+}
+.extra-context-button {
+  height: 44px;
+  min-height: 44px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+  padding: 0;
+  gap: 8px;
+  align-items: center;
+}
+.extra-option-label {
+  line-height: 20px;
+}
+.extra-toggle-icon,
+.extra-context-button.on .extra-toggle-icon {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+}
+.extra-value {
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.extra-location:not(.extra-note) .extra-context-button {
+  padding-left: 14px;
+}
+.extra-location:not(.extra-note) .extra-context-panel {
+  padding-left: 14px;
+}
+.extra-note .extra-context-button {
+  font-size: 15px;
+  font-weight: 650;
+}
+.extra-context-panel {
+  padding: 0 0 8px;
+}
+.extra-adder {
+  grid-template-columns: minmax(0, 1fr) 58px 48px;
+  gap: 6px;
+  align-items: center;
+}
+.extra-adder .input,
+.extra-adder .btn {
+  height: 44px;
+  min-height: 44px;
+  line-height: 20px;
+  border-radius: 8px;
+}
+.extra-adder > input.input {
+  padding: 0 10px;
+  min-width: 0;
+}
+.extra-quantity .input {
+  padding: 0 19px 0 3px;
+}
+.extra-quantity > span:not(.sr-only) {
+  right: 6px;
+  line-height: 18px;
+  font-size: 11px;
+}
+.extra-adder .btn {
+  font-size: 13px;
+  font-weight: 650;
+  padding: 0 6px;
+}
+.extra-item,
+.extra-from-moving .operation-row {
+  min-height: 40px;
+  gap: 6px;
+}
+.extra-context-panel textarea.input {
+  padding: 9px 10px;
+  line-height: 1.5;
+  min-height: 76px;
+}
+.note-counter {
+  font-size: 11px;
+  line-height: 16px;
+  margin-top: 4px;
+}
+@media (max-width: 350px) {
+  dialog[data-kind='section'][data-section='5'] {
+    --request-inset: 14px;
+  }
+  .extra-adder {
+    grid-template-columns: minmax(0, 1fr) 51px 44px;
+    gap: 5px;
+  }
+}

@@ -60,7 +60,13 @@ const env = {
     async fetch(request) {
       const route = new URL(request.url).pathname;
       const file = route === '/' ? 'index.html' : route === '/archive' ? 'archive.html' : route.slice(1);
-      const data = await readFile(new URL('./public/' + file, import.meta.url));
+      let data;
+      try {
+        data = await readFile(new URL('./public/' + file, import.meta.url));
+      } catch (error) {
+        if (error.code === 'ENOENT') return new Response(null, { status: 404 });
+        throw error;
+      }
       return new Response(data, {
         headers: { 'Content-Type': types[path.extname(file)] + '; charset=utf-8' },
       });

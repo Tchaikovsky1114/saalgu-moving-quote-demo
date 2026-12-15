@@ -1,0 +1,175 @@
+/* 경로 확인 */
+main[data-view='route-review'] > [data-flow-key='q-destination'],
+main[data-view='route-review'] > [data-flow-key='q-route'],
+main[data-view='route-review'] > [data-flow-key='q-origin'] {
+  margin-bottom: 0;
+  box-shadow: none;
+  border: 1px solid var(--orange-dark);
+}
+main[data-view='route-review'] > [data-flow-key='q-origin'] {
+  border-radius: 16px 16px 0 0;
+  border-bottom: 1px solid var(--line);
+}
+main[data-view='route-review'] > [data-flow-key='q-route'] {
+  border-radius: 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+main[data-view='route-review'] > [data-flow-key='q-destination'] {
+  border-radius: 0 0 16px 16px;
+  border-top: 0;
+  margin-bottom: 10px;
+}
+main[data-view='route-review'] > [data-flow-key='q-origin'] {
+  --endpoint-label: #a63820;
+  --endpoint-marker: #d96135;
+  --endpoint-tint: #fff0e9;
+}
+main[data-view='route-review'] > [data-flow-key='q-destination'] {
+  --endpoint-label: #1e5b98;
+  --endpoint-marker: #2871b9;
+  --endpoint-tint: #e9f2fc;
+}
+main[data-view='route-review'] > .completed-question .route-endpoint-marker {
+  background: var(--endpoint-tint);
+  color: var(--endpoint-marker);
+}
+.route-endpoint-dot {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1.5px currentColor;
+  border-radius: 50%;
+  background: currentColor;
+}
+main[data-view='route-review'] > [data-flow-key='q-origin'] .completed-value > span:first-child,
+main[data-view='route-review'] > [data-flow-key='q-destination'] .completed-value > span:first-child {
+  color: var(--endpoint-label);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+main[data-view='route-review'] > .route-confirm-action {
+  margin: 0 0 16px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+main[data-view='route-review'] > .route-confirm-action .route-confirm {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  font-weight: 750;
+}
+.catalog-list > .catalog-row .row-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.catalog-list > .catalog-row .row-icon svg {
+  width: 19px;
+  height: 19px;
+}
+.catalog-list > .catalog-row .row-main strong {
+  line-height: 1.25;
+}
+.catalog-list > .catalog-row .row-main small {
+  line-height: 1.25;
+  margin-top: 2px;
+}
+.catalog-list > .catalog-row .row-action {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9px;
+}
+@media (max-width: 350px) {
+  .catalog-list > .catalog-row {
+    padding-inline: 8px;
+    gap: 8px;
+  }
+}
+.catalog-list > .catalog-row.selected:not(.catalog-none) .catalog-selected-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  padding: 0;
+  color: var(--orange-dark);
+}
+.catalog-selection-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 29px;
+  padding: 0 8px 0 5px;
+  border: 1px solid #f0d1c3;
+  border-radius: 999px;
+  background: #fff0e9;
+  color: #a63820;
+  white-space: nowrap;
+}
+.catalog-selection-pill .catalog-check {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  background: #a63820;
+  color: white;
+  border-radius: 50%;
+}
+.catalog-selection-pill .catalog-check svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.1;
+}
+.catalog-count-label {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1;
+}
+.catalog-count-label .catalog-count {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.stepper:has(input:focus) {
+  border-color: var(--orange-dark);
+  box-shadow: 0 0 0 2px #c4472617;
+}
+.stepper input {
+  height: 36px;
+  min-width: 39px;
+  width: 45px;
+  border-radius: 6px;
+  line-height: 1.2;
+}
+.stepper input:focus,
+.stepper input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border: 0;
+  background: var(--peach);
+}
+.stepper button:focus-visible {
+  outline: 2px solid var(--orange-dark);
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+.catalog-row:focus-visible,
+.editor-line .chip:focus-visible,
+.catalog-controls .tab:focus-visible,
+.dialog-footer .btn:focus-visible {
+  outline-offset: -3px;
+}
+html[data-input-modality='pointer'] .catalog-row:focus-visible,
+html[data-input-modality='pointer'] .editor-line .chip:focus-visible,
+html[data-input-modality='pointer'] .catalog-controls .tab:focus-visible,
+html[data-input-modality='pointer'] .dialog-footer .btn:focus-visible {
+  outline: none;
+}

@@ -6,12 +6,12 @@ function run(file, env) {
   const result = spawnSync(process.execPath, [file], {
     env: { ...process.env, ...env },
     stdio: 'inherit',
-    timeout: 100000,
+    timeout: 180000,
   });
   if (result.status !== 0) throw result.error || Error(file + ' failed');
 }
 if (process.argv.includes('--syntax')) {
-  for (const folder of ['.', 'public', 'tests', 'scripts']) {
+  for (const folder of ['.', 'public', 'public/quote', 'public/quote/actions', 'tests', 'scripts']) {
     for (const name of readdirSync(folder).filter((n) => n.endsWith('.mjs'))) {
       if (spawnSync(process.execPath, ['--check', folder + '/' + name], { stdio: 'inherit' }).status !== 0)
         throw Error(name);

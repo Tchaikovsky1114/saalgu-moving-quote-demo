@@ -1,6 +1,6 @@
 {
   "name": "saalgu-quote-demo",
-  "version": "2.11.4",
+  "version": "2.12.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,9 +8,10 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/application.test.mjs tests/domain.test.mjs tests/api.test.mjs tests/route.test.mjs tests/inventory-state.test.mjs tests/archive.test.mjs",
+    "test": "node --test tests/assets.test.mjs tests/application.test.mjs tests/domain.test.mjs tests/api.test.mjs tests/route.test.mjs tests/inventory-state.test.mjs tests/archive.test.mjs",
     "deploy": "wrangler deploy",
     "db:migrate": "wrangler d1 migrations apply DB --remote",
+    "test:smoke": "node tests/public-e2e.mjs",
     "test:live": "node scripts/opt-in.mjs public-e2e.mjs",
     "test:inventory": "node tests/inventory-dock.test.mjs",
     "test:progressive": "node tests/progressive-cards.test.mjs",
@@ -37,7 +38,7 @@
     "test:browser": "node scripts/verify.mjs",
     "check": "node scripts/verify.mjs --syntax",
     "verify": "npm run check && npm test && npm run test:browser",
-    "format": "prettier --write \"*.mjs\" \"public/*.{mjs,css,html}\" \"scripts/*.mjs\" \"tests/*.mjs\" package.json"
+    "format": "prettier --write \"*.mjs\" \"public/**/*.{mjs,css,html}\" \"scripts/*.mjs\" \"tests/*.mjs\" package.json"
   },
   "devDependencies": {
     "playwright": "1.66.0",

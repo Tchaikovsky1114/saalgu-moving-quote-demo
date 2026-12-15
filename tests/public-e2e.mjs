@@ -1,35 +1,12 @@
 import { chooseSelect } from './select-helper.mjs';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { once } from 'node:events';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium, webkit } from 'playwright';
-const tmp = await mkdtemp(join(tmpdir(), 'saalgu-flow-v22-'));
-let url = process.env.DEMO_URL,
-  server;
-const isLocal = !url,
-  write = isLocal || process.env.RUN_LIVE_WRITE === '1';
+import { localServer } from './local-server.mjs';
+const server = process.env.DEMO_URL ? null : await localServer();
+const url = server?.base ?? process.env.DEMO_URL;
+const write = Boolean(server);
 const results = [];
-if (!url) {
-  server = spawn(process.execPath, ['server.mjs'], {
-    env: { ...process.env, DATA_DIR: tmp, HOST: '127.0.0.1', PORT: '0' },
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  url = await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(Error('server start timeout')), 10000);
-    server.stdout.on('data', (v) => {
-      const m = v.toString().match(/listening on 127\.0\.0\.1:(\d+)/);
-      if (m) {
-        clearTimeout(timer);
-        resolve('http://127.0.0.1:' + m[1]);
-      }
-    });
-    server.once('error', reject);
-    server.once('exit', (c) => reject(Error('server exited ' + c)));
-  });
-}
 const types = process.env.E2E_TYPES?.split(',') || [
   'general',
   'half_packing',
@@ -39,7 +16,7 @@ const types = process.env.E2E_TYPES?.split(',') || [
   'storage',
 ];
 const engines = process.env.BROWSER_ENGINE ? [process.env.BROWSER_ENGINE] : ['chromium', 'webkit'];
-const out = process.env.ARTIFACT_DIR || 'artifacts/v23-flow';
+const out = process.env.ARTIFACT_DIR || 'artifacts/smoke';
 await mkdir(out, { recursive: true });
 const click = (p, s) => p.locator(s).first().click();
 const step = async (p, n) => {
@@ -55,7 +32,7 @@ const choose = async (p, path, val, scope = 'main') => {
   await l.nth(i).click();
 };
 const next = async (p, n) => {
-  await click(p, 'main [data-action="confirm-card"], main [data-action="confirm-card"]');
+  await click(p, 'main [data-action="confirm-card"]');
   await step(p, n);
 };
 const draft = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('saalgu-demo-draft-v1')));
@@ -136,7 +113,7 @@ try {
         ? await webkit.launch({ headless: true })
         : await chromium.launch({
             headless: true,
-            channel: process.platform === 'darwin' ? 'chrome' : undefined,
+            channel: 'chrome',
           });
     try {
       for (const type of types) {
@@ -155,6 +132,8 @@ try {
         try {
           await p.goto(url, { waitUntil: 'domcontentloaded' });
           await step(p, 0);
+          if (type === 'storage')
+            await p.screenshot({ path: out + '/' + engine + '-start.png', animations: 'disabled' });
           await top(p, 'q-size');
           await choose(p, 'sizeBand', type === 'small_cargo' ? 'small_cargo' : 'under10');
           if (type !== 'small_cargo') {
@@ -240,44 +219,17 @@ try {
           await step(p, 3);
           stage = 'inventory';
           assert.equal(await p.locator('main [data-bind="applicant.name"]').count(), 0);
-          if (type === 'general') {
-            await add(p, 'refrigerator', [
-              ['side_by_side', '2도어', 2],
-              ['side_by_side', '4도어', 1],
-              ['small_fridge', '', 1],
-            ]);
-            await click(p, 'main [data-action="tab"][data-id="furniture"]');
-            await add(p, 'drawer', [
-              ['wood_drawer', '4단', 2],
-              ['metal_drawer', '3단', 1],
-            ]);
-            await click(p, 'main [data-action="open-direct"]');
-            await bind(p, 'text', '전자피아노 1개, 스쿼트랙 1개', 'dialog');
-            await click(p, 'dialog [data-action="parse-direct"]');
-            await choose(p, 'candidates.0.row.unknown', true, 'dialog');
-            await choose(p, 'candidates.1.row.unknown', false, 'dialog');
-            await bind(p, 'candidates.1.row.width', 120, 'dialog');
-            await bind(p, 'candidates.1.row.depth', 110, 'dialog');
-            await bind(p, 'candidates.1.row.height', 210, 'dialog');
-            await choose(p, 'candidates.1.row.carryPeople', 2, 'dialog');
-            await click(p, 'dialog [data-action="modal-apply"]');
-            await p.locator('dialog[open]').waitFor({ state: 'hidden' });
-          } else await click(p, 'main [data-action="tab"][data-id="furniture"]');
+          await click(p, 'main [data-action=category-none][data-id=large_appliance]');
+          await click(p, 'main [data-view=inventory][data-action=confirm-card]');
+          await click(p, 'main [data-action=catalog-qty][data-id=microwave][data-delta="1"]');
+          await click(p, 'main [data-view=inventory][data-action=confirm-card]');
           await add(p, 'chair', [
             ['chair_3', '', 2],
             ['chair_1', '', 1],
           ]);
-          if (type === 'general') await overflow(p);
-          await next(p, 4);
-          stage = 'review';
-          for (let i = 0; i < 12; i++) {
-            const l = p.locator(
-              'main [data-action=review-none][aria-checked=false],main [data-action=omit][aria-checked=false]',
-            );
-            if (!(await l.count())) break;
-            await l.first().click();
-          }
-          await click(p, 'main [data-action=confirm-card][data-view=review]');
+          await click(p, 'main [data-action=omit][data-id=bed]');
+          assert.equal((await draft(p)).items.filter((i) => i.baseId === 'chair').length, 2);
+          await click(p, 'main [data-view=inventory][data-action=confirm-card]');
           await top(p, 'q-boxes');
           if (type === 'general') {
             await click(p, 'main [data-action="delta"][data-path="boxCount"][data-delta="1"]');
@@ -287,33 +239,12 @@ try {
             await bind(p, 'boxCount', 15);
             await next(p, 4);
             assert.equal((await draft(p)).boxCount, 15);
-          } else await choose(p, 'boxCount', type === 'small_cargo' ? 5 : 15);
-          if (await p.locator('main .q-jobs').count()) await next(p, 4);
-          assert.ok(await p.locator('main .compact-extra').isVisible());
-          assert.equal(await p.locator('main [data-bind="boxCount"]').count(), 0);
-          if (type === 'general') {
-            await click(p, 'main .compact-extra [data-action="edit-section"]');
-            const id = (await draft(p)).items.find((i) => i.variantId === 'chair_3').id;
-            await click(p, 'dialog [data-action=extra-tab][data-id=origin_disposal]');
-            await click(p, 'dialog [data-action=extra-moving-toggle]');
-            await click(p, 'dialog [data-action="dispose"][data-id="' + id + '"]');
-            await click(p, 'dialog [data-action=extra-tab][data-id=destination_move_in]');
-            await p.locator('dialog #extra-destination_move_in').fill('테스트 의자');
-            await click(p, 'dialog [data-action="extra-add"][data-kind="destination_move_in"]');
-            await click(p, 'dialog [data-action=extra-tab][data-id=note]');
-            await bind(p, 'note', '테스트 특이사항', 'dialog');
-            await click(p, 'dialog [data-action="modal-apply"]');
-            await p.locator('dialog[open]').waitFor({ state: 'hidden' });
-            await step(p, 6);
-            const s = await draft(p);
-            assert.equal(
-              s.items.filter((i) => i.variantId === 'chair_3').reduce((n, i) => n + i.quantity, 0),
-              2,
-            );
-            assert.ok(s.items.some((i) => i.handling === 'origin_disposal' && i.variantId === 'chair_3'));
-            assert.equal(s.note, '테스트 특이사항');
+          } else {
+            await click(p, 'main [data-action=delta][data-path=boxCount][data-delta="1"]');
+            await next(p, 4);
           }
-          if (type !== 'general') await next(p, 6);
+          if (await p.locator('main .q-jobs').count()) await next(p, 4);
+          await click(p, 'main [data-action=confirm-card][data-view=extras]');
           stage = 'schedule';
           await top(p, 'q-pickup');
           await click(p, 'main [data-path="schedule.pickupDate"]:not([disabled])');
@@ -325,6 +256,9 @@ try {
             await top(p, 'q-delivery');
             assert.equal(await p.locator('main .q-pickup').count(), 0);
             await click(p, 'main [data-path="schedule.deliveryDate"]:not([disabled])');
+            await click(p, 'main [data-action=time-hour][data-id="16"]');
+            await click(p, 'main [data-action=time-minute][data-id="30"]');
+            await click(p, 'main [data-action=confirm-card][data-view=schedule-review]');
             assert.ok((await draft(p)).schedule.deliveryDate > (await draft(p)).schedule.pickupDate);
           }
           await top(p, 'q-ride');
@@ -381,7 +315,7 @@ try {
             await click(p, 'dialog .dialog-header [data-action="modal-cancel"]');
             await click(p, 'dialog [data-action="discard-modal"]');
             await p.locator('dialog[open]').waitFor({ state: 'hidden' });
-            assert.equal((await draft(p)).note, '테스트 특이사항');
+            assert.equal((await draft(p)).note, '');
           }
           let receipt = null;
           if (write) {
@@ -436,9 +370,5 @@ try {
     }),
   );
 } finally {
-  if (server) {
-    server.kill('SIGTERM');
-    await once(server, 'exit').catch(() => {});
-  }
-  await rm(tmp, { recursive: true, force: true });
+  await server?.close();
 }

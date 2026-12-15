@@ -1,0 +1,383 @@
+.summary-card {
+  border-radius: var(--card-radius);
+  box-shadow: none;
+}
+.summary-section {
+  padding: 16px var(--card-pad);
+  border-bottom-color: #e5e8eb;
+}
+.summary-head {
+  margin-bottom: 6px;
+  gap: 14px;
+  min-height: 44px;
+}
+.summary-head h3 {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.summary-head .text-btn {
+  min-height: 44px;
+  padding: 8px 10px;
+  gap: 6px;
+  font-size: 13px;
+}
+.summary-head .text-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.summary-value {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+  font-weight: 450;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.summary-value strong {
+  font-weight: 650;
+}
+.quote-card {
+  padding: 22px var(--card-pad);
+  border-radius: var(--card-radius);
+  background: #292e34;
+}
+.quote-card .caption {
+  font-size: 13px;
+  color: #d6dce1;
+}
+.quote-card h2 {
+  font-weight: 750;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.final-items summary {
+  background: var(--soft);
+  padding-inline: 14px;
+}
+.item-line .qty {
+  font-variant-numeric: tabular-nums;
+}
+.notice {
+  font-size: 13px;
+  padding: 12px 14px;
+  line-height: 1.55;
+}
+.operation-row {
+  font-size: 14px;
+  align-items: center;
+}
+.checkbox-line {
+  font-size: 14px;
+  line-height: 1.5;
+  gap: 10px;
+  padding-block: 10px;
+}
+dialog {
+  border-radius: 20px;
+}
+.dialog-inner {
+  min-width: 0;
+}
+.dialog-header {
+  padding: 14px var(--card-pad);
+  gap: 12px;
+}
+.dialog-header > div {
+  flex: 1;
+  min-width: 0;
+}
+.dialog-header h2 {
+  font-weight: 700;
+}
+.dialog-header .icon-btn {
+  flex: none;
+  border-color: var(--line);
+}
+.dialog-scroll {
+  padding: 18px var(--card-pad);
+}
+.dialog-scroll .card {
+  padding: 18px;
+  border-radius: 14px;
+}
+.dialog-footer {
+  padding: 12px var(--card-pad) calc(12px + env(safe-area-inset-bottom));
+  gap: 8px;
+  grid-template-columns: minmax(84px, 1fr) minmax(0, 2fr);
+  align-items: stretch;
+}
+.dialog-footer.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dialog-footer > .gate-hint {
+  order: -1;
+  grid-column: 1/-1;
+  margin: 0;
+  padding: 0 2px;
+  min-height: 18px;
+}
+.dialog-footer > .btn {
+  min-height: 49px;
+  width: 100%;
+  font-size: 15px;
+  min-width: 0;
+}
+.editor-line,
+.direct-candidate {
+  padding: 16px;
+  border-radius: 13px;
+  margin-bottom: 12px;
+}
+.editor-line .line-label {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.editor-line .delete-line {
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 13px;
+}
+.editor-qty {
+  margin: 12px 0 0;
+  gap: 12px;
+}
+.result-card {
+  padding: 32px var(--card-pad);
+}
+.receipt-id {
+  font-size: 19px;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  :root {
+    --gutter: 16px;
+    --card-pad: 18px;
+    --card-radius: 16px;
+    --text-title: 19px;
+  }
+  .topbar-inner {
+    padding-inline: var(--gutter);
+  }
+  .flow-back,
+  .flow-back.icon-btn {
+    margin-left: -7px;
+    flex-basis: 40px;
+    width: 40px;
+    height: 44px;
+  }
+  .brand {
+    font-size: 22px;
+    gap: 5px;
+  }
+  .brand-mark {
+    width: 25px;
+    height: 25px;
+  }
+  .brand-sub {
+    font-size: 14px;
+  }
+  .save-btn {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .layout {
+    max-width: 520px;
+  }
+  .flow-heading {
+    margin-bottom: 14px;
+  }
+  .flow-heading h1 {
+    font-size: 24px;
+  }
+  .section-head {
+    margin-bottom: 12px;
+  }
+  .card {
+    margin-bottom: 10px;
+  }
+  .completed-question {
+    padding: 10px 14px;
+    margin-bottom: 8px;
+  }
+  .choice {
+    min-height: 58px;
+    padding: 12px;
+    gap: 8px;
+  }
+  .choice strong {
+    font-size: 15px;
+  }
+  .group {
+    margin: 14px 0;
+  }
+  .grid2,
+  .grid3 {
+    gap: 10px;
+  }
+  .location-card {
+    padding: 16px;
+  }
+  .location-card .location-title {
+    margin-bottom: 5px;
+  }
+  .location-card .field {
+    margin-bottom: 8px;
+  }
+  .location-card .card-action {
+    margin-top: 7px;
+  }
+  .location-card .card-action .btn {
+    min-height: 48px;
+  }
+  .location-card .chip {
+    padding-block: 9px;
+  }
+  .method-pair .chip {
+    padding: 8px 40px 8px 10px;
+  }
+  .location-card .divider {
+    margin: 8px 0;
+  }
+  .location-card .floor-hint {
+    margin-bottom: 6px;
+  }
+  .location-card .helper-details {
+    margin-top: 8px;
+    padding-top: 5px;
+  }
+  .location-card .gate-hint {
+    margin-bottom: 4px;
+  }
+  .cal {
+    padding: 8px;
+  }
+  .cal-grid {
+    gap: 2px;
+  }
+  .cal-day {
+    font-size: 14px;
+  }
+  .cal-day .cal-price {
+    font-size: 10px;
+  }
+  dialog {
+    border-radius: 20px 20px 0 0;
+  }
+  .dialog-scroll .card {
+    padding: 14px;
+  }
+  .dialog-footer {
+    padding-block: 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  .dialog-footer > .btn {
+    min-height: 48px;
+  }
+}
+@media (max-width: 350px) {
+  :root {
+    --gutter: 12px;
+    --card-pad: 14px;
+    --text-title: 18px;
+  }
+  .topbar-inner {
+    gap: 4px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brand-mark {
+    width: 23px;
+    height: 23px;
+  }
+  .brand-sub {
+    font-size: 13px;
+  }
+  .save-btn {
+    padding-inline: 6px;
+  }
+  .flow-heading h1 {
+    font-size: 23px;
+  }
+  .choice-grid {
+    gap: 8px;
+  }
+  .choice {
+    padding: 10px;
+    gap: 6px;
+  }
+  .choice strong {
+    font-size: 14px;
+  }
+  .choice small {
+    font-size: 12px;
+  }
+  .choice .radio-dot {
+    width: 17px;
+    height: 17px;
+  }
+  .location-card {
+    padding: 13px;
+  }
+  .location-card .location-title {
+    gap: 8px;
+  }
+  .location-card .input {
+    padding-inline: 10px;
+  }
+  .location-card select.input {
+    padding-right: 38px;
+    background-position: right 12px center;
+  }
+  .location-card .address-search-field .input {
+    padding-right: 42px;
+  }
+  .address-search-trigger {
+    padding-right: 12px;
+  }
+  .method-pair .chip {
+    font-size: 13px;
+    padding-inline: 9px 36px;
+  }
+  .method-info {
+    right: 5px;
+    width: 29px;
+  }
+  .quick-actions .btn {
+    font-size: 12px;
+    padding: 8px 6px;
+  }
+  .catalog-row {
+    padding: 10px;
+    gap: 9px;
+  }
+  .row-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .cal-day .cal-price {
+    font-size: 9px;
+  }
+  .selected-icon {
+    width: 34px;
+    height: 36px;
+  }
+  .selected-edit {
+    font-size: 12px;
+  }
+  .completed-question {
+    padding-inline: 12px;
+    column-gap: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress,
+  .choice,
+  .chip,
+  .cal-day,
+  .btn {
+    transition: none !important;
+  }
+}

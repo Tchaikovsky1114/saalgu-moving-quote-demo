@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { restoreDraft, sendApplication } from '../public/application.mjs';
+import { canPersistInitialView, restoreDraft, sendApplication } from '../public/application.mjs';
 import { fixture } from './fixture.mjs';
 
 test('recover older drafts and ignore corrupt or submitted records', (t) => {
@@ -54,4 +54,18 @@ test('a timed out submission keeps its draft and uses the same key on retry', as
   assert.equal(requests[0].headers['Idempotency-Key'], requests[1].headers['Idempotency-Key']);
   assert.equal(requests[0].body, requests[1].body);
   assert.deepEqual(d, original);
+});
+
+test('initial render cannot persist a stale snapshot after a different tab saves', (t) => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  let raw = JSON.stringify({ ...fixture(), status: 'draft' });
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => raw } });
+  t.after(() => {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  });
+  const draft = restoreDraft();
+  assert.equal(canPersistInitialView(), true);
+  raw = JSON.stringify({ ...draft, note: '다른 탭에서 변경' });
+  assert.equal(canPersistInitialView(), false);
 });

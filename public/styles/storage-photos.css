@@ -1,0 +1,227 @@
+/* 보관이사 일정 */
+.schedule-summary.completed-question,
+.schedule-summary.question-card {
+  display: block;
+  padding: 16px;
+  gap: 0;
+}
+.schedule-summary > h2 {
+  font-size: 18px;
+  font-weight: 750;
+  margin: 0 0 12px;
+}
+.schedule-leg {
+  padding: 10px 0;
+}
+.schedule-leg + .schedule-leg {
+  border-top: 1px solid var(--line);
+}
+.schedule-leg-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  line-height: 20px;
+}
+.schedule-leg-title > i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+  flex: 0 0 8px;
+}
+.schedule-leg.destination .schedule-leg-title > i {
+  background: #2877b5;
+}
+.schedule-leg-title > strong {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.schedule-leg-title > span {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.schedule-leg-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding-left: 14px;
+}
+.schedule-edit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 3px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px 0 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+}
+.schedule-edit strong {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.schedule-edit svg {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  flex: 0 0 14px;
+}
+.schedule-duration {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 12px 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.schedule-duration > strong {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 750;
+}
+.schedule-summary .card-action {
+  margin-top: 12px;
+}
+@media (max-width: 350px) {
+  .schedule-summary.completed-question,
+  .schedule-summary.question-card {
+    padding: 14px;
+  }
+  .schedule-leg-values {
+    gap: 3px;
+    padding-left: 12px;
+  }
+  .schedule-edit strong {
+    font-size: 13px;
+  }
+}
+.catalog-check-row.needs-confirmation > .catalog-row,
+.catalog-check-row.needs-confirmation > .catalog-item-none {
+  border-color: #dfaa97;
+}
+.catalog-check-row.needs-confirmation > .catalog-item-none:not(.checked) {
+  color: var(--orange-dark);
+  background: #fffaf7;
+}
+
+.archive-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 6px;
+  color: #4b565b;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.archive-link.receipt-link {
+  margin-top: 10px;
+  color: #a63d1d;
+  font-size: 15px;
+}
+
+.item-photo-field {
+  margin: 12px 0 16px;
+}
+.item-photo-field .field-title {
+  display: block;
+  margin: 0 0 8px;
+}
+.photo-notice {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #59646b;
+}
+.photo-pickers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.photo-picker {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid #d8dddd;
+  border-radius: 10px;
+  background: white;
+  color: #30373b;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  overflow: hidden;
+}
+.photo-picker input[type='file'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.photo-picker:focus-within {
+  outline: 2px solid #b54521;
+  outline-offset: 1px;
+}
+#photo-preview {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  background: #f5f6f7;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+#photo-preview img.item-photo {
+  width: 100%;
+  height: clamp(98px, 20dvh, 180px);
+  object-fit: contain;
+}
+#photo-remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-height: 44px;
+  min-width: 52px;
+  background: #182125ca;
+  color: white;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#photo-error:not(:empty) {
+  font-size: 13px;
+  color: #a33e22;
+  margin-top: 8px;
+}
+.row-icon img.item-photo,
+.selected-icon img.item-photo {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+@media (max-width: 350px) {
+  .photo-picker {
+    font-size: 13px;
+    gap: 4px;
+  }
+}

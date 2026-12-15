@@ -4,6 +4,31 @@ import { photoInsert, takePhotos } from './photos.mjs';
 import { archive, digest, receiptHash, viewPhoto } from './archive.mjs';
 import * as D from './public/domain.mjs';
 
+const assets = new Set([
+  '/',
+  '/app.mjs',
+  '/application.mjs',
+  '/archive',
+  '/archive.css',
+  '/archive.mjs',
+  '/catalog.json',
+  '/domain.mjs',
+  '/favicon.svg',
+  '/flow-motion.mjs',
+  '/index.html',
+  '/inventory-state.mjs',
+  '/location-sdk.mjs',
+  '/photo-input.mjs',
+  '/select-control.mjs',
+]);
+function publicAsset(path) {
+  return (
+    assets.has(path) ||
+    /^\/quote\/(?:actions\/)?[a-z-]+\.mjs$/.test(path) ||
+    /^\/styles\/[a-z-]+\.css$/.test(path)
+  );
+}
+
 const security = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -182,33 +207,12 @@ export default {
           status: 'ok',
           storage: env.LOCAL_SQLITE ? 'sqlite' : 'd1',
           mode: 'demo',
-          version: '2.11.4',
+          version: '2.12.0',
         });
       }
       if (url.pathname === '/api/applications' && request.method === 'POST')
         return await submit(request, env, url);
-      if (
-        !['GET', 'HEAD'].includes(request.method) ||
-        url.pathname.startsWith('/api/') ||
-        ![
-          '/application.mjs',
-          '/photo-input.mjs',
-          '/archive',
-          '/archive.css',
-          '/archive.mjs',
-          '/',
-          '/index.html',
-          '/styles.css',
-          '/app.mjs',
-          '/domain.mjs',
-          '/flow-motion.mjs',
-          '/inventory-state.mjs',
-          '/location-sdk.mjs',
-          '/select-control.mjs',
-          '/catalog.json',
-          '/favicon.svg',
-        ].includes(url.pathname)
-      )
+      if (!['GET', 'HEAD'].includes(request.method) || !publicAsset(url.pathname))
         return json({ error: '요청한 페이지가 없어요.' }, 404);
       const res = await env.ASSETS.fetch(request);
       const headers = new Headers(res.headers);

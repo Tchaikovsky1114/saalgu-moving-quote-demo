@@ -7,6 +7,16 @@ const record = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 // A separate tab may have saved another draft, even at the same revision.
 let lastSaved = null;
+let restoredSnapshot = null;
+
+// Loading the catalog can delay the first render while another tab edits the draft.
+export function canPersistInitialView() {
+  try {
+    return localStorage.getItem(STORAGE) === restoredSnapshot;
+  } catch {
+    return false;
+  }
+}
 
 export function saveDraft(draft) {
   const serialized = JSON.stringify(draft);
@@ -29,7 +39,8 @@ export function clearSubmittedDraft() {
 export function restoreDraft() {
   let saved;
   try {
-    saved = JSON.parse(localStorage.getItem(STORAGE));
+    restoredSnapshot = localStorage.getItem(STORAGE);
+    saved = JSON.parse(restoredSnapshot);
   } catch {
     return D.blank();
   }

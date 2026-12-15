@@ -14,3 +14,4 @@
 | 구버전 초안 또는 품목 목록 로딩 실패 | 누락된 기본값 복구, 목록 재시도 전 저장된 초안 보존 | tests/application.test.mjs, tests/archive-browser.mjs |
 | 보관이사 달력에서 출발일 후보마다 보관 일수가 달라짐 | 후보 출발일과 도착일의 차이로 요금을 계산하고 주말 할증도 후보일 기준으로 적용 | tests/domain.test.mjs의 평일·주말·도착일과 같은 날 비교 |
 | 다른 탭이 작성 중인 초안이 접수 후 사라짐 | 접수한 탭이 마지막으로 저장한 내용과 일치할 때만 초안과 사진 정리 | tests/archive-browser.mjs에서 새 신청과 같은 신청의 수정본을 각각 확인 |
+| 초기 화면을 준비하는 동안 다른 탭에서 저장 | 복원 당시 저장 내용이 달라졌으면 첫 화면에서 덮어쓰지 않음 | tests/application.test.mjs, tests/archive-browser.mjs |

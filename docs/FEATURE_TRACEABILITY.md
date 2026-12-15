@@ -5,11 +5,11 @@
 | ID | 관찰/문제 | 공개 데모 요구사항 | 구현 위치 | 검증 |
 |---|---|---|---|---|
 | FR-01 | 집 크기 및 포장 방식 질문 분리 | 크기 5종, 이사 유형·보관 포장·전담 인력 조건 유지 | domain.mjs, app.mjs | domain, progressive, public-e2e |
-| FR-02 | 진행 중 스크롤 흔들림, 과도한 단계 | 4구간, 활성 질문 상단, 완료 카드 하단, 일반 다음 버튼 제거 | app.mjs, flow-motion.mjs | progressive |
+| FR-02 | 진행 중 스크롤 흔들림, 과도한 단계 | 4구간, 활성 질문 상단, 완료 카드 하단, 일반 다음 버튼 제거 | quote/flow.mjs, flow-motion.mjs | progressive |
 | FR-03 | 출발·도착 주소 및 수정 | 독립 카드, 실제 주소 검색·실제 지도 좌표, 상세 주소·층 구분·층수 자동 추론·반층·운반·도움 인원, 인포 툴팁 | domain.mjs, app.mjs, location-sdk.mjs | address-motion, domain, location-live |
 | FR-04 | 지나간 답변 수정이 어려움 | 모든 요약 수정, 편집 사본, 취소 원복, 소스에서 펼쳐져 소스로 복귀 | app.mjs | address-motion, inventory-dock, public-e2e |
 | FR-05 | 품목 예시·종류·규격 다수 | 관찰 22개 기본·91유형·181규격 → 중복 분기 통합 88유형·173규격, 편집 안에서 수량/복수 규격 | catalog.json, app.mjs | domain, inventory-dock |
-| FR-06 | 목록에 없는 짐·수량 입력 어려움 | 검색, 직접 입력·규격 미정, 자연어 후보 확인 및 수량 | domain.mjs, app.mjs | domain, public-e2e |
+| FR-06 | 목록에 없는 짐·수량 입력 어려움 | 검색, 직접 입력·규격 미정, 크기와 운반 인원 및 수량 | domain.mjs, app.mjs | domain, public-e2e |
 | FR-07 | 선택 짐 정리·중복 | 5종 이상 하단 요약 패널, 상세 정보 유지, 수량 수정/중복 확인 | app.mjs | inventory-dock |
 | FR-08 | 카테고리 미응답·누락 물품 | 없음과 미응답 분리, 세탁기·침대 확인, 가격 제외 사유 | domain.mjs, app.mjs | domain, public-e2e |
 | FR-09 | 추가 작업·이사 유형 충돌 | 분리·설치·분해·조립, 관찰한 일반이사 냉장고 충돌, 전담 인력 | domain.mjs, app.mjs | domain, public-e2e |
@@ -18,7 +18,7 @@
 | FR-12 | 보관 시작/반입 달력 역할 혼동 | 이사일·반입일 분리 및 역전 금지, 10분 단위 시간, 동승·비고 | domain.mjs, app.mjs | domain, public-e2e |
 | FR-13 | 연락처 구분 | 고정 테스트 신청자와 당일 연락처 분리, 저장 전 이름과 전화번호 마스킹 | domain.mjs, worker.mjs | domain, api |
 | FR-14 | 접수 결과 불확실 | 초안 복원, 30초 응답 제한, 동일 요청 재시도 시 기존 접수 반환 | application.mjs, worker.mjs | application, api |
-| FR-15 | 앞뒤 브라우저 이동·모션 | fragment 히스토리, 노드 유지, 활성→요약·편집→원본·인포 전환, 모션 감소 | flow-motion.mjs, app.mjs, styles.css | progressive, address-motion |
+| FR-15 | 앞뒤 브라우저 이동·모션 | fragment 히스토리, 노드 유지, 활성→요약·편집→원본·인포 전환, 모션 감소 | flow-motion.mjs, quote/motion.mjs, styles/ | progressive, address-motion |
 | FR-16 | 접수 확인 | 공개 요약과 사진 조회, 본인·관리자만 전체 접수번호와 직접 입력 품목 확인 | archive.mjs, photos.mjs | archive, archive-browser, photo-browser |
 
 ## 구현하지 않았거나 부분 구현한 관찰 사항
