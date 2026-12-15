@@ -301,8 +301,8 @@ export function priceCalculator(d) {
   if (d.rideAlong) base += 10000;
   return (date = d.schedule.pickupDate, delivery = d.schedule.deliveryDate) => {
     let amount = base;
-    if (d.moveType === 'storage' && isDate(d.schedule.pickupDate) && isDate(delivery))
-      amount += Math.max(0, dayDiff(d.schedule.pickupDate, delivery)) * 4000;
+    if (d.moveType === 'storage' && isDate(date) && isDate(delivery))
+      amount += Math.max(0, dayDiff(date, delivery)) * 4000;
     if (isDate(date)) {
       const w = new Date(date + 'T00:00:00Z').getUTCDay();
       if (w === 0 || w === 6) amount *= 1.08;

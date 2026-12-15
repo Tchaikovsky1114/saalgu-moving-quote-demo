@@ -1,4 +1,4 @@
-import { STORAGE, restoreDraft, sendApplication } from './application.mjs';
+import { saveDraft, clearSubmittedDraft, restoreDraft, sendApplication } from './application.mjs';
 import { photoField, photoThumbnail, showPhotos, savePhoto, cleanupPhotos } from './photo-input.mjs';
 import { selectMarkup, closeSelect } from './select-control.mjs';
 import * as D from './domain.mjs';
@@ -193,7 +193,7 @@ function flushDraft() {
       if (!d.quote) d.quote = { mode: 'demo', currency: 'KRW' };
       d.quote.revision = d.revision;
     }
-    localStorage.setItem(STORAGE, JSON.stringify(d));
+    saveDraft(d);
   } catch {
     toast('브라우저 임시 저장에 실패했어요. 이 화면을 유지해 주세요.');
   }
@@ -3405,10 +3405,7 @@ async function submit() {
   try {
     render();
     receipt = await sendApplication(d);
-    cleanupPhotos(d.items, true);
-    try {
-      localStorage.removeItem(STORAGE);
-    } catch {}
+    if (clearSubmittedDraft()) cleanupPhotos(d.items, true);
     errors = [];
     render(false);
     window.scrollTo({ top: 0, behavior: 'instant' });

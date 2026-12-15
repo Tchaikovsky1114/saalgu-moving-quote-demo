@@ -10,11 +10,12 @@ try {
       for (const width of [320, 390, 430]) {
         const errors = [];
         async function newPage() {
-          const page = await browser.newPage({
+          const context = await browser.newContext({
             viewport: { width, height: 760 },
             isMobile: true,
             hasTouch: true,
           });
+          const page = await context.newPage();
           page.setDefaultTimeout(6000);
           page.on('pageerror', (e) => errors.push(e.message));
           await page.route('**/*', (route) =>
@@ -57,10 +58,26 @@ try {
         if (width === 320) {
           await page.getByRole('button', { name: '다시 시도' }).tap();
         }
+        // Another tab can start a new draft or revise this one before the receipt arrives.
+        const other = width === 320 ? null : await page.context().newPage();
+        if (other) {
+          await other.goto(base + '/archive');
+          await other.evaluate((next) => localStorage.setItem('saalgu-demo-draft-v1', JSON.stringify(next)), {
+            ...draft,
+            id: width === 390 ? crypto.randomUUID() : draft.id,
+            revision: width === 390 ? 0 : draft.revision + 1,
+            note: '다른 탭에서 수정한 내용',
+          });
+        }
         const saved = page.waitForResponse((response) => response.url() === base + '/api/applications');
         await page.locator('main [data-action=submit-quote]').tap();
         assert.equal((await saved).status(), 201);
         const id = (await page.locator('.receipt-id').innerText()).trim();
+        const remaining = await page.evaluate(() => JSON.parse(localStorage.getItem('saalgu-demo-draft-v1')));
+        if (other) {
+          assert.equal(remaining?.note, '다른 탭에서 수정한 내용');
+          await other.close();
+        } else assert.equal(remaining, null);
         const suffix = id.slice(-4);
         await page.locator('.receipt-link').tap();
         await page.locator('summary').filter({ hasText: suffix }).first().waitFor();
@@ -72,7 +89,7 @@ try {
           hasManualItem,
           'No-photo item must retain its name on the submitting browser',
         );
-        await page.close();
+        await page.context().close();
 
         // A fresh context must see the saved DB entry without the first browser's storage.
         const archive = await newPage();
@@ -111,7 +128,7 @@ try {
           hasManualItem ? 1 : 0,
         );
         assert.deepEqual(errors, []);
-        await archive.close();
+        await archive.context().close();
         console.log(engine.name(), width, 'archive OK');
       }
     } finally {

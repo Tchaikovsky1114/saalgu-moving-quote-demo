@@ -2,8 +2,29 @@ import * as D from './domain.mjs';
 import { reconcileInventory } from './inventory-state.mjs';
 import { prepareSubmission } from './photo-input.mjs';
 
-export const STORAGE = 'saalgu-demo-draft-v1';
+const STORAGE = 'saalgu-demo-draft-v1';
 const record = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+// A separate tab may have saved another draft, even at the same revision.
+let lastSaved = null;
+
+export function saveDraft(draft) {
+  const serialized = JSON.stringify(draft);
+  localStorage.setItem(STORAGE, serialized);
+  lastSaved = serialized;
+}
+
+export function clearSubmittedDraft() {
+  try {
+    if (lastSaved === null || localStorage.getItem(STORAGE) !== lastSaved) return false;
+    localStorage.removeItem(STORAGE);
+    lastSaved = null;
+    return true;
+  } catch {
+    // A storage failure must not turn an accepted submission into a failed one.
+    return false;
+  }
+}
 
 export function restoreDraft() {
   let saved;

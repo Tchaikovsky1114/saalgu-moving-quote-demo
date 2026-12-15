@@ -12,3 +12,5 @@
 | 주소 검색 후 뒤로가기를 한 번 눌러도 도착지에 머무름 | Navigation API 지원 환경에서 검색창 직전의 같은 문서·같은 URL로 복귀. 미지원 환경은 기존 방식 유지 | tests/location-live.test.mjs에서 검색 결과 터치 후 뒤로가기 한 번, 앞으로가기와 경로 확인을 순서대로 검증 |
 | 신청 응답이 늦을 때 중복 접수 우려 | 30초 후 요청을 중단하고 같은 신청 ID와 수정 횟수로 재시도 | tests/application.test.mjs, tests/api.test.mjs |
 | 구버전 초안 또는 품목 목록 로딩 실패 | 누락된 기본값 복구, 목록 재시도 전 저장된 초안 보존 | tests/application.test.mjs, tests/archive-browser.mjs |
+| 보관이사 달력에서 출발일 후보마다 보관 일수가 달라짐 | 후보 출발일과 도착일의 차이로 요금을 계산하고 주말 할증도 후보일 기준으로 적용 | tests/domain.test.mjs의 평일·주말·도착일과 같은 날 비교 |
+| 다른 탭이 작성 중인 초안이 접수 후 사라짐 | 접수한 탭이 마지막으로 저장한 내용과 일치할 때만 초안과 사진 정리 | tests/archive-browser.mjs에서 새 신청과 같은 신청의 수정본을 각각 확인 |

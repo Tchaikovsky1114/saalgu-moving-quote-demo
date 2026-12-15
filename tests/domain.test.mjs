@@ -298,3 +298,18 @@ test('invalid field types and repeated operations cannot count as confirmed answ
     assert.ok(D.validateApplication(d, C).length, change.toString());
   }
 });
+
+test('storage calendar previews use the candidate pickup date for duration and weekend charges', () => {
+  const draft = fixture();
+  draft.moveType = 'storage';
+  draft.storagePacking = 'general';
+  draft.schedule.pickupDate = '2030-01-07';
+  draft.schedule.deliveryDate = '2030-01-14';
+  const preview = D.priceCalculator(draft);
+  for (const pickupDate of ['2030-01-08', '2030-01-12', '2030-01-14']) {
+    const changed = D.clone(draft);
+    changed.schedule.pickupDate = pickupDate;
+    if (pickupDate >= changed.schedule.deliveryDate) changed.schedule.deliveryDate = '';
+    assert.equal(preview(pickupDate), D.basePrice(changed));
+  }
+});
