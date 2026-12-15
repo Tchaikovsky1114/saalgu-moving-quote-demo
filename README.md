@@ -89,3 +89,9 @@ Cloudflare 계정이 있다면 별도 D1 DB를 생성하고 wrangler.example.jso
 - 운반 방식 정보는 선택 버튼 안의 별도 i 버튼에 배치한다. 위/아래 툴팁으로 나타나며 카드의 크기·선택 상태를 변경하지 않는다. 외부 클릭, Escape로 닫는다.
 - 키는 Cloudflare Workers 설정의 KAKAO_MAP_JS_KEY로 공급하며 과제 도메인만 허용한다. 공개 레포에 실제 키를 저장하지 않는다. 로컬에서 별도 허용 도메인·JavaScript 키를 사용하려면 KAKAO_MAP_JS_KEY 환경변수를 지정한다. 미설정 시 지도만 오류 및 재시도 UI를 보여준다.
 - 실제 서비스 검증: npm run test:location-live (공개 시설 주소 2곳, 접수 요청 없음). 도메인/모션/기존 기능 검증은 VALIDATION.md를 참조한다.
+
+### V2.6 — 입력 준비 상태 및 성능
+
+- 유효한 필수 입력을 완료할 때만 주소 저장·편집 적용·짐 등록·연락처 확인·최종 접수 버튼이 활성화된다. 아직 작성하지 않은 별도 카드의 조건을 미리 요구하지 않는다.
+- 입력마다 전체 페이지를 다시 렌더링하지 않으며, 저장을 합치고 카탈로그 인덱스·계산 및 모션·지도 SDK 초기화를 최적화했다.
+- [입력 준비 상태·성능 상세 명세](docs/PERFORMANCE_AND_READINESS.md) 및 [재현 가능한 벤치마크](docs/performance-v26.json). 테스트: npm run test:readiness, npm run test:performance.

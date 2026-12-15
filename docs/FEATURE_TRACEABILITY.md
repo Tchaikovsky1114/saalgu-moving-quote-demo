@@ -35,3 +35,5 @@
 주소·운반 상세 근거/모션 수용 조건: [REA_ADDRESS_AND_MOTION.md](REA_ADDRESS_AND_MOTION.md).
 
 품목 전체 정보는 [catalog.json](../public/catalog.json), 실행 및 공개 배포 검증은 [VALIDATION.md](VALIDATION.md). 향후 관찰 항목 추가 시 출처, 입력 조건, 실제 결과, 수용 조건, 테스트를 모두 기록한 뒤 구현한다.
+
+V2.6: [입력 준비 상태 및 렌더링 성능 명세](PERFORMANCE_AND_READINESS.md) READY-01~07/PERF-01~07. 각 카드/편집/신청의 CTA 활성 조건이 실행 조건과 일치하고, 전체 렌더 대신 현재 필드/카드만 갱신하도록 개선. tests/readiness.test.mjs, tests/performance.test.mjs.

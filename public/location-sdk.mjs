@@ -60,6 +60,7 @@ async function geocode(sdk,address){
    else resolve({lat,lng});
   });
  }).catch(err=>{geocodes.delete(address);throw err});
+ if(geocodes.size>=64)geocodes.delete(geocodes.keys().next().value);
  geocodes.set(address,promise);
  return promise;
 }
@@ -88,9 +89,18 @@ async function mountMap(host,spec,state){
    const pin=document.createElement('div');pin.className='map-pin '+(p.key==='destination'?'end':'start');pin.textContent=p.key==='origin'?'출발':'도착';
    new sdk.CustomOverlay({position:pos,content:pin,yAnchor:1,zIndex:p.key==='origin'?3:4,map});
   }
-  const fit=()=>{if(!surface.isConnected)return;map.relayout();if(points.length>1&&!(points[0].lat===points[1].lat&&points[0].lng===points[1].lng))map.setBounds(bounds,32,32,30,32);else map.setCenter(center)};
-  fit();requestAnimationFrame(fit);setTimeout(fit,400);
-  if(typeof ResizeObserver!=='undefined'){state.resize?.disconnect();state.resize=new ResizeObserver(fit);state.resize.observe(surface)}
+  let width=surface.clientWidth,height=surface.clientHeight,resizeFrame=0;
+  const centerOrBounds=()=>{if(points.length>1&&!(points[0].lat===points[1].lat&&points[0].lng===points[1].lng))map.setBounds(bounds,32,32,30,32);else map.setCenter(center)};
+  centerOrBounds();
+  if(typeof ResizeObserver!=='undefined'){
+   state.resize?.disconnect();
+   state.resize=new ResizeObserver(()=>{
+    if(!surface.isConnected||resizeFrame)return;
+    resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;if(!surface.isConnected)return;const w=surface.clientWidth,h=surface.clientHeight;if(w===width&&h===height)return;width=w;height=h;map.relayout();centerOrBounds();});
+   });
+   state.resize.observe(surface);
+   state.dispose=()=>{state.resize.disconnect();if(resizeFrame)cancelAnimationFrame(resizeFrame)};
+  }
   const links=document.createElement('div');links.className='map-links';
   points.forEach(p=>{const a=document.createElement('a');a.href='https://map.kakao.com/link/map/'+encodeURIComponent(p.key==='origin'?'출발지':'도착지')+','+p.lat+','+p.lng;a.target='_blank';a.rel='noopener noreferrer';a.textContent=(p.key==='origin'?'출발지':'도착지')+' 지도 보기 ↗';links.append(a)});
   if(points.length!==spec.length){const hint=document.createElement('span');hint.textContent='일부 위치를 확인하지 못했어요.';links.append(hint)}
@@ -98,12 +108,30 @@ async function mountMap(host,spec,state){
  }catch{if(host.isConnected&&mounted.get(host)===state){host.dataset.mapState='error';status(host,'지도를 불러오지 못했어요.',()=>mountMap(host,spec,state))}}
 }
 const activeMaps=new Set();
+function queueMap(host,state){
+ if(state.started||!host.isConnected||mounted.get(host)!==state)return;
+ state.started=true;
+ // Show stable space immediately; run external SDK initialization after question animation's first paint.
+ const run=()=>{if(host.isConnected&&mounted.get(host)===state)mountMap(host,JSON.parse(state.signature),state)};
+ state.frame=requestAnimationFrame(()=>{state.frame=0;if(typeof requestIdleCallback==='function')state.idle=requestIdleCallback(run,{timeout:240});else state.timer=setTimeout(run,100)});
+}
+const mapObserver=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+ for(const entry of entries){if(!entry.isIntersecting)continue;const host=entry.target;mapObserver.unobserve(host);const state=mounted.get(host);if(state)queueMap(host,state);}
+},{rootMargin:'250px 0px'});
+function disposeMap(host,state){
+ mapObserver?.unobserve(host);
+ state?.dispose?.();state?.resize?.disconnect();
+ if(state?.frame)cancelAnimationFrame(state.frame);
+ if(state?.idle&&typeof cancelIdleCallback==='function')cancelIdleCallback(state.idle);
+ if(state?.timer)clearTimeout(state.timer);
+}
 export function syncMaps(root){
- for(const host of activeMaps)if(!host.isConnected){mounted.get(host)?.resize?.disconnect();activeMaps.delete(host)}
+ for(const host of activeMaps)if(!host.isConnected){disposeMap(host,mounted.get(host));activeMaps.delete(host)}
  for(const host of root.querySelectorAll('[data-map-spec]')){
   const signature=host.dataset.mapSpec,old=mounted.get(host);
   if(old?.signature===signature)continue;
-  old?.resize?.disconnect();const state={signature};mounted.set(host,state);activeMaps.add(host);
-  mountMap(host,JSON.parse(signature),state);
+  disposeMap(host,old);const state={signature,started:false};mounted.set(host,state);activeMaps.add(host);
+  host.dataset.mapState='loading';host.dataset.mapPoints='0';status(host,'지도 불러오는 중…');
+  if(mapObserver)mapObserver.observe(host);else queueMap(host,state);
  }
 }

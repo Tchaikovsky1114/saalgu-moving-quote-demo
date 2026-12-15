@@ -22,7 +22,7 @@ try{
      const l=page.locator('main [data-action="choose"][data-path="'+path+'"]');
      const i=await l.evaluateAll((nodes,v)=>nodes.findIndex(n=>JSON.parse(n.dataset.value)===v),val);assert.ok(i>=0,path);await l.nth(i).click();
     };
-    const settled=()=>page.waitForFunction(()=>!document.querySelector('.flow-motion-ghost')&&!document.querySelector('main .question-card')?.getAnimations().some(a=>a.playState==='running'));
+    const settled=()=>page.waitForFunction(()=>!document.querySelector('main[data-motion-pending]')&&!document.querySelector('.flow-motion-ghost')&&!document.querySelector('main .question-card')?.getAnimations().some(a=>a.playState==='running'));
     const top=async(view)=>{
      await page.waitForFunction(v=>document.querySelector('main').dataset.view===v&&location.hash==='#'+v,view);await settled();await page.waitForFunction(()=>scrollY<=2);
      const q=page.locator('main .question-card').first();await q.waitFor();
@@ -35,7 +35,7 @@ try{
      await page.evaluate(()=>{window.__firstCard=document.querySelector('[data-flow-key="q-size"]');window.__ghosts=0;new MutationObserver(m=>{for(const rec of m)for(const n of rec.addedNodes)if(n.nodeType===1&&n.classList.contains('flow-motion-ghost'))window.__ghosts++;}).observe(document.body,{childList:true});});
      await choose('sizeBand','under10');await top('move');
      assert.ok(await page.evaluate(()=>window.__firstCard===document.querySelector('[data-flow-key="q-size"]')&&window.__firstCard.classList.contains('completed-question')));
-     assert.ok(await page.evaluate(()=>window.__ghosts>=1),'completion morph animation not observed');
+     await page.waitForFunction(()=>window.__ghosts>=1,undefined,{timeout:3000});
      await choose('moveType','storage');await top('storage-packing');await choose('storagePacking','packing');await top('packer');await choose('dedicatedPacker',true);await top('origin');
      await page.locator('main [data-action="example-addresses"]').click();
      await page.evaluate(()=>{window.__origin=document.querySelector('[data-flow-key="q-origin"]');window.__floor=document.querySelector('[data-bind="origin.floor"]');});

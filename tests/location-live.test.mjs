@@ -6,7 +6,7 @@ const url=process.env.DEMO_URL||'https://saalgu-moving-quote-demo.forwarm5891-98
 const browser=await chromium.launch({headless:true,...(process.platform==='darwin'?{channel:'chrome'}:{})});
 const page=await browser.newPage({viewport:{width:390,height:844}});
 const failures=[],logs=[],tiles=new Set();
-page.on('pageerror',err=>failures.push(err.message));
+page.on('pageerror',err=>{failures.push(err.message);console.log('pageerror',err.message)});
 page.on('console',m=>{if(m.type()==='error')logs.push(m.text().replace(/[a-f0-9]{32}/gi,'[key]'))});
 page.on('requestfailed',r=>logs.push(new URL(r.url()).hostname+': '+r.failure()?.errorText));
 page.on('response',r=>{if(r.status()===200&&r.request().resourceType()==='image')tiles.add(new URL(r.url()).hostname);else if(r.status()>=400)logs.push('HTTP '+r.status()+' '+new URL(r.url()).hostname)});
@@ -20,7 +20,7 @@ async function actualAddress(k,query,expected){
  assert.ok(frame,'official postcode iframe');
  const search=frame.locator('#region_name');await search.waitFor({timeout:15000});await search.fill(query);await search.press('Enter');
  const result=frame.locator('button.link_post').filter({hasText:expected}).first();await result.waitFor({timeout:15000});await result.click();
- await page.locator('dialog[open]').waitFor({state:'hidden',timeout:15000});
+ try{await page.locator('dialog[open]').waitFor({state:'hidden',timeout:15000});}catch(e){console.log('address modal diagnostic',await page.evaluate(()=>({kind:document.querySelector('dialog').dataset.kind,motion:document.querySelector('dialog').dataset.motion,hash:location.hash,historyState:history.state,origin:JSON.parse(localStorage.getItem('saalgu-demo-draft-v1')).origin.addressSource,destination:JSON.parse(localStorage.getItem('saalgu-demo-draft-v1')).destination.addressSource})));console.log('frame body',(await frame.locator('body').innerText().catch(()=>'' )).slice(0,1200));throw e}
  const field=page.locator('main [data-bind="'+k+'.label"]');
  assert.ok((await field.inputValue()).includes(expected));assert.ok(await field.evaluate(e=>e.readOnly));
  const meta=await page.evaluate(k=>{const a=JSON.parse(localStorage.getItem('saalgu-demo-draft-v1'))[k];return {roadAddress:a.roadAddress,zonecode:a.zonecode,addressSource:a.addressSource}},k);
@@ -38,10 +38,13 @@ async function mapReady(count){
 try{
  await mkdir('artifacts/v25-location',{recursive:true});
  await page.goto(url);await view('size');await choose('sizeBand','under10');await view('move');await choose('moveType','general');await view('origin');
+ assert.equal(await page.locator('main [data-action=confirm-card][data-view=origin]').isEnabled(),false);
  await actualAddress('origin','서울 중구 세종대로 110','서울 중구 세종대로 110');await mapReady(1);
+ assert.equal(await page.locator('main [data-action=confirm-card][data-view=origin]').isEnabled(),false);
  await page.locator('main [data-bind="origin.detail"]').fill('101동 1203호');
  assert.equal(await page.locator('main [data-bind="origin.floor"]').inputValue(),'12');
- await choose('origin.method','elevator');
+ assert.equal(await page.locator('main [data-action=confirm-card][data-view=origin]').isEnabled(),false);
+ await choose('origin.method','elevator');assert.equal(await page.locator('main [data-action=confirm-card][data-view=origin]').isEnabled(),true);
  const info=page.locator('main [data-action=method-info][data-id=ladder]');
  const chip=page.locator('main [data-path="origin.method"]').filter({hasText:'사다리차'});
  const before=await chip.boundingBox();await info.click();await page.waitForTimeout(220);

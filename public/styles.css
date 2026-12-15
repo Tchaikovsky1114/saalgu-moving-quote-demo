@@ -232,3 +232,20 @@ dialog[data-kind=address-search] .dialog-footer{display:none}
 .method-tooltip.above{top:auto;bottom:calc(100% + 8px)}
 .method-tooltip.above:before{top:auto;bottom:-5px}
 @media(prefers-reduced-motion:reduce){.method-tooltip{transition:none}}
+
+/* Ready-state controls reserve one concise, non-error status row. */
+.gate-hint{min-height:16px;font-size:12px;line-height:1.4;color:var(--muted);margin:0 0 6px;font-weight:500}
+.gate-hint.empty{visibility:hidden}
+.dialog-footer .gate-hint{grid-column:1/-1;margin:0 0 -4px}
+.footer .gate-hint{margin:0}
+.btn.primary:disabled{background:#e3e6e9;border-color:#e3e6e9;color:#858d95;opacity:1;box-shadow:none;transform:none}
+.btn.outline:disabled{opacity:.5;box-shadow:none}
+button:disabled{touch-action:manipulation}
+.footer{backdrop-filter:none;background:#fff}
+.choice,.chip,.cal-day,.btn{transition:background-color .14s ease,border-color .14s ease,color .14s ease}
+dialog[data-motion="opening"]::backdrop{animation-duration:260ms}
+dialog[data-motion="closing"]::backdrop{animation-duration:220ms}
+.map-host{min-height:181px}
+.map-host>.location-status{min-height:181px}
+.map-summary .map-host,.map-summary .map-host>.location-status{min-height:226px}
+@media(prefers-reduced-motion:reduce){.choice,.chip,.cal-day,.btn{transition:none!important}}
