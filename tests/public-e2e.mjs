@@ -15,7 +15,7 @@ if(!url){
 }
 const types=process.env.E2E_TYPES?.split(',')||['general','half_packing','packing','transport','small_cargo','storage'];
 const engines=process.env.BROWSER_ENGINE?[process.env.BROWSER_ENGINE]:['chromium','webkit'];
-const out=process.env.ARTIFACT_DIR||'artifacts/v22-flow';
+const out=process.env.ARTIFACT_DIR||'artifacts/v23-flow';
 await mkdir(out,{recursive:true});
 const click=(p,s)=>p.locator(s).first().click();
 const step=async(p,n)=>{
@@ -25,11 +25,11 @@ const step=async(p,n)=>{
  assert.equal(await p.locator('.step-count').innerText(),String(phase+1).padStart(2,'0')+' / 04');
 };
 const choose=async(p,path,val,scope='main')=>{const l=p.locator(scope+' [data-action="choose"][data-path="'+path+'"]');const i=await l.evaluateAll((els,v)=>els.findIndex(e=>JSON.parse(e.dataset.value)===v),val);assert.ok(i>=0,path+' '+JSON.stringify(val));await l.nth(i).click()};
-const next=async(p,n)=>{await click(p,'#footer [data-action="next"]');await step(p,n)};
+const next=async(p,n)=>{await click(p,'main [data-action="confirm-card"], #footer [data-action="confirm-card"]');await step(p,n)};
 const draft=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('saalgu-demo-draft-v1')));
 const bind=(p,k,v,scope='main')=>p.locator(scope+' [data-bind="'+k+'"]').fill(String(v));
-const top=async(p,cls)=>{const q=p.locator('main .question-card').first();await q.waitFor();assert.ok((await q.getAttribute('class')).includes(cls),cls);const g=await q.evaluate(el=>({top:el.getBoundingClientRect().top,header:document.querySelector('.topbar').getBoundingClientRect().bottom,footer:document.querySelector('#footer').getBoundingClientRect().top,y:scrollY}));assert.ok(g.top>=g.header-3&&g.top<g.footer&&g.top<=g.header+160,JSON.stringify({cls,...g}));};
-const overflow=async(p)=>{for(const [w,h] of [[320,568],[375,667],[390,844],[430,932]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(80);const geom=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,cta:document.querySelector('#footer [data-action="next"]').getBoundingClientRect().bottom<=innerHeight+1}));assert.ok(!geom.overflow&&geom.cta,JSON.stringify({w,h,...geom}));}await p.setViewportSize({width:390,height:844});};
+const top=async(p,cls)=>{const q=p.locator('main .question-card').first();await q.waitFor();assert.ok((await q.getAttribute('class')).includes(cls),cls);await p.waitForFunction(()=>!document.querySelector('.flow-motion-ghost')&&!document.querySelector('main .question-card')?.getAnimations().some(a=>a.playState==='running'));const g=await q.evaluate(el=>({top:el.getBoundingClientRect().top,header:document.querySelector('.topbar').getBoundingClientRect().bottom,footer:document.querySelector('#footer').hidden?innerHeight:document.querySelector('#footer').getBoundingClientRect().top,y:scrollY}));assert.ok(g.top>=g.header-3&&g.top<g.footer&&g.top<=g.header+160,JSON.stringify({cls,...g}));};
+const overflow=async(p)=>{for(const [w,h] of [[320,568],[375,667],[390,844],[430,932]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(80);const geom=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,cta:!document.querySelector('#footer .btn')||document.querySelector('#footer .btn').getBoundingClientRect().bottom<=innerHeight+1}));assert.ok(!geom.overflow&&geom.cta,JSON.stringify({w,h,...geom}));}await p.setViewportSize({width:390,height:844});};
 const add=async(p,id,rows)=>{await click(p,'main [data-action="open-item"][data-id="'+id+'"]');await p.locator('dialog[open]').waitFor();for(let i=0;i<rows.length;i++){const [variant,spec,qty]=rows[i];if(i){await click(p,'dialog [data-action="add-editor-row"]');assert.equal(await p.locator('dialog .editor-line').first().locator('[data-bind="rows.'+i+'.quantity"]').count(),1);}const sel=p.locator('dialog [data-bind="rows.'+i+'.variantId"]');if(await sel.count())await sel.selectOption(variant);if(spec)await choose(p,'rows.'+i+'.spec',spec,'dialog');await bind(p,'rows.'+i+'.quantity',qty,'dialog');}await click(p,'dialog [data-action="modal-apply"]');await p.locator('dialog[open]').waitFor({state:'hidden'});};
 try{
  for(const engine of engines){
@@ -49,13 +49,17 @@ try{
       if(type==='storage'){await top(p,'q-storage');await choose(p,'storagePacking','packing');}
       if(type==='packing'||type==='storage'){await top(p,'q-packer');await choose(p,'dedicatedPacker',true);}
      }
-     stage='origin';await step(p,1);await top(p,'q-origin');assert.equal(await p.locator('main [data-bind="destination.label"]').count(),0);
+     stage='origin';await step(p,1);
+     if(type==='general'){await p.goBack();await p.waitForFunction(()=>location.hash==='#move'&&document.querySelector('main').dataset.view==='move');assert.equal((await draft(p)).moveType,'general');await p.goForward();await p.waitForFunction(()=>location.hash==='#origin'&&document.querySelector('main').dataset.view==='origin');}
+     if(type==='storage'){await p.goBack();await p.waitForFunction(()=>location.hash==='#packer'&&document.querySelector('main').dataset.view==='packer');await choose(p,'dedicatedPacker',true);await p.waitForFunction(()=>location.hash==='#origin');}
+     await top(p,'q-origin');assert.equal(await p.locator('main [data-bind="destination.label"]').count(),0);
      await click(p,'main [data-action="example-addresses"]');
      if(type==='general'){await p.locator('main .helper-details summary').click();await click(p,'main [data-action="delta"][data-path="origin.helpers.male"][data-delta="1"]');assert.equal((await draft(p)).origin.helpers.male,1);}
      if(type==='general'||type==='storage')await overflow(p);
      await next(p,1);stage='destination';await top(p,'q-destination');assert.equal(await p.locator('main [data-bind="origin.label"]').count(),0);assert.ok((await p.locator('main .completed-question').first().innerText()).includes('서울시청'));
      if(type==='general'){
        await click(p,'main [data-action="edit-section"][data-location="origin"]');await bind(p,'origin.floor',4,'dialog');await click(p,'dialog [data-action="modal-apply"]');await p.locator('dialog[open]').waitFor({state:'hidden'});await top(p,'q-destination');assert.equal((await draft(p)).origin.floor,'4');
+       await p.goBack();await p.waitForFunction(()=>location.hash==='#origin'&&document.querySelector('main').dataset.view==='origin');assert.equal(await p.locator('main [data-bind="origin.floor"]').inputValue(),'4');await p.goForward();await p.waitForFunction(()=>location.hash==='#destination'&&document.querySelector('main').dataset.view==='destination');
        await p.reload({waitUntil:'domcontentloaded'});await step(p,1);await top(p,'q-destination');assert.equal((await draft(p)).origin.helpers.male,1);
      }
      await click(p,'main [data-action="example-addresses"]');
@@ -72,30 +76,34 @@ try{
      await next(p,4);stage='review';
      for(let i=0;i<10;i++){const l=p.locator('main [data-action="review-none"], main [data-action="omit"]');if(!await l.count())break;await l.first().click();}
      await top(p,'q-boxes');if(type==='general'){await click(p,'main [data-action="delta"][data-path="boxCount"][data-delta="1"]');await top(p,'q-boxes');await click(p,'main [data-action="delta"][data-path="boxCount"][data-delta="1"]');assert.equal((await draft(p)).boxCount,2);await bind(p,'boxCount',15);await next(p,4);assert.equal((await draft(p)).boxCount,15);}else await choose(p,'boxCount',type==='small_cargo'?5:15);
-     assert.ok(await p.locator('main .compact-extra').isVisible());assert.equal(await p.locator('main [data-bind="boxCount"]').count(),0);
+     if(await p.locator('main .q-jobs').count())await next(p,4);assert.ok(await p.locator('main .compact-extra').isVisible());assert.equal(await p.locator('main [data-bind="boxCount"]').count(),0);
      if(type==='general'){
       await click(p,'main .compact-extra [data-action="edit-section"]');
       const id=(await draft(p)).items.find(i=>i.variantId==='chair_3').id;
       await click(p,'dialog [data-action="dispose"][data-id="'+id+'"]');
       await p.locator('dialog #extra-destination_move_in').fill('테스트 의자');await click(p,'dialog [data-action="extra-add"][data-kind="destination_move_in"]');await bind(p,'note','테스트 특이사항','dialog');await click(p,'dialog [data-action="modal-apply"]');await p.locator('dialog[open]').waitFor({state:'hidden'});
-      await step(p,4);const s=await draft(p);assert.equal(s.items.filter(i=>i.variantId==='chair_3').reduce((n,i)=>n+i.quantity,0),2);assert.ok(s.items.some(i=>i.handling==='origin_disposal'&&i.variantId==='chair_3'));assert.equal(s.note,'테스트 특이사항');
+      await step(p,6);const s=await draft(p);assert.equal(s.items.filter(i=>i.variantId==='chair_3').reduce((n,i)=>n+i.quantity,0),2);assert.ok(s.items.some(i=>i.handling==='origin_disposal'&&i.variantId==='chair_3'));assert.equal(s.note,'테스트 특이사항');
      }
-     await next(p,6);stage='schedule';await top(p,'q-pickup');
+     if(type!=='general')await next(p,6);stage='schedule';await top(p,'q-pickup');
      await click(p,'main [data-path="schedule.pickupDate"]:not([disabled])');await p.locator('main [data-bind="schedule.pickupTime"]').selectOption('09:30');
      if(type==='storage'){await top(p,'q-delivery');assert.equal(await p.locator('main .q-pickup').count(),0);await click(p,'main [data-path="schedule.deliveryDate"]:not([disabled])');assert.ok((await draft(p)).schedule.deliveryDate>(await draft(p)).schedule.pickupDate);}
      await top(p,'q-ride');assert.equal(await p.locator('main .cal-grid').count(),0);await choose(p,'rideAlong',false);
      if(type==='storage')await p.screenshot({path:out+'/'+engine+'-schedule.png'});
-     await next(p,7);stage='final';await p.locator('main .q-applicant').waitFor();await click(p,'main [data-action="example-contact"]');
+     await step(p,7);stage='final';assert.equal(await p.locator('[data-action="next"]').count(),0);
+     if(type==='general'){await p.goBack();await p.waitForFunction(()=>location.hash==='#ride'&&document.querySelector('main').dataset.view==='ride');assert.equal((await draft(p)).rideAlong,false);await p.goForward();await p.waitForFunction(()=>location.hash==='#contact'&&document.querySelector('main').dataset.view==='contact');}
+     await p.locator('main .q-applicant').waitFor();await click(p,'main [data-action="example-contact"]');
      if(type==='general'){await choose(p,'contactSame',false);await top(p,'q-site');await bind(p,'siteContact.name','테스트 담당자');await bind(p,'siteContact.phone','010-0000-0001');}
      await p.locator('main [data-bind="demoConsent"]').click();assert.equal((await draft(p)).demoConsent,true);await p.locator('main .q-applicant').waitFor({state:'hidden'});await p.locator('main .quote-card').waitFor();
      assert.ok((await p.locator('main').innerText()).includes('신청자와 현장 연락처'));
+     if(type==='general'){await p.goBack();await p.waitForFunction(()=>location.hash==='#site'&&document.querySelector('main').dataset.view==='site');assert.equal(await p.locator('main [data-bind="siteContact.name"]').inputValue(),'테스트 담당자');await p.goForward();await p.waitForFunction(()=>location.hash==='#quote'&&document.querySelector('main').dataset.view==='quote');}
+
      if(type==='general'){
       await overflow(p);await click(p,'main [data-action="edit-section"][data-section="5"]');await bind(p,'note','취소 테스트','dialog');await click(p,'dialog .dialog-header [data-action="modal-cancel"]');await click(p,'dialog [data-action="discard-modal"]');await p.locator('dialog[open]').waitFor({state:'hidden'});assert.equal((await draft(p)).note,'테스트 특이사항');
      }
      let receipt=null;
-     if(write){const response=p.waitForResponse(r=>r.url().endsWith('/api/applications')&&r.request().method()==='POST');await click(p,'#footer [data-action="next"]');const r=await response;const body=await r.json();assert.ok([200,201].includes(r.status()),JSON.stringify(body));await p.locator('.receipt-id').waitFor();assert.equal(await p.locator('.receipt-id').innerText(),body.id);receipt=body.id;}
+     if(write){const response=p.waitForResponse(r=>r.url().endsWith('/api/applications')&&r.request().method()==='POST');await click(p,'#footer [data-action="submit-quote"]');const r=await response;const body=await r.json();assert.ok([200,201].includes(r.status()),JSON.stringify(body));await p.locator('.receipt-id').waitFor();assert.equal(await p.locator('.receipt-id').innerText(),body.id);receipt=body.id;}
      assert.deepEqual(errors,[]);results.push({engine,type,pass:true,receipt});console.log('PASS',engine,type,write?'stored':'read-only');
-    }catch(err){results.push({engine,type,pass:false,stage,error:String(err)});console.error('FAIL',engine,type,stage,String(err));await p.screenshot({path:out+'/fail-'+engine+'-'+type+'.png',fullPage:true}).catch(()=>{});process.exitCode=1;}
+    }catch(err){results.push({engine,type,pass:false,stage,error:String(err)});console.error('FAIL',engine,type,stage,String(err),JSON.stringify(errors),await p.locator('main').getAttribute('data-view').catch(()=>null),p.url());await p.screenshot({path:out+'/fail-'+engine+'-'+type+'.png',fullPage:true}).catch(()=>{});process.exitCode=1;}
     finally{await ctx.close();}
    }
   }finally{await browser.close();}

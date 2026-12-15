@@ -140,3 +140,31 @@ dialog[data-kind=list] .dialog-footer.single{grid-template-columns:1fr}
 
 
 .final-items summary{cursor:pointer;font-weight:650;color:var(--orange-dark);padding:10px 0;min-height:44px}
+
+/* Stable, card-driven navigation. The footer is a quote/selection dock, not a wizard pager. */
+.flow-back{flex:0 0 40px;margin-left:-8px;display:grid;place-items:center;height:40px;width:40px;background:transparent;border:0;border-radius:12px;color:var(--ink)}
+.flow-back[hidden]{visibility:hidden;display:grid!important}.footer[hidden]{display:none!important}
+.flow-back svg{width:23px;height:23px}
+.card-action{margin-top:16px}
+.card-action .btn{min-height:48px;width:100%}
+.question-card{scroll-margin-top:80px;transform-origin:top center}
+.completed-question{transform-origin:top center}
+.choice,.chip,.cal-day,.btn{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+.flow-motion-ghost{box-shadow:0 5px 20px #26354113}
+.footer:not(:has(.inventory-dock)):not(:has(.btn)){padding:9px 0 calc(9px + env(safe-area-inset-bottom))}
+@media(max-width:760px){
+ .topbar-inner{gap:6px}.flow-back{flex-basis:33px;width:33px;margin-left:-4px}
+ .location-card .card-action{margin-top:10px}
+ .location-card .card-action .btn{min-height:45px}
+ .layout{padding-bottom:calc(var(--actual-footer,0px) + 24px)}
+}
+@media(prefers-reduced-motion:reduce){.progress,.choice,.chip,.cal-day,.btn{transition:none!important}}
+
+/* Keep the question header compact and checklist rows in place as answers are recorded. */
+.flow-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.flow-heading h1{font-size:25px;letter-spacing:-.8px}
+.flow-heading .step-count{font-size:12px;font-weight:750;color:var(--orange-dark);font-variant-numeric:tabular-nums;white-space:nowrap}
+.review-checklist .operation-row{min-height:52px}
+.review-status{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--green);white-space:nowrap}
+.review-status svg{width:16px;height:16px}
+@media(max-width:760px){.flow-heading{margin-bottom:13px}.flow-heading h1{font-size:23px}}

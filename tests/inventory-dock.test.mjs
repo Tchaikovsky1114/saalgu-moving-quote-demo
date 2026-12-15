@@ -33,7 +33,7 @@ const row=async(p,id,rows)=>{
 };
 async function geometry(p,w,h){
  await p.setViewportSize({width:w,height:h});await p.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector('.layout')).paddingBottom)>=document.querySelector('#footer').getBoundingClientRect().height,{},{timeout:1800}).catch(()=>{});
- const g=await p.evaluate(()=>{const footer=document.querySelector('#footer').getBoundingClientRect(),next=document.querySelector('#footer [data-action="next"]').getBoundingClientRect(),body=document.querySelector('.layout');return {overflow:document.documentElement.scrollWidth>innerWidth+1,footer:footer.height,available:footer.top,visible:next.bottom<=innerHeight+1&&next.top>=footer.top,layoutPad:parseFloat(getComputedStyle(body).paddingBottom)}});
+ const g=await p.evaluate(()=>{const footer=document.querySelector('#footer').getBoundingClientRect(),next=document.querySelector('#footer [data-action="confirm-card"]').getBoundingClientRect(),body=document.querySelector('.layout');return {overflow:document.documentElement.scrollWidth>innerWidth+1,footer:footer.height,available:footer.top,visible:next.bottom<=innerHeight+1&&next.top>=footer.top,layoutPad:parseFloat(getComputedStyle(body).paddingBottom)}});
  console.log('geometry',w,h,JSON.stringify(g));assert.ok(!g.overflow,w+' horizontal overflow');assert.ok(g.visible,w+' CTA offscreen');assert.ok(g.layoutPad>=g.footer,w+' insufficient bottom padding');assert.ok(g.available>h*.35,w+' dock occupies too much viewport');return g;
 }
 try{
@@ -42,7 +42,7 @@ try{
   try{
    const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
    const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
-   const seed=D.blank();Object.assign(seed,{sizeBand:'under10',moveType:'general',currentStep:3,revision:1});
+   const seed=D.blank();Object.assign(seed,{sizeBand:'under10',moveType:'general',currentStep:3,revision:1});Object.assign(seed.origin,{label:'서울시청',floor:'3',method:'elevator'});Object.assign(seed.destination,{label:'송파구청',floor:'3',method:'elevator'});
    await ctx.addInitScript(x=>{if(!localStorage.getItem('saalgu-demo-draft-v1'))localStorage.setItem('saalgu-demo-draft-v1',JSON.stringify(x))},seed);
    await p.goto(url);await mode(p,'empty',0);
    await click(p,'[data-action="tab"][data-id="furniture"]');
