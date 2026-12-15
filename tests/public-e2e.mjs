@@ -26,7 +26,7 @@ const step=async(p,n)=>{
  assert.equal(await p.locator('.step-count').innerText(),String(phase+1).padStart(2,'0')+' / 04');
 };
 const choose=async(p,path,val,scope='main')=>{const l=p.locator(scope+' [data-action="choose"][data-path="'+path+'"]');const i=await l.evaluateAll((els,v)=>els.findIndex(e=>JSON.parse(e.dataset.value)===v),val);assert.ok(i>=0,path+' '+JSON.stringify(val));await l.nth(i).click()};
-const next=async(p,n)=>{await click(p,'main [data-action="confirm-card"], #footer [data-action="confirm-card"]');await step(p,n)};
+const next=async(p,n)=>{await click(p,'main [data-action="confirm-card"], main [data-action="confirm-card"]');await step(p,n)};
 const draft=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('saalgu-demo-draft-v1')));
 const bind=(p,k,v,scope='main')=>p.locator(scope+' [data-bind="'+k+'"]').fill(String(v));
 const top=async(p,cls)=>{const q=p.locator('main .question-card').first();await q.waitFor();assert.ok((await q.getAttribute('class')).includes(cls),cls);await p.waitForFunction(()=>!document.querySelector('main')?.hasAttribute('data-motion-pending')&&!document.querySelector('.flow-motion-ghost')&&!document.querySelector('main .question-card')?.getAnimations().some(a=>a.playState==='running'));const g=await q.evaluate(el=>({top:el.getBoundingClientRect().top,header:document.querySelector('.topbar').getBoundingClientRect().bottom,footer:document.querySelector('#footer').hidden?innerHeight:document.querySelector('#footer').getBoundingClientRect().top,y:scrollY}));assert.ok(g.top>=g.header-3&&g.top<g.footer&&g.top<=g.header+160,JSON.stringify({cls,...g}));};
@@ -66,7 +66,7 @@ try{
      await click(p,'main [data-action="example-addresses"]');
      if(type==='transport'||type==='small_cargo')assert.equal(await p.locator('main [data-bind="destination.floor"]').count(),0);
      if(type==='storage')await p.screenshot({path:out+'/'+engine+'-destination.png'});
-     await next(p,1);await p.waitForFunction(()=>location.hash==='#route-review');await click(p,'#footer [data-action=confirm-card][data-view=route-review]');await step(p,3);stage='inventory';assert.equal(await p.locator('main [data-bind="applicant.name"]').count(),0);
+     await next(p,1);await p.waitForFunction(()=>location.hash==='#route-review');await click(p,'main .route-card [data-action=confirm-card][data-view=route-review]');await step(p,3);stage='inventory';assert.equal(await p.locator('main [data-bind="applicant.name"]').count(),0);
      if(type==='general'){
       await add(p,'refrigerator',[['side_by_side','2도어',2],['side_by_side','4도어',1],['small_fridge','',1]]);
       await click(p,'main [data-action="tab"][data-id="furniture"]');await add(p,'drawer',[['wood_drawer','4단',2],['metal_drawer','3단',1]]);
@@ -75,7 +75,7 @@ try{
      await add(p,'chair',[['chair_3','',2],['chair_1','',1]]);
      if(type==='general')await overflow(p);
      await next(p,4);stage='review';
-     for(let i=0;i<12;i++){const l=p.locator('main [data-action=review-none][aria-checked=false],main [data-action=omit][aria-checked=false]');if(!await l.count())break;await l.first().click();}await click(p,'#footer [data-action=confirm-card][data-view=review]');
+     for(let i=0;i<12;i++){const l=p.locator('main [data-action=review-none][aria-checked=false],main [data-action=omit][aria-checked=false]');if(!await l.count())break;await l.first().click();}await click(p,'main [data-action=confirm-card][data-view=review]');
      await top(p,'q-boxes');if(type==='general'){await click(p,'main [data-action="delta"][data-path="boxCount"][data-delta="1"]');await top(p,'q-boxes');await click(p,'main [data-action="delta"][data-path="boxCount"][data-delta="1"]');assert.equal((await draft(p)).boxCount,2);await bind(p,'boxCount',15);await next(p,4);assert.equal((await draft(p)).boxCount,15);}else await choose(p,'boxCount',type==='small_cargo'?5:15);
      if(await p.locator('main .q-jobs').count())await next(p,4);assert.ok(await p.locator('main .compact-extra').isVisible());assert.equal(await p.locator('main [data-bind="boxCount"]').count(),0);
      if(type==='general'){
@@ -102,7 +102,7 @@ try{
       await overflow(p);await click(p,'main [data-action="edit-section"][data-section="5"]');await click(p,'dialog [data-action=extra-tab][data-id=note]');await bind(p,'note','취소 테스트','dialog');await click(p,'dialog .dialog-header [data-action="modal-cancel"]');await click(p,'dialog [data-action="discard-modal"]');await p.locator('dialog[open]').waitFor({state:'hidden'});assert.equal((await draft(p)).note,'테스트 특이사항');
      }
      let receipt=null;
-     if(write){const response=p.waitForResponse(r=>r.url().endsWith('/api/applications')&&r.request().method()==='POST');await click(p,'#footer [data-action="submit-quote"]');const r=await response;const body=await r.json();assert.ok([200,201].includes(r.status()),JSON.stringify(body));await p.locator('.receipt-id').waitFor();assert.equal(await p.locator('.receipt-id').innerText(),body.id);receipt=body.id;}
+     if(write){const response=p.waitForResponse(r=>r.url().endsWith('/api/applications')&&r.request().method()==='POST');await click(p,'main [data-action="submit-quote"]');const r=await response;const body=await r.json();assert.ok([200,201].includes(r.status()),JSON.stringify(body));await p.locator('.receipt-id').waitFor();assert.equal(await p.locator('.receipt-id').innerText(),body.id);receipt=body.id;}
      assert.deepEqual(errors,[]);results.push({engine,type,pass:true,receipt});console.log('PASS',engine,type,write?'stored':'read-only');
     }catch(err){results.push({engine,type,pass:false,stage,error:String(err)});console.error('FAIL',engine,type,stage,String(err),JSON.stringify(errors),await p.locator('main').getAttribute('data-view').catch(()=>null),p.url());await p.screenshot({path:out+'/fail-'+engine+'-'+type+'.png',fullPage:true}).catch(()=>{});process.exitCode=1;}
     finally{await ctx.close();}

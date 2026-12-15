@@ -18,8 +18,8 @@ if(!url){
 }
 const click=(p,s)=>p.locator(s).first().click();
 const draft=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('saalgu-demo-draft-v1')));
-const dock=p=>p.locator('#footer .inventory-dock');
-const mode=async(p,m,n)=>{await dock(p).waitFor();assert.equal(await dock(p).getAttribute('data-mode'),m);assert.equal(await dock(p).getAttribute('data-count'),String(n));assert.equal(await p.locator('#footer .dock-preview').count(),m==='rich'?1:0);};
+const dock=p=>p.locator('main .inventory-list-link');
+const mode=async(p,m,n)=>{await dock(p).waitFor();const rows=D.movingItems(await draft(p));assert.equal(rows.length,n);assert.match(await dock(p).innerText(),new RegExp('선택 '+D.countItems(rows)+'개'));assert.equal(await p.locator('#footer button').count(),0);assert.equal(await p.locator('main [data-action=confirm-card]').count(),1);assert.equal(await p.locator('#footer .inventory-dock,#footer .dock-preview,#footer [data-gate-hint]').count(),0);};
 const choose=async(p,path,val)=>{const l=p.locator('dialog [data-action="choose"][data-path="'+path+'"]');const i=await l.evaluateAll((els,v)=>els.findIndex(e=>JSON.parse(e.dataset.value)===v),val);assert.ok(i>=0,path+' '+val);await l.nth(i).click()};
 const close=async p=>{await click(p,'dialog .dialog-footer [data-action="modal-cancel"]');await p.locator('dialog[open]').waitFor({state:'hidden'});await pause(80)};
 const row=async(p,id,rows)=>{
@@ -33,9 +33,10 @@ const row=async(p,id,rows)=>{
  assert.ok(Math.abs(await p.evaluate(()=>scrollY)-y)<=5,'scroll moved after selecting '+id);
 };
 async function geometry(p,w,h){
- await p.setViewportSize({width:w,height:h});await p.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector('.layout')).paddingBottom)>=document.querySelector('#footer').getBoundingClientRect().height,{},{timeout:1800}).catch(()=>{});
- const g=await p.evaluate(()=>{const footer=document.querySelector('#footer').getBoundingClientRect(),next=document.querySelector('#footer [data-action="confirm-card"]').getBoundingClientRect(),body=document.querySelector('.layout');return {overflow:document.documentElement.scrollWidth>innerWidth+1,footer:footer.height,available:footer.top,visible:next.bottom<=innerHeight+1&&next.top>=footer.top,layoutPad:parseFloat(getComputedStyle(body).paddingBottom)}});
- console.log('geometry',w,h,JSON.stringify(g));assert.ok(!g.overflow,w+' horizontal overflow');assert.ok(g.visible,w+' CTA offscreen');assert.ok(g.layoutPad>=g.footer,w+' insufficient bottom padding');assert.ok(g.available>h*.35,w+' dock occupies too much viewport');return g;
+ await p.setViewportSize({width:w,height:h});
+ const c=p.locator('main [data-action=confirm-card]');await c.scrollIntoViewIfNeeded();
+ const g=await c.evaluate(el=>{const r=el.getBoundingClientRect(),f=document.querySelector('#footer');return {overflow:document.documentElement.scrollWidth>innerWidth+1,footer:f.offsetHeight,visible:r.top>=0&&r.bottom<=innerHeight+1,height:r.height,inside:!!el.closest('.card'),fixed:getComputedStyle(el).position==='fixed'}});
+ console.log('geometry',w,h,JSON.stringify(g));assert.ok(!g.overflow);assert.ok(g.visible);assert.equal(g.footer,0);assert.ok(g.inside&&!g.fixed);assert.ok(g.height>=44);return g;
 }
 try{
  for(const engine of ['chromium','webkit']){
@@ -56,10 +57,10 @@ try{
    await click(p,'[data-action="tab"][data-id="furniture"]');
    await row(p,'drawer',[['wood_drawer','4단',2]]);
    await mode(p,'rich',5);assert.ok((await dock(p).innerText()).includes('16개'));
-   assert.ok((await p.locator('.dock-preview-chip').first().innerText()).includes('서랍장'));
+   assert.equal(await p.locator('main [data-id=drawer] .catalog-count').innerText(),'2');
    for(const [w,h] of [[320,568],[375,667],[390,844],[430,932],[844,390]])await geometry(p,w,h);
    await p.setViewportSize({width:390,height:844});await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:'artifacts/v21-dock/'+engine+'-collapsed.png'});
-   await click(p,'#footer [data-action="open-list"]');await p.locator('dialog[open][data-kind="list"]').waitFor();
+   await click(p,'main .inventory-list-link');await p.locator('dialog[open][data-kind="list"]').waitFor();
    assert.equal(await p.locator('dialog[open]').count(),1);assert.equal(await p.locator('.selected-row').count(),5);await p.screenshot({path:'artifacts/v21-dock/'+engine+'-expanded.png'});
    const chair=(await draft(p)).items.find(i=>i.variantId==='chair_3');
    await click(p,'[data-action="summary-qty"][data-id="'+chair.id+'"][data-delta="1"]');
@@ -75,7 +76,7 @@ try{
    assert.equal((await draft(p)).items.length,4);await close(p);await mode(p,'compact',4);
    assert.equal(await p.locator('#catalog-search').count(),0);await click(p,'main [data-action=tab][data-id=furniture]');assert.ok(await p.locator('main [data-action=open-item][data-id=chair]').isVisible());
    await p.reload();await mode(p,'compact',4);assert.equal((await draft(p)).items.find(i=>i.id===chair.id).quantity,11);assert.deepEqual(errors,[]);
-   console.log('PASS',engine,'empty/compact/rich; qty10; 4→5→4; catalog order; scroll; 5 viewports; exact variant edit; delete/cancel; search; reload');
+   console.log('PASS',engine,'one fixed CTA; qty10; 4→5→4; catalog order; scroll; 5 viewports; exact variant edit; delete/cancel; search; reload');
    results.push({engine,passed:true});await ctx.close();
   }catch(e){results.push({engine,passed:false,error:String(e)});console.error('FAIL',engine,e.stack);process.exitCode=1;}
   finally{await browser.close();}

@@ -13,11 +13,8 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
  await p.waitForFunction(()=>document.querySelector('main')?.dataset.view==='pickup');
  assert.equal(await p.locator('#footer').isHidden(),true);
  assert.equal(await p.locator('.aside-price').isVisible(),true);
- await p.setViewportSize({width:390,height:844});
- await p.waitForFunction(()=>!document.querySelector('#footer').hidden);
- assert.equal(await p.locator('#footer .footer-context').isVisible(),true);
- assert.equal(await p.locator('.aside-price').isVisible(),false);
- await p.setViewportSize({width:1280,height:800});await p.waitForFunction(()=>document.querySelector('#footer').hidden);
- console.log(name,'PASS price-only footer desktop -> mobile -> desktop, one price indicator');
+ await p.setViewportSize({width:390,height:844});assert.equal(await p.locator('#footer').isHidden(),true);assert.equal(await p.locator('.aside-price').isVisible(),false);
+ await p.setViewportSize({width:1280,height:800});assert.equal(await p.locator('#footer').isHidden(),true);
+ console.log(name,'PASS no fixed footer desktop -> mobile -> desktop');
  }finally{await browser.close()}
 }

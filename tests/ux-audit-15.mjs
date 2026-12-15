@@ -36,7 +36,7 @@ async function run(s){
  const started=performance.now();
  const a={id,type,profile:f.name,viewport:f.viewport,scenario:f.tag,actions:[],screens:[],observations:[],errors:[],network:[],addresses:[],maps:[],receipt:null};
  p.on('pageerror',e=>a.errors.push(e.message));p.on('requestfailed',r=>{const host=new URL(r.url()).hostname;if(r.failure()?.errorText!=='net::ERR_ABORTED')a.network.push({host,error:r.failure()?.errorText})});
- p.on('response',r=>{if(r.status()>=400)a.network.push({host:new URL(r.url()).hostname,status:r.status()})});
+ p.on('response',r=>{if(r.status()>=400){const u=new URL(r.url());a.network.push({host:u.hostname,path:u.pathname,status:r.status()})}});
  // Read-only instrumentation: long tasks, scroll and view position. Never mutate the application's state.
  await ctx.addInitScript(()=>{window.__auditLong=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__auditLong.push({duration:Math.round(e.duration),start:Math.round(e.startTime)})}).observe({type:'longtask',buffered:true})}catch{}});
  const elapsed=()=>Math.round(performance.now()-started);
@@ -91,7 +91,7 @@ async function run(s){
   const g=await p.evaluate(()=>{
    const rect=e=>{const r=e?.getBoundingClientRect();return r?{x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),bottom:Math.round(r.bottom)}:null};
    const d=document.querySelector('dialog[open]'),root=d||document.querySelector('main'),header=document.querySelector('.topbar'),footer=d?d.querySelector('.dialog-footer'):document.querySelector('#footer:not([hidden])');
-   const q=root.querySelector('.question-card,.editor-line,.quote-card,.receipt-id'),cta=root.querySelector('[data-action=confirm-card],[data-action=modal-apply]')||footer?.querySelector('[data-action=confirm-card],[data-action=submit-quote],[data-action=modal-apply]');
+   const q=root.querySelector('.question-card,.editor-line,.quote-card,.receipt-id'),cta=root.querySelector('[data-action=confirm-card],[data-action=submit-quote],[data-action=modal-apply]')||footer?.querySelector('[data-action=confirm-card],[data-action=submit-quote],[data-action=modal-apply]');
    return {view:document.querySelector('main')?.dataset.view,fragment:location.hash,scrollY:Math.round(scrollY),height:innerHeight,header:rect(header),footer:rect(footer),question:rect(q),cta:rect(cta),ctaInFooter:!!cta?.closest('#footer,.dialog-footer'),ctaDisabled:cta?.disabled??null,overflow:document.documentElement.scrollWidth>innerWidth+1,questionHeight:q?.scrollHeight??null,modal:d?.dataset.kind||null};
   });
   a.screens.push({name,file,...g});if(['origin-complete','destination-complete','review','calendar','quote','receipt','failure'].includes(name))console.log('MILESTONE',id,type,f.name,name);await p.screenshot({path:file,fullPage,animations:'disabled'}).catch(()=>{});
@@ -99,7 +99,7 @@ async function run(s){
   if(g.question&&!g.modal&&g.question.y<(g.header?.bottom||0)-3)observe('활성 카드 상단 가려짐',{name,y:g.question.y,header:g.header?.bottom,scroll:g.scrollY});
   if(g.cta&&!g.modal&&(g.cta.y<0||g.cta.bottom>g.height||!g.ctaInFooter&&g.cta.bottom>(g.footer?.y??g.height)))observe('확정 버튼 최초 화면 밖',{name,y:g.cta.y,height:g.height});
  }
- async function confirm(v){await click('main [data-action=confirm-card][data-view="'+v+'"],#footer [data-action=confirm-card][data-view="'+v+'"]',v+' 확정')}
+ async function confirm(v){await click('main [data-action=confirm-card][data-view="'+v+'"],main [data-action=confirm-card][data-view="'+v+'"]',v+' 확정')}
  async function address(k,idx){
   const address=addresses[idx],selStart=performance.now();step=k+'-search';
   const target='main [data-action=search-address][data-location="'+k+'"]';
@@ -130,7 +130,7 @@ async function run(s){
   step=k;
   // Synthetic detailed address: inference, basement half-floor and manual override.
   const detail=f.name==='A'?(k==='origin'?'101동 1203호':'103동 504호'):f.name==='B'?(k==='origin'?'지하 2층 B203호':'101동 703호'):(k==='origin'?'별관 2층':'103동 1502호');
-  const cta=p.locator('main [data-action=confirm-card][data-view="'+k+'"],#footer [data-action=confirm-card][data-view="'+k+'"]');
+  const cta=p.locator('main [data-action=confirm-card][data-view="'+k+'"],main [data-action=confirm-card][data-view="'+k+'"]');
   if(type!=='transport')observe('주소만 입력 후 저장 상태',{k,enabled:await cta.isEnabled()});
   await fill(k+'.detail',detail);
   if(type!=='transport'){
@@ -198,7 +198,7 @@ async function run(s){
   await address('destination',f.name==='B'?0:1);await settle('route-review');step='route-review';
   const route=p.locator('main .route-card');await route.waitFor();
   const ordered=await p.locator('main [data-flow-key]').evaluateAll(es=>es.map(e=>e.dataset.flowKey));const ri=ordered.indexOf('q-route');assert.equal(ordered[ri-1],'q-destination');assert.equal(ordered[ri+1],'q-origin');
-  await p.locator('#footer [data-action=confirm-card][data-view=route-review]').waitFor();
+  await p.locator('main .route-card [data-action=confirm-card][data-view=route-review]').waitFor();
   const routeHost=route.locator('.route-host');if(await routeHost.count()){await p.waitForFunction(()=>{const h=document.querySelector('.route-host');return h&&(['ready','error','partial'].includes(h.dataset.routeState)||['error','unavailable'].includes(h.dataset.mapState))},null,{timeout:30000});a.route={state:await routeHost.getAttribute('data-route-state'),mapState:await routeHost.getAttribute('data-map-state'),meters:await routeHost.getAttribute('data-distance-meters')};}
   await snap('route-confirmation');await confirm('route-review');await settle('inventory');assert.ok(await p.locator('main .inventory-catalog > .quick-actions').count());
 
@@ -215,9 +215,9 @@ async function run(s){
    await addItem('microwave',[['microwave','',1]],'small_appliance');
    await addItem('bed',[['standard_bed','퀸',1]],'furniture');
    await addItem('chair',[['chair_3','',2],['chair_1','',1]],'furniture',true);
-   await snap('five-plus-dock');
-   if(await p.locator('#footer [data-action=open-list]').count()){
-    await click('#footer [data-action=open-list]','선택한 짐 전체');await snap('selected-list');
+   await snap('five-plus-single-cta');
+   if(await p.locator('main .inventory-list-link').count()){
+    await click('main .inventory-list-link','선택한 짐 전체');await snap('selected-list');
     await click('dialog .dialog-header [data-action=modal-cancel]','목록 닫기');await p.locator('dialog[open]').waitFor({state:'hidden'});
    }
   }else{
@@ -275,18 +275,18 @@ async function run(s){
   }
   const state=await draft();a.final={type:state.moveType,size:state.sizeBand,items:state.items.length,moving:state.items.filter(i=>i.handling==='move').length,boxes:state.boxCount,originMethod:state.origin.method,destinationMethod:state.destination.method,pickup:state.schedule.pickupDate,time:state.schedule.pickupTime,delivery:state.schedule.deliveryDate,ride:state.rideAlong};
   // Verify before submitting: same intended type, synthetic identity, one POST via button.
-  assert.equal(state.moveType,type);assert.deepEqual(state.applicant,D.defaultApplicant);assert.ok(await p.locator('#footer [data-action=submit-quote]').isEnabled());
+  assert.equal(state.moveType,type);assert.deepEqual(state.applicant,D.defaultApplicant);assert.ok(await p.locator('main [data-action=submit-quote]').isEnabled());
   if(readOnly){a.pass=true;a.readOnly=true;return;}
   step='submit';
   const response=p.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/applications'),{timeout:20000});
-  await click('#footer [data-action=submit-quote]','견적 신청');
+  await click('main [data-action=submit-quote]','견적 신청');
   const r=await response;const data=await r.json();a.httpStatus=r.status();if(data.id){a.receipt=data.id;await writeFile(out+'/case-'+id+'.json',JSON.stringify(a,null,2));}
   assert.ok([200,201].includes(r.status()),JSON.stringify(data));await p.locator('.receipt-id').waitFor({timeout:15000});assert.equal(await p.locator('.receipt-id').innerText(),data.id);a.pass=true;
   await snap('receipt');
   const receiptId=a.receipt;
   await click('header [data-action=reset]','접수 완료 헤더 새로 작성');await p.locator('dialog[open][data-kind=reset]').waitFor();assert.equal(await p.locator('dialog .reset-copy').count(),0);
   await click('dialog .dialog-footer [data-action=modal-cancel]','새 작성 취소');await p.locator('dialog[open]').waitFor({state:'hidden'});assert.equal(await p.locator('.receipt-id').innerText(),receiptId);
-  await click('#footer [data-action=reset]','완료 후 새 견적 작성');await settle('size');assert.equal(await p.locator('dialog[open]').count(),0);assert.equal((await draft()).items.length,0);
+  await click('main .result-card [data-action=reset]','완료 후 새 견적 작성');await settle('size');assert.equal(await p.locator('dialog[open]').count(),0);assert.equal((await draft()).items.length,0);
   await click('header [data-action=reset]','빈 화면 헤더 새로 작성');await p.locator('dialog[open][data-kind=reset]').waitFor();assert.equal(await p.locator('dialog .reset-copy').count(),0);
   await click('dialog .dialog-footer [data-action=modal-cancel]','빈 화면 팝업 취소');await p.locator('dialog[open]').waitFor({state:'hidden'});observe('접수 후 초기화 및 헤더 팝업 검증',{directFooter:true,headerPopup:true,noDeletionWarning:true});
 

@@ -44,7 +44,7 @@ async function shot(browser,url,version,engine,viewport,sample){
  try{
   await p.goto(url);try{await p.waitForFunction(v=>document.querySelector('main')?.dataset.view===v,view,{timeout:10000})}catch(e){console.error('wrong view',sample,await p.locator('main').getAttribute('data-view'),errors);throw e}
   if(sample==='editor'){await p.locator('main [data-action="open-item"][data-id="refrigerator"]').click();await p.locator('dialog[data-kind="item"][open]').waitFor();}
-  if(sample==='list'){await p.locator('#footer [data-action="open-list"]').click();await p.locator('dialog[data-kind="list"][open]').waitFor();}
+  if(sample==='list'){await p.locator(version==='baseline'?'#footer [data-action="open-list"]':'main .inventory-list-link').click();await p.locator('dialog[data-kind="list"][open]').waitFor();}
   await p.evaluate(()=>document.fonts?.ready);
   await p.waitForTimeout(180);
   const geometry=await p.evaluate(()=>{
