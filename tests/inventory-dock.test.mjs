@@ -24,9 +24,11 @@ const choose=async(p,path,val)=>{const l=p.locator('dialog [data-action="choose"
 const close=async p=>{await click(p,'dialog .dialog-footer [data-action="modal-cancel"]');await p.locator('dialog[open]').waitFor({state:'hidden'});await pause(80)};
 const row=async(p,id,rows)=>{
  const l=p.locator('main [data-action="open-item"][data-id="'+id+'"]');
- await l.scrollIntoViewIfNeeded();let y=await p.evaluate(()=>scrollY);
+ await l.scrollIntoViewIfNeeded();
+ // Playwright may scroll again to clear the sticky catalog toolbar before pointerdown.
+ await p.evaluate(()=>document.addEventListener('pointerdown',()=>window.__catalogClickY=scrollY,{once:true,capture:true}));
  const order=await p.locator('main .catalog-row').evaluateAll(els=>els.map(e=>e.dataset.id));
- await l.click();await p.locator('dialog[open]').waitFor();
+ await l.click();let y=await p.evaluate(()=>window.__catalogClickY);await p.locator('dialog[open]').waitFor();
  for(let i=0;i<rows.length;i++){const [variant,spec,qty]=rows[i];if(i)await click(p,'dialog [data-action="add-editor-row"]');const sel=p.locator('dialog [data-bind="rows.'+i+'.variantId"]');if(await sel.count())await chooseSelect(sel,variant);if(spec)await choose(p,'rows.'+i+'.spec',spec);await p.locator('dialog [data-bind="rows.'+i+'.quantity"]').fill(String(qty));}
  await click(p,'dialog [data-action="modal-apply"]');await p.locator('dialog[open]').waitFor({state:'hidden'});await pause(100);
  assert.deepEqual(await p.locator('main .catalog-row').evaluateAll(els=>els.map(e=>e.dataset.id)),order);
