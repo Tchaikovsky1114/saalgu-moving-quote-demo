@@ -154,8 +154,8 @@ function basicQuestions(x){
   return questions;
 }
 function basicFull(x){return basicQuestions(x).map(q=>q.html).join('');}
-function completedQuestion(title,value,section,extra=''){
-  return `<section class="card completed-question"><div class="completed-check">${icon('check')}</div><div class="completed-value"><span>${e(title)}</span><strong>${value}</strong></div><button type="button" class="text-btn completed-edit" data-action="edit-section" data-section="${section}" ${extra}>수정</button></section>`;
+function completedQuestion(title,value,section,extra='',marker=`<div class="completed-check">${icon('check')}</div>`){
+  return `<section class="card completed-question">${marker}<div class="completed-value"><span>${e(title)}</span><strong>${value}</strong></div><button type="button" class="text-btn completed-edit" data-action="edit-section" data-section="${section}" ${extra}>수정</button></section>`;
 }
 function basicSummary(x){
   return completedQuestion('이사 조건',e(D.sizeLabel(x.sizeBand)+' · '+D.moveLabel(x.moveType)+(x.moveType==='storage'?' · '+D.moveLabel(x.storagePacking):'')+(x.dedicatedPacker!==null?' · 전담 인력 '+(x.dedicatedPacker?'포함':'미포함'):'')),0);
@@ -173,7 +173,7 @@ function basic(x){
   return out;
 }
 function addressIssues(x,k){const a=x[k],label=k==='origin'?'출발지':'도착지',out=[];if(typeof a.label!=='string'||!a.label.trim()||a.label.length>200)out.push(label+' 주소를 입력해 주세요.');if(typeof a.detail!=='string'||a.detail.length>200)out.push(label+' 상세 주소를 확인해 주세요.');if(!D.isTransport(x)){if(!['ground','basement'].includes(a.floorKind)||!Number.isInteger(Number(a.floor))||Number(a.floor)<1||Number(a.floor)>200)out.push(label+' 층수를 입력해 주세요.');if(a.floorKind==='basement'&&typeof a.floorHalf!=='boolean')out.push(label+' 반층 여부를 선택해 주세요.');if(!D.availableMethods(a).includes(a.method))out.push(label+' 운반 방식을 선택해 주세요.');if(!['male','female'].every(k=>Number.isInteger(a.helpers[k])&&a.helpers[k]>=0&&a.helpers[k]<=20))out.push(label+' 도움 인원을 확인해 주세요.');}return out;}
-function addressBrief(x,k){const a=x[k];if(!a.label)return `<section class="card completed-question"><div class="completed-value"><span>${k==='origin'?'출발지':'도착지'}</span><strong>미입력</strong></div>${btn('입력','edit-section','small soft',`data-section="1" data-location="${k}"`)}</section>`;return completedQuestion(k==='origin'?'출발지':'도착지',e(a.label)+(a.detail||!D.isTransport(x)&&a.floor&&a.method?'<span class="completed-meta">'+[a.detail,!D.isTransport(x)&&a.floor&&a.method?D.floorLabel(a)+' · '+D.methodLabels[a.method]:''].filter(Boolean).map(e).join(' · ')+'</span>':''),1,`data-location="${k}"`);}
+function addressBrief(x,k,routeReview=false){const a=x[k];if(!a.label)return `<section class="card completed-question"><div class="completed-value"><span>${k==='origin'?'출발지':'도착지'}</span><strong>미입력</strong></div>${btn('입력','edit-section','small soft',`data-section="1" data-location="${k}"`)}</section>`;return completedQuestion(k==='origin'?'출발지':'도착지',e(a.label)+(a.detail||!D.isTransport(x)&&a.floor&&a.method?'<span class="completed-meta">'+[a.detail,!D.isTransport(x)&&a.floor&&a.method?D.floorLabel(a)+' · '+D.methodLabels[a.method]:''].filter(Boolean).map(e).join(' · ')+'</span>':''),1,`data-location="${k}"`,routeReview?'<div class="completed-check route-endpoint-marker" aria-hidden="true"><span class="route-endpoint-dot"></span></div>':undefined);}
 function guideKey(k){return (modal?.kind==='section'?'edit:':'main:')+k;}
 function addressMethod(a,k){
  const g=methodGuideState.get(guideKey(k))||{},methods=D.availableMethods(a);
@@ -273,9 +273,9 @@ function addressSearchField(a,k){
  return `<div class="field"><span>주소</span><div class="address-search-field"><input class="input" type="text" data-bind="${k}.label" value="${e(a.label)}" placeholder="도로명, 건물명 검색" readonly tabindex="-1" aria-label="${k==='origin'?'출발지':'도착지'} 주소"><button type="button" class="address-search-trigger" data-action="search-address" data-location="${k}" aria-label="${k==='origin'?'출발지':'도착지'} 주소 ${a.label?'변경':'검색'}">${icon('search')}</button></div></div>`;
 }
 function mapPreview(x,k,both=false){
- const points=mapPoints(x,k,both);if(!both||points.length!==2||D.addressPairIssue(x))return '';if(D.sameBaseAddress(x.origin,x.destination))return `<section class="route-card same-building-route" data-flow-key="q-route"><span class="route-eyebrow">같은 건물 내 이동</span><strong>단지·건물 내 이동 <span>· 차량 거리 별도 확인</span></strong>${routeConfirmMarkup()}</section>`;
+ const points=mapPoints(x,k,both);if(!both||points.length!==2||D.addressPairIssue(x))return '';if(D.sameBaseAddress(x.origin,x.destination))return `<section class="route-card same-building-route" data-flow-key="q-route"><span class="route-eyebrow">같은 건물 내 이동</span><strong>단지·건물 내 이동 <span>· 차량 거리 별도 확인</span></strong></section>`;
  const scope=modal?.kind==='section'?'edit':'main';
- return `<section class="route-card" data-flow-key="q-route"><div id="map-${scope}-${k}-${both?'summary':'card'}" data-map-spec="${e(JSON.stringify(points))}" data-external="map" class="map-host route-host"></div>${routeConfirmMarkup()}</section>`;
+ return `<section class="route-card" data-flow-key="q-route"><div id="map-${scope}-${k}-${both?'summary':'card'}" data-map-spec="${e(JSON.stringify(points))}" data-external="map" class="map-host route-host"></div></section>`;
 }
 function mountSearch(m){
  const host=di.querySelector('#postcode-host');
@@ -458,7 +458,7 @@ function addCardAction(html,view,label,action='confirm-card',price=0){
  const end=html.lastIndexOf('</section>');return end<0?html:html.slice(0,end)+actionMarkup(view,label,action,price)+html.slice(end);
 }
 function routeConfirmMarkup(){
- return flowView==='route-review'?`<div class="route-inline-action">${btn('확인했어요','confirm-card','route-confirm card-cta','data-view="route-review"')}</div>`:'';
+ return flowView==='route-review'?`<div class="route-confirm-action" data-flow-key="q-route-confirm">${btn('확인했어요','confirm-card','primary block route-confirm card-cta','data-view="route-review"')}</div>`:'';
 }
 function completedFlow(view,title,value,section,extra=''){
   return completedQuestion(title,value,section,extra).replace('<section class="card ', '<section data-flow-key="'+flowKeys[view]+'" class="card ');
@@ -471,7 +471,9 @@ function previousCards(v,x){
   if(x.moveType)push('move','이사 방식',e(D.moveLabel(x.moveType)),0);
   if(x.storagePacking)push('storage-packing','보관 포장 방식',e(D.moveLabel(x.storagePacking)),0);
   if(x.dedicatedPacker!==null)push('packer','전담 인력',x.dedicatedPacker?'포함':'미포함',0);
-  for(const k of ['origin','destination'])if(before(k)&&x[k].label){if(k==='destination'&&before('origin'))out.push(mapPreview(x,'destination',true)||(v==='route-review'?`<section class="route-card route-unavailable" data-flow-key="q-route"><span class="route-eyebrow">차량 이동 거리</span><strong>이동 거리 확인 불가</strong>${routeConfirmMarkup()}</section>`:''));let brief=addressBrief(x,k);out.push(brief.replace('<section class="card ','<section data-flow-key="'+flowKeys[k]+'" class="card '));}
+  // Cards render newest-first. Insert the separate action before collecting the group, so it follows the origin card after reversal.
+  if(v==='route-review')out.push(routeConfirmMarkup());
+  for(const k of ['origin','destination'])if(before(k)&&x[k].label){if(k==='destination'&&before('origin'))out.push(mapPreview(x,'destination',true)||(v==='route-review'?`<section class="route-card route-unavailable" data-flow-key="q-route"><span class="route-eyebrow">차량 이동 거리</span><strong>이동 거리 확인 불가</strong></section>`:''));let brief=addressBrief(x,k,v==='route-review');out.push(brief.replace('<section class="card ','<section data-flow-key="'+flowKeys[k]+'" class="card '));}
   const moves=before('inventory')?D.movingItems(x):[];
   if(before('inventory')&&v!=='review')out.push(`<section class="card completed-question completed-inventory" data-flow-key="q-inventory"><div class="completed-check">${icon('check')}</div><div class="completed-value"><span>옮길 짐</span><strong>${moves.length}종 · ${D.countItems(moves)}개</strong>${moves.length?`<span class="completed-meta">${e(miniSummary(recentRows(x).slice(0,3)))}${moves.length>3?' 외 '+(moves.length-3)+'종':''}</span>`:''}</div>${btn('전체 보기','open-list','small soft')}</section>`);
   const reviewed=before('review')?reviewFlags(x):null;

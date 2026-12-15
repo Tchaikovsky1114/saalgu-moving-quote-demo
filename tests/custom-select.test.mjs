@@ -56,7 +56,7 @@ try{
      const {b}=await open(p,control);await b.press('End');await b.press('Enter');
      assert.equal(await menu(p).count(),0);assert.equal((await state(p)).origin.floorKind,'basement');assert.equal(await control.inputValue(),'basement');assert.equal(await trigger(control).innerText(),'지하');
      await chooseSelect(control,'ground');assert.equal((await state(p)).origin.floorKind,'ground');
-     await open(p,control);await p.locator('main .flow-heading h1').click();assert.equal(await menu(p).count(),0);if(viewport.width<760){await trigger(control).tap();await menu(p).waitFor({state:'visible'});await menu(p).locator('[role=option][data-value=basement]').tap();assert.equal(await control.inputValue(),'basement');await chooseSelect(control,'ground');}
+     await open(p,control);await p.locator(viewport.width<761?'header .mobile-step-title':'main .flow-heading h1').click();assert.equal(await menu(p).count(),0);if(viewport.width<760){await trigger(control).tap();await menu(p).waitFor({state:'visible'});await menu(p).locator('[role=option][data-value=basement]').tap();assert.equal(await control.inputValue(),'basement');await chooseSelect(control,'ground');}
     });
     await withPage(browser,'inventory',viewport,async p=>{
      await p.locator('main [data-action="open-item"][data-id="refrigerator"]').click();await p.waitForFunction(()=>document.querySelector('dialog[open]')&&!document.querySelector('dialog').getAnimations().some(a=>a.playState==='running'));

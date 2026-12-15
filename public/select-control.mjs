@@ -91,7 +91,12 @@ function open(trigger,edge=0){
  active={trigger,native,menu,items,dialog,popover,index:Math.max(0,items.findIndex(i=>i.getAttribute('aria-selected')==='true')),search:'',searchAt:0};
  trigger.setAttribute('aria-expanded','true');trigger.setAttribute('aria-controls',menu.id);
  menu.addEventListener('pointermove',e=>{const option=e.target.closest('[role="option"]');if(e.pointerType==='mouse'&&option)highlight(Number(option.dataset.index),false)});
- menu.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')e.preventDefault()});
+ // The combobox owns focus via aria-activedescendant. Touching a non-focusable
+ // option inside a native modal otherwise focuses the dialog before click,
+ // causing our outside-focus handler to remove the option before selection.
+ // Keep pointer focus on the trigger; touch-action:pan-y still permits scroll.
+ menu.addEventListener('pointerdown',e=>e.preventDefault());
+ menu.addEventListener('mousedown',e=>e.preventDefault());
  menu.addEventListener('click',e=>{const option=e.target.closest('[role="option"]');if(option){e.stopPropagation();choose(Number(option.dataset.index))}});
  if(!position())return;
  menu.style.visibility='';

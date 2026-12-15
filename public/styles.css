@@ -851,7 +851,7 @@ main[data-view=route-review] .route-host>.location-status{min-height:254px;}
  main[data-view=route-review] .flow-heading{margin-bottom:9px;}
  main[data-view=route-review] .flow-heading h1{font-size:21px;line-height:1.2;}
  main[data-view=route-review] .completed-question[data-flow-key=q-origin],
- main[data-view=route-review] .completed-question[data-flow-key=q-destination]{grid-template-columns:23px minmax(0,1fr) auto;column-gap:7px;min-height:64px;padding:7px 10px;margin-bottom:6px;}
+ main[data-view=route-review] .completed-question[data-flow-key=q-destination]{grid-template-columns:23px minmax(0,1fr) auto;column-gap:7px;min-height:64px;padding:7px 10px;}
  main[data-view=route-review] .completed-check{width:24px;height:24px;}
  main[data-view=route-review] .completed-value{gap:2px;}
  main[data-view=route-review] .completed-value strong{font-size:13px;line-height:1.35;}
@@ -904,12 +904,6 @@ dialog[data-motion="nested"]{pointer-events:auto;}
 .card-action .inventory-cta{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap;padding-inline:14px;}
 .compact-summary>.card-action{margin:10px 14px 14px;}
 .route-host[data-map-state=ready],.route-host[data-map-state=partial]{min-height:0;}
-.route-inline-action{border-top:1px solid var(--line);background:#fff;}
-.route-inline-action>.route-confirm{min-height:44px;width:100%;border:0;border-radius:0;color:var(--orange-dark);font-size:14px;font-weight:750;background:#fff;}
-.route-inline-action>.route-confirm:disabled{color:var(--muted);background:#f7f8f9;}
-.address-route-action{grid-column:1/-1;margin-top:7px;}
-.address-route-action>.btn{min-height:44px;width:100%;}
-.same-building-route>.route-inline-action,.route-unavailable>.route-inline-action{margin-top:8px;border-radius:8px;overflow:hidden;}
 .route-retry-row{padding:4px 10px;text-align:center;}
 .route-retry-row[hidden]{display:none;}
 .method-tooltip,.method-tooltip.above,.method-tooltip.is-open{transition:opacity .14s ease,visibility .14s linear!important;animation:none!important;transform:none!important;}
@@ -946,6 +940,24 @@ main[data-view=route-review] > [data-flow-key=q-origin]{
 main[data-view=route-review] > [data-flow-key=q-destination]{border-radius:16px 16px 0 0;border-bottom:1px solid var(--line);}
 main[data-view=route-review] > [data-flow-key=q-route]{border-radius:0;border-top:0;border-bottom:1px solid var(--line);}
 main[data-view=route-review] > [data-flow-key=q-origin]{border-radius:0 0 16px 16px;border-top:0;margin-bottom:10px;}
-main[data-view=route-review] .route-inline-action{padding:7px 12px 9px;border-top:0;}
-main[data-view=route-review] .route-inline-action>.route-confirm{border-radius:10px;background:var(--orange);color:#fff;min-height:44px;}
-main[data-view=route-review] .route-inline-action>.route-confirm:disabled{background:#e3e6e9;color:#68737d;}
+
+/* Route endpoints mirror the map's origin/destination colors. The action sits
+   below the entire outlined group on its own, without a surrounding card. */
+main[data-view=route-review] > [data-flow-key=q-origin]{--endpoint-label:#a63820;--endpoint-marker:#d96135;--endpoint-tint:#fff0e9;}
+main[data-view=route-review] > [data-flow-key=q-destination]{--endpoint-label:#1e5b98;--endpoint-marker:#2871b9;--endpoint-tint:#e9f2fc;}
+main[data-view=route-review] > .completed-question .route-endpoint-marker{background:var(--endpoint-tint);color:var(--endpoint-marker);}
+.route-endpoint-dot{width:13px;height:13px;border:2px solid #fff;box-shadow:0 0 0 1.5px currentColor;border-radius:50%;background:currentColor;}
+main[data-view=route-review] > [data-flow-key=q-origin] .completed-value>span:first-child,
+main[data-view=route-review] > [data-flow-key=q-destination] .completed-value>span:first-child{color:var(--endpoint-label);font-size:14px;font-weight:800;line-height:1.35;}
+main[data-view=route-review] > .route-confirm-action{margin:0 0 16px;background:transparent;border:0;padding:0;}
+main[data-view=route-review] > .route-confirm-action .route-confirm{width:100%;min-height:48px;border-radius:12px;font-weight:750;}
+
+/* Dense inventory rows: retain a full 44px action and a 56px row target. */
+.catalog-list{gap:5px;}
+.catalog-list > .catalog-row{height:56px;min-height:56px;padding:5px 10px;gap:10px;border-radius:10px;}
+.catalog-list > .catalog-row .row-icon{width:32px;height:32px;border-radius:8px;}
+.catalog-list > .catalog-row .row-icon svg{width:19px;height:19px;}
+.catalog-list > .catalog-row .row-main strong{line-height:1.25;}
+.catalog-list > .catalog-row .row-main small{line-height:1.25;margin-top:2px;}
+.catalog-list > .catalog-row .row-action{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:9px;}
+@media(max-width:350px){.catalog-list > .catalog-row{padding-inline:8px;gap:8px;}}

@@ -50,7 +50,7 @@ try{
      await page.reload({waitUntil:'domcontentloaded'});await top('destination');
      await page.locator('main [data-action="example-addresses"]').click();
      assert.equal(await page.locator('main [data-path="destination.method"][aria-pressed="true"]').count(),1);await page.waitForTimeout(180);if(viewport.width===390)await page.screenshot({path:'artifacts/v23-motion/'+name+'-destination.png'});
-     await page.locator('main [data-action="confirm-card"][data-view="destination"]').click();await page.waitForFunction(()=>location.hash==='#route-review');await page.locator('main .route-card [data-view=route-review]').click();await top('inventory');assert.equal(await page.locator('.step-count').innerText(),'02 / 04');
+     await page.locator('main [data-action="confirm-card"][data-view="destination"]').click();await page.waitForFunction(()=>location.hash==='#route-review');await page.locator('main .route-confirm-action [data-view=route-review]').click();await top('inventory');assert.equal(await page.locator('.step-count').innerText(),'02 / 04');
      await page.locator('#flow-back').click();await page.waitForFunction(()=>location.hash==='#route-review');await page.locator('#flow-back').click();await top('destination');assert.ok((await page.locator('main [data-bind="destination.label"]').inputValue()).includes('송파구청'));
      assert.deepEqual(errors,[]);console.log('PASS',name,viewport.width,viewport.height,'fragment Back/Forward/reload/dialog; retained DOM identity; completion motion; no generic next');
     }finally{await ctx.close();}

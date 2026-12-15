@@ -32,7 +32,7 @@ for(const [name,engine] of [['Chromium',chromium],['WebKit',webkit]]){
    await route.scrollIntoViewIfNeeded();await rp.waitForFunction(()=>document.querySelector('.route-host')?.dataset.routeState==='ready',null,{timeout:45000});
    const m=Number(await route.locator('.route-host').getAttribute('data-distance-meters'));assert.ok(m>10000);assert.match(await route.innerText(),/km/);assert.match(await route.innerText(),/자동차 추천 경로/);
    assert.equal(await route.locator('.map-pin').count(),2);
-   const gate=rp.locator('main .route-card [data-action=confirm-card][data-view=route-review]');
+   const gate=rp.locator('main .route-confirm-action [data-action=confirm-card][data-view=route-review]');
    assert.equal(await gate.isEnabled(),true);assert.equal(await rp.locator('main [data-action=confirm-card][data-view=route-review]').count(),1);assert.equal(await rp.locator('main .address-route-action').count(),0);const group=await rp.locator('main [data-flow-key=q-destination],main [data-flow-key=q-route],main [data-flow-key=q-origin]').evaluateAll(els=>els.map(e=>({top:e.getBoundingClientRect().top,bottom:e.getBoundingClientRect().bottom,left:getComputedStyle(e).borderLeftColor,radius:getComputedStyle(e).borderRadius})));assert.equal(group.length,3);assert.ok(Math.abs(group[0].bottom-group[1].top)<1&&Math.abs(group[1].bottom-group[2].top)<1,JSON.stringify(group));assert.ok(group.every(x=>x.left===group[0].left));assert.equal(await rp.locator('#footer').isHidden(),true);assert.doesNotMatch(await route.innerText(),/카카오모빌리티|길찾기 ↗/);
    assert.equal(await rp.locator('.inventory-catalog').count(),0);
    await rp.screenshot({path:out+'/'+name+'-route-review.png'});

@@ -198,7 +198,7 @@ async function run(s){
   await address('destination',f.name==='B'?0:1);await settle('route-review');step='route-review';
   const route=p.locator('main .route-card');await route.waitFor();
   const ordered=await p.locator('main [data-flow-key]').evaluateAll(es=>es.map(e=>e.dataset.flowKey));const ri=ordered.indexOf('q-route');assert.equal(ordered[ri-1],'q-destination');assert.equal(ordered[ri+1],'q-origin');
-  await p.locator('main .route-card [data-action=confirm-card][data-view=route-review]').waitFor();
+  await p.locator('main .route-confirm-action [data-action=confirm-card][data-view=route-review]').waitFor();
   const routeHost=route.locator('.route-host');if(await routeHost.count()){await p.waitForFunction(()=>{const h=document.querySelector('.route-host');return h&&(['ready','error','partial'].includes(h.dataset.routeState)||['error','unavailable'].includes(h.dataset.mapState))},null,{timeout:30000});a.route={state:await routeHost.getAttribute('data-route-state'),mapState:await routeHost.getAttribute('data-map-state'),meters:await routeHost.getAttribute('data-distance-meters')};}
   await snap('route-confirmation');await confirm('route-review');await settle('inventory');assert.ok(await p.locator('main .inventory-catalog > .quick-actions').count());
 
