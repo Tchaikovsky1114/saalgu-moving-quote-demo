@@ -172,7 +172,7 @@ const album =
 export function photoField({ row, photoBusy }) {
   const pick = (kind, title, icon) =>
     `<label class="photo-picker"><input type="file" id="photo-${kind}" accept="image/*" ${kind === 'camera' ? 'capture="environment"' : ''} ${photoBusy ? 'disabled' : ''} aria-label="${title}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">${icon}</svg>${title}</label>`;
-  return `<div class="item-photo-field"><span class="field-title">사진 (선택)</span>
+  return `<div class="item-photo-field"><span class="field-title">사진 (선택)</span><p class="photo-notice">첨부한 사진은 보관함에서 누구나 볼 수 있어요.</p>
  ${row.photoId ? `<div id="photo-preview">${photoThumbnail(row.photoId)}<button type="button" id="photo-remove" ${photoBusy ? 'disabled' : ''}>삭제</button></div>` : ''}
  <div class="photo-pickers">${pick('camera', '카메라로 촬영', camera)}${pick('library', '사진에서 선택', album)}</div>
  <div id="photo-error" role="status">${photoBusy ? '사진을 준비하고 있어요.' : ''}</div></div>`;

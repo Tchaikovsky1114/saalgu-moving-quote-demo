@@ -51,7 +51,7 @@ function receipt(row, auth) {
       group: D.handlingLabels[i.handling],
       actions: (i.operations || []).map((op) => D.operationLabels[op]).filter(Boolean),
       review: D.reviewReasons(i),
-      ...(privateView && i.photoId ? { photoId: i.photoId } : {}),
+      ...(i.photoId ? { photoUrl: '/api/archive/' + row.idx + '/photos/' + i.photoId } : {}),
     })),
   };
   if (privateView)
@@ -112,14 +112,13 @@ export async function archive(request, env, json) {
     next: results.length > pageSize ? last.saved_at + '|' + last.idx : null,
   });
 }
-export async function viewPhoto(request, env, match, headers, json) {
-  const { owner, admin } = await access(request, env);
+// Scope the photo to its receipt without exposing the full receipt number.
+export async function viewPhoto(env, match, headers, json) {
   const missing = () => json({ error: '사진을 찾을 수 없습니다.' }, 404);
-  if (!admin && !owner) return missing();
   const row = await env.DB.prepare(
-    'SELECT p.jpeg FROM application_photos p JOIN applications a ON a.id=p.application_id WHERE p.application_id=? AND p.photo_id=? AND (?=1 OR a.owner_hash=?)',
+    'SELECT p.jpeg FROM applications a JOIN application_photos p ON p.application_id=a.id WHERE a.rowid=? AND p.photo_id=?',
   )
-    .bind(match[1], match[2], admin ? 1 : 0, owner)
+    .bind(Number(match[1]), match[2])
     .first();
   if (!row) return missing();
   return new Response(new Uint8Array(row.jpeg), {
@@ -128,6 +127,7 @@ export async function viewPhoto(request, env, match, headers, json) {
       'Content-Type': 'image/jpeg',
       'Cache-Control': 'private, no-store',
       'Cross-Origin-Resource-Policy': 'same-origin',
+      'X-Robots-Tag': 'noindex, noimageindex',
     },
   });
 }

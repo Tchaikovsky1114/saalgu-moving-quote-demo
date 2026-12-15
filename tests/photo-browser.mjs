@@ -131,15 +131,31 @@ async function checkPhotos(browser) {
 
   const guest = await mobilePage(browser, errors);
   await guest.goto(base + '/archive');
-  const denied = await guest.request.get(image.url(), { maxRedirects: 0 });
-  assert.ok([401, 403, 404].includes(denied.status()), 'Photo fetch must require receipt credentials');
   const guestReceipt = guest.locator('details').filter({ hasText: suffix }).first();
   await guestReceipt.locator('summary').tap();
-  assert.equal(await guestReceipt.locator('.archive-photo').count(), 0);
+  await imageReady(guest, 'details[open] .archive-photo img');
+  await guestReceipt.locator('.archive-photo').first().tap();
+  await imageReady(guest, 'dialog[open] img[src]');
+  await guest.locator('#photo-close').tap();
+  await guest.goto(base + '/archive?search=' + suffix);
+  await imageReady(guest, 'details[open] .archive-photo img');
   const response = await guest.request.get(base + '/api/archive?search=' + suffix);
   assert.equal(response.status(), 200);
   const publicData = await response.text();
-  assert.ok(!publicData.includes(item.photoId));
+  const publicPhoto = JSON.parse(publicData).entries[0].items.find((i) => i.photoUrl);
+  assert.ok(publicPhoto);
+  assert.ok(!publicData.includes(id));
+  assert.ok(!publicData.includes('owner_hash'));
+  assert.ok(!publicData.includes(draft.origin.label));
+  const jpeg = await guest.request.get(base + publicPhoto.photoUrl);
+  assert.equal(jpeg.status(), 200);
+  assert.deepEqual(await jpeg.body(), await image.body());
+  assert.equal(
+    (
+      await guest.request.get(base + publicPhoto.photoUrl.replace(/archive\/[0-9]+\//, 'archive/0/'))
+    ).status(),
+    404,
+  );
   assert.ok(!publicData.includes(title));
   assert.ok(!publicData.includes('data:image/'));
   assert.deepEqual(errors, []);
@@ -152,7 +168,7 @@ try {
     const browser = await engine.launch(engine === chromium ? { channel: 'chrome' } : {});
     try {
       await checkPhotos(browser);
-      console.log(engine.name(), 'photo input, removal, reload, archive and privacy OK');
+      console.log(engine.name(), 'photo input, removal, reload, public photos and private fields OK');
     } finally {
       await browser.close();
     }

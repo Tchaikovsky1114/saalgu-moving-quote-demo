@@ -57,7 +57,7 @@ viewer.onclick = (event) => {
 };
 
 const releases = new Set();
-function attachPhoto(details, target, id, item) {
+function attachPhoto(details, target, item) {
   const label = item.name + ' ' + item.quantity + '개';
   const slot = node('div');
   target.append(slot);
@@ -74,16 +74,14 @@ function attachPhoto(details, target, id, item) {
   }
   details.addEventListener('toggle', async () => {
     release();
-    const headers = credentials();
-    if (!details.open || !details.isConnected || !headers.Authorization) return;
+    if (!details.open || !details.isConnected) return;
     const controller = (request = new AbortController());
     releases.add(release);
     const status = node('p', '사진 불러오는 중');
     status.className = 'photo-status';
     slot.append(status);
     try {
-      const url = '/api/archive/' + encodeURIComponent(id) + '/photos/' + encodeURIComponent(item.photoId);
-      const response = await fetch(url, { cache: 'no-store', signal: controller.signal, headers });
+      const response = await fetch(item.photoUrl, { cache: 'no-store', signal: controller.signal });
       if (!response.ok || !response.headers.get('content-type')?.startsWith('image/jpeg')) throw Error();
       const blob = await response.blob();
       if (controller.signal.aborted || !details.open || !details.isConnected) return;
@@ -120,7 +118,16 @@ function receipt(entry) {
     'summary',
     null,
     ref,
-    node('strong', entry.move, node('small', [entry.size, '짐 ' + entry.quantity + '개'].join(' · '))),
+    node(
+      'strong',
+      entry.move,
+      node(
+        'small',
+        [entry.size, '짐 ' + entry.quantity + '개', entry.photoCount ? '사진 ' + entry.photoCount + '장' : '']
+          .filter(Boolean)
+          .join(' · '),
+      ),
+    ),
     flag,
     node('b', entry.amount.toLocaleString('ko-KR') + '원'),
   );
@@ -144,11 +151,10 @@ function receipt(entry) {
       [item.name + ' ' + item.quantity + '개', ...(item.actions ?? [])].join(' · '),
       item.review?.join(' · '),
     );
-    if (item.photoId && credentials().Authorization) attachPhoto(details, value, entry.id, item);
+    if (item.photoUrl) attachPhoto(details, value, item);
   }
   row('잔짐 박스', entry.boxes + '개');
   row('예시 견적', entry.amount.toLocaleString('ko-KR') + '원');
-  if (entry.photoCount) row('첨부 사진', entry.photoCount + '장');
   return details;
 }
 function message(text) {
@@ -205,6 +211,8 @@ async function load(append = false) {
       node('b', data.total.toLocaleString('ko-KR') + '건'),
     );
     list.append(...data.entries.map(receipt));
+    if (!append && term.length === 4 && term === initialSearch && data.total === 1)
+      list.querySelector('details').open = true;
     cursor = data.next;
     more.hidden = !cursor;
     more.textContent = '더 보기';
@@ -261,4 +269,6 @@ window.addEventListener('pagehide', () => {
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) load();
 });
+const initialSearch = new URLSearchParams(location.search).get('search')?.toUpperCase();
+if (/^[a-f0-9]{4}$/i.test(initialSearch || '')) search.value = initialSearch;
 load();

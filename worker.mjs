@@ -172,10 +172,8 @@ export default {
         const routed = await drivingRoute(payload, env.KAKAO_ROUTE_REST_KEY);
         return json(routed.data, routed.status);
       }
-      const photo = /^\/api\/archive\/(SG-[0-9A-F]{8}-[0-9A-F]{4})\/photos\/([0-9a-f-]{36})$/i.exec(
-        url.pathname,
-      );
-      if (request.method === 'GET' && photo) return await viewPhoto(request, env, photo, security, json);
+      const photo = /^\/api\/archive\/([0-9]{1,15})\/photos\/([0-9a-f-]{36})$/i.exec(url.pathname);
+      if (request.method === 'GET' && photo) return await viewPhoto(env, photo, security, json);
       if (request.method === 'GET' && url.pathname === '/api/archive')
         return await archive(request, env, json);
       if (request.method === 'GET' && url.pathname === '/api/map-config')
@@ -186,7 +184,7 @@ export default {
           status: 'ok',
           storage: env.LOCAL_SQLITE ? 'sqlite' : 'd1',
           mode: 'demo',
-          version: '2.11.0',
+          version: '2.11.1',
         });
       }
       if (url.pathname === '/api/applications' && request.method === 'POST')

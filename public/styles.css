@@ -9179,6 +9179,12 @@ dialog:not([data-kind='reset'])[data-motion] {
   display: block;
   margin: 0 0 8px;
 }
+.photo-notice {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #59646b;
+}
 .photo-pickers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
